@@ -1,6 +1,6 @@
 """Core memory management module."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, Optional
 
 from pydantic import BaseModel, Field
@@ -9,12 +9,17 @@ if TYPE_CHECKING:
     from compliance_mas.core.policy import CompliancePolicy
 
 
+def _utc_now() -> datetime:
+    """Return current UTC time."""
+    return datetime.now(timezone.utc)
+
+
 class MemoryEntry(BaseModel):
     """Represents a single memory entry in the system."""
 
     id: str = Field(..., description="Unique identifier for the memory entry")
     content: str = Field(..., description="The content of the memory")
-    timestamp: datetime = Field(default_factory=datetime.utcnow, description="Creation timestamp")
+    timestamp: datetime = Field(default_factory=_utc_now, description="Creation timestamp")
     metadata: dict[str, Any] = Field(default_factory=dict, description="Additional metadata")
     compliance_tags: list[str] = Field(
         default_factory=list, description="Compliance tags for this entry"
