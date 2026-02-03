@@ -2,6 +2,11 @@ name: Setup GitHub Project Board & Issues
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - claude/setup-github-project-dFOUe
+    paths:
+      - '.github/workflows/setup-project.yml'
 
 permissions:
   issues: write
