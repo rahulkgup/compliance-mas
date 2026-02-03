@@ -9,6 +9,7 @@ on:
       - '.github/workflows/setup-project.yml'
 
 permissions:
+  contents: read
   issues: write
   repository-projects: write
 
