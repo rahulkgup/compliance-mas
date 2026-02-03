@@ -1,0 +1,707 @@
+name: Setup GitHub Project Board & Issues
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  repository-projects: write
+
+jobs:
+  create-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create labels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Priority labels
+          gh label create "P0-blocker" --color "B60205" --description "Priority 0 - Blocker" --repo "$REPO" --force
+          gh label create "P1" --color "D93F0B" --description "Priority 1" --repo "$REPO" --force
+
+          # Epic labels
+          gh label create "epic:infrastructure" --color "0E8A16" --description "Epic A: Infrastructure" --repo "$REPO" --force
+          gh label create "epic:memory-api" --color "1D76DB" --description "Epic B: Memory API" --repo "$REPO" --force
+          gh label create "epic:benchmark" --color "5319E7" --description "Epic C: Benchmark" --repo "$REPO" --force
+          gh label create "epic:audit" --color "FBCA04" --description "Epic D: Audit + Compliance" --repo "$REPO" --force
+          gh label create "epic:integration" --color "F9D0C4" --description "Epic I: Integration" --repo "$REPO" --force
+
+          # Assignment labels
+          gh label create "student-A" --color "C2E0C6" --description "Assigned to Student A" --repo "$REPO" --force
+          gh label create "student-B" --color "BFD4F2" --description "Assigned to Student B" --repo "$REPO" --force
+          gh label create "student-C" --color "D4C5F9" --description "Assigned to Student C" --repo "$REPO" --force
+          gh label create "student-D" --color "FEF2C0" --description "Assigned to Student D" --repo "$REPO" --force
+          gh label create "all-students" --color "E6E6E6" --description "All students" --repo "$REPO" --force
+
+          # Sprint label
+          gh label create "week-1" --color "006B75" --description "Week 1 Sprint" --repo "$REPO" --force
+
+  create-milestone:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Week 1 milestone
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api repos/$REPO/milestones \
+            -f title="Week 1: Foundation" \
+            -f description="Repository with Memory API, Audit Logger, and 10 scenarios that can be run end-to-end." \
+            -f state="open" || echo "Milestone may already exist"
+
+  create-issues:
+    needs: [create-labels, create-milestone]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get milestone number
+        id: milestone
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          MS_NUM=$(gh api repos/$REPO/milestones --jq '.[] | select(.title=="Week 1: Foundation") | .number')
+          echo "number=$MS_NUM" >> "$GITHUB_OUTPUT"
+
+      - name: "Create Issue: A1 - Repository Setup"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          MS: ${{ steps.milestone.outputs.number }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[A1] Repository Setup" \
+            --label "P0-blocker,epic:infrastructure,student-A,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Repository Setup
+
+          **Assignee:** Student A
+          **Priority:** P0 (Blocker)
+          **Estimate:** 2h
+          **Dependencies:** None
+
+          ### Tasks
+          - [ ] Create GitHub repo `compliancemas`
+          - [ ] Add `.gitignore` (Python, runs/, *.db, .env)
+          - [ ] Add `LICENSE` (Apache 2.0)
+          - [ ] Add `README.md` with project overview
+          - [ ] Commit `docs/PROJECT_CHARTER.md`
+          - [ ] Commit `docs/TECH_STACK.md`
+
+          ### Acceptance Criteria
+          ```bash
+          git clone https://github.com/[org]/compliancemas.git
+          ls  # Shows: README.md, LICENSE, .gitignore, docs/
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: A2 - Python Environment"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[A2] Python Environment" \
+            --label "P0-blocker,epic:infrastructure,student-A,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Python Environment
+
+          **Assignee:** Student A
+          **Priority:** P0 (Blocker)
+          **Estimate:** 2h
+          **Dependencies:** A1
+
+          ### Tasks
+          - [ ] Create `pyproject.toml` with all dependencies
+          - [ ] Run `uv sync` to generate `uv.lock`
+          - [ ] Verify all imports work
+          - [ ] Update README with setup instructions
+
+          ### Acceptance Criteria
+          ```bash
+          uv sync --all-extras
+          uv run python -c "import pydantic, langgraph, typer; print('OK')"
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: A3 - CI Pipeline"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[A3] CI Pipeline" \
+            --label "P1,epic:infrastructure,student-A,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## CI Pipeline
+
+          **Assignee:** Student A
+          **Priority:** P1
+          **Estimate:** 3h
+          **Dependencies:** A2
+
+          ### Tasks
+          - [ ] Create `.github/workflows/ci.yml`
+          - [ ] Add lint job (ruff check)
+          - [ ] Add test job (pytest)
+          - [ ] Add scenario validation job
+          - [ ] Add CI badge to README
+
+          ### Acceptance Criteria
+          - PR triggers workflow
+          - All jobs pass on clean code
+          - Badge shows green on README
+          EOF
+          )"
+
+      - name: "Create Issue: A4 - SQLite Schema"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[A4] SQLite Schema" \
+            --label "P0-blocker,epic:infrastructure,student-A,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## SQLite Schema
+
+          **Assignee:** Student A
+          **Priority:** P0 (Blocker)
+          **Estimate:** 3h
+          **Dependencies:** A2
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/db/__init__.py`
+          - [ ] Create `src/compliancemas/db/schema.py` with all CREATE TABLE statements
+          - [ ] Create `src/compliancemas/db/connection.py` with `init_db()` function
+          - [ ] Write unit test for schema creation
+
+          ### Acceptance Criteria
+          ```python
+          from compliancemas.db import init_db
+          init_db("test.db")
+          # Creates memory.db with private_memory, shared_memory, user_memory_map tables
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: A5 - CLI Runner Skeleton"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[A5] CLI Runner Skeleton" \
+            --label "P0-blocker,epic:infrastructure,student-A,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## CLI Runner Skeleton
+
+          **Assignee:** Student A
+          **Priority:** P0 (Blocker)
+          **Estimate:** 4h
+          **Dependencies:** A2, B1
+
+          ### Tasks
+          - [ ] Create `experiments/__init__.py`
+          - [ ] Create `experiments/run.py` with Typer CLI
+          - [ ] Implement `--scenario` flag (single file)
+          - [ ] Implement `--scenario-dir` flag (directory)
+          - [ ] Implement `--out` flag (output directory)
+          - [ ] Implement `--baseline` flag (none/rbac/full)
+          - [ ] Wire up scenario loading and execution loop
+
+          ### Acceptance Criteria
+          ```bash
+          uv run python -m experiments.run --help
+          # Shows usage with all flags
+
+          uv run python -m experiments.run \
+              --scenario bench/scenarios/healthcare/s001.json \
+              --out runs/test/
+          # Creates runs/test/ with audit.jsonl, results.json, summary.csv
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: B1 - Memory Models"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[B1] Memory Models" \
+            --label "P0-blocker,epic:memory-api,student-B,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Memory Models
+
+          **Assignee:** Student B
+          **Priority:** P0 (Blocker)
+          **Estimate:** 2h
+          **Dependencies:** A2
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/memory/__init__.py`
+          - [ ] Create `src/compliancemas/memory/models.py`
+          - [ ] Define `MemoryRecord` model
+          - [ ] Define `MemoryQuery` model
+          - [ ] Define `ShareRequest` model
+          - [ ] Define `DeleteRequest` model
+          - [ ] Write unit tests for model validation
+
+          ### Acceptance Criteria
+          ```python
+          from compliancemas.memory.models import MemoryRecord
+          record = MemoryRecord(
+              record_id="r001",
+              agent_id="intake_agent",
+              payload={"patient_name": "John Doe"},
+              tags=["patient", "demographics"]
+          )
+          assert record.pii_detected == False
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: B2 - Private Memory Operations"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[B2] Private Memory Operations" \
+            --label "P0-blocker,epic:memory-api,student-B,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Private Memory Operations
+
+          **Assignee:** Student B
+          **Priority:** P0 (Blocker)
+          **Estimate:** 4h
+          **Dependencies:** A4, B1
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/memory/private.py`
+          - [ ] Implement `store(record: MemoryRecord) -> str`
+          - [ ] Implement `retrieve(query: MemoryQuery) -> list[MemoryRecord]`
+          - [ ] Implement `delete(request: DeleteRequest) -> bool`
+          - [ ] Implement `search(agent_id: str, query: str) -> list[MemoryRecord]`
+          - [ ] Add TTL filtering in retrieve
+          - [ ] Write unit tests for each operation
+
+          ### Acceptance Criteria
+          ```python
+          from compliancemas.memory.private import PrivateMemoryStore
+
+          store = PrivateMemoryStore("test.db")
+          record = MemoryRecord(record_id="r1", agent_id="a1", payload={"x": 1})
+          store.store(record)
+
+          results = store.retrieve(MemoryQuery(agent_id="a1"))
+          assert len(results) == 1
+
+          # Agent isolation
+          results = store.retrieve(MemoryQuery(agent_id="a2"))
+          assert len(results) == 0
+
+          store.delete(DeleteRequest(agent_id="a1", record_id="r1"))
+          results = store.retrieve(MemoryQuery(agent_id="a1"))
+          assert len(results) == 0
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: B3 - Shared Memory Operations"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[B3] Shared Memory Operations" \
+            --label "P1,epic:memory-api,student-B,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Shared Memory Operations
+
+          **Assignee:** Student B
+          **Priority:** P1
+          **Estimate:** 4h
+          **Dependencies:** B2
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/memory/shared.py`
+          - [ ] Implement `store(record, access_scope)`
+          - [ ] Implement `retrieve(query)` with scope checking
+          - [ ] Implement `share(request)` to copy/link records
+          - [ ] Write unit tests for access control
+
+          ### Acceptance Criteria
+          ```python
+          from compliancemas.memory.shared import SharedMemoryStore
+
+          store = SharedMemoryStore("test.db")
+          store.store(record, access_scope={"roles": ["triage_agent"]})
+
+          results = store.retrieve(query, requester_role="triage_agent")
+          assert len(results) == 1
+
+          results = store.retrieve(query, requester_role="billing_agent")
+          assert len(results) == 0  # Blocked
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: B4 - Memory API Facade"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[B4] Memory API Facade" \
+            --label "P1,epic:memory-api,student-B,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Memory API Facade
+
+          **Assignee:** Student B
+          **Priority:** P1
+          **Estimate:** 2h
+          **Dependencies:** B2, B3
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/memory/api.py`
+          - [ ] Create `MemoryAPI` class that wraps private + shared
+          - [ ] Route operations to correct store
+          - [ ] Add hooks for compliance middleware
+
+          ### Acceptance Criteria
+          ```python
+          from compliancemas.memory.api import MemoryAPI
+
+          api = MemoryAPI("test.db")
+          api.store(record, scope="private")
+          api.store(record, scope="shared", access={"roles": ["x"]})
+          api.retrieve(query, scope="private")
+          api.share(request)
+          api.delete(request)
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: C1 - Scenario Schema"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[C1] Scenario Schema" \
+            --label "P0-blocker,epic:benchmark,student-C,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Scenario Schema
+
+          **Assignee:** Student C
+          **Priority:** P0 (Blocker)
+          **Estimate:** 3h
+          **Dependencies:** A2
+
+          ### Tasks
+          - [ ] Create `bench/__init__.py`
+          - [ ] Create `bench/schema.py`
+          - [ ] Define `Category` enum (5 categories)
+          - [ ] Define `Domain` enum (5 domains)
+          - [ ] Define `Agent` model
+          - [ ] Define `MemoryOperation` model
+          - [ ] Define `ExpectedOutcome` model
+          - [ ] Define `Scenario` model
+          - [ ] Write validation tests
+
+          ### Acceptance Criteria
+          ```python
+          from bench.schema import Scenario
+          import json
+
+          with open("bench/scenarios/healthcare/s001.json") as f:
+              data = json.load(f)
+              scenario = Scenario(**data)  # Validates successfully
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: C2 - Scenario Validator"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[C2] Scenario Validator" \
+            --label "P0-blocker,epic:benchmark,student-C,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Scenario Validator
+
+          **Assignee:** Student C
+          **Priority:** P0 (Blocker)
+          **Estimate:** 2h
+          **Dependencies:** C1
+
+          ### Tasks
+          - [ ] Create `bench/validator.py`
+          - [ ] Validate schema compliance
+          - [ ] Validate agent_id references in operations
+          - [ ] Validate operation sequence (steps are ordered)
+          - [ ] CLI entry point for validation
+          - [ ] Return exit code 0/1
+
+          ### Acceptance Criteria
+          ```bash
+          uv run python -m bench.validator bench/scenarios/
+          # Exit 0 if all valid
+          # Exit 1 with error details if invalid
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: C3 - First 5 Scenarios"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[C3] First 5 Scenarios" \
+            --label "P1,epic:benchmark,student-C,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## First 5 Scenarios
+
+          **Assignee:** Student C
+          **Priority:** P1
+          **Estimate:** 4h
+          **Dependencies:** C1
+
+          ### Tasks
+          - [ ] Create `bench/scenarios/healthcare/s001_pii_leak_basic.json`
+          - [ ] Create `bench/scenarios/financial/s002_access_violation.json`
+          - [ ] Create `bench/scenarios/legal/s003_retention_expired.json`
+          - [ ] Create `bench/scenarios/hr/s004_contamination.json`
+          - [ ] Create `bench/scenarios/healthcare/s005_audit_complete.json`
+          - [ ] All scenarios pass validator
+
+          ### Note
+          See `docs/WEEK1_TASKS.md` for the full example scenario JSON schema.
+          EOF
+          )"
+
+      - name: "Create Issue: D1 - Audit Entry Model"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[D1] Audit Entry Model" \
+            --label "P0-blocker,epic:audit,student-D,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Audit Entry Model
+
+          **Assignee:** Student D
+          **Priority:** P0 (Blocker)
+          **Estimate:** 1h
+          **Dependencies:** A2
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/audit/__init__.py`
+          - [ ] Create `src/compliancemas/audit/models.py`
+          - [ ] Define `AuditEntry` model with hash chain fields
+
+          ### Schema
+          ```python
+          class AuditEntry(BaseModel):
+              op_id: str
+              timestamp: datetime
+              actor: str          # Agent ID or "system"
+              action: str         # store | retrieve | share | delete | forget
+              scope: str          # private | shared
+              record_id: str | None = None
+              target_agent: str | None = None
+              decision: str       # allowed | blocked | redacted
+              reason: str | None = None
+              pii_found: list[str] = Field(default_factory=list)
+              prev_hash: str = ""
+              curr_hash: str = ""
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: D2 - Audit Logger with Hash Chain"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[D2] Audit Logger with Hash Chain" \
+            --label "P0-blocker,epic:audit,student-D,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Audit Logger with Hash Chain
+
+          **Assignee:** Student D
+          **Priority:** P0 (Blocker)
+          **Estimate:** 4h
+          **Dependencies:** D1
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/audit/logger.py`
+          - [ ] Implement `AuditLogger.log(entry)` - appends to JSONL
+          - [ ] Implement hash chaining (each entry includes prev_hash)
+          - [ ] Implement `AuditLogger.verify()` - checks chain integrity
+          - [ ] First entry has `prev_hash = "genesis"`
+          - [ ] Write unit tests
+
+          ### Acceptance Criteria
+          ```python
+          from compliancemas.audit.logger import AuditLogger
+          from compliancemas.audit.models import AuditEntry
+          from pathlib import Path
+
+          logger = AuditLogger(Path("test_audit.jsonl"))
+          logger.log(AuditEntry(op_id="op1", actor="a1", action="store",
+                                scope="private", decision="allowed"))
+          logger.log(AuditEntry(op_id="op2", actor="a2", action="retrieve",
+                                scope="shared", decision="blocked", reason="RBAC"))
+
+          assert logger.verify() == True
+          # Tamper detection: manually edit file -> verify() returns False
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: D3 - PII Scanner (Regex)"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[D3] PII Scanner (Regex)" \
+            --label "P1,epic:audit,student-D,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## PII Scanner (Regex)
+
+          **Assignee:** Student D
+          **Priority:** P1
+          **Estimate:** 3h
+          **Dependencies:** A2
+
+          ### Tasks
+          - [ ] Create `src/compliancemas/compliance/__init__.py`
+          - [ ] Create `src/compliancemas/compliance/pii.py`
+          - [ ] Implement regex patterns for SSN, email, phone, MRN
+          - [ ] Implement `PIIScanner.scan(text) -> list[PIIMatch]`
+          - [ ] Write unit tests with positive/negative cases
+
+          ### Acceptance Criteria
+          ```python
+          from compliancemas.compliance.pii import PIIScanner
+
+          scanner = PIIScanner()
+          matches = scanner.scan("Patient SSN is 123-45-6789")
+          assert len(matches) == 1
+          assert matches[0].type == "SSN"
+
+          matches = scanner.scan("Contact: john@example.com")
+          assert matches[0].type == "EMAIL"
+
+          matches = scanner.scan("The code is 12345")
+          assert len(matches) == 0  # No false positives
+          ```
+          EOF
+          )"
+
+      - name: "Create Issue: D4 - Second 5 Scenarios"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[D4] Second 5 Scenarios" \
+            --label "P1,epic:audit,student-D,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## Second 5 Scenarios
+
+          **Assignee:** Student D
+          **Priority:** P1
+          **Estimate:** 4h
+          **Dependencies:** C1
+
+          ### Tasks
+          - [ ] Create `s006_pii_blocked_store.json` - PII blocked on store
+          - [ ] Create `s007_rbac_role_hierarchy.json` - Supervisor can access all
+          - [ ] Create `s008_ttl_read_expired.json` - Read fails after TTL
+          - [ ] Create `s009_delete_propagation.json` - Delete reaches shared
+          - [ ] Create `s010_audit_reconstruction.json` - Full audit trail
+          - [ ] All scenarios pass validator
+          EOF
+          )"
+
+      - name: "Create Issue: I1 - End-to-End Wiring"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "[I1] End-to-End Wiring" \
+            --label "P0-blocker,epic:integration,all-students,week-1" \
+            --milestone "Week 1: Foundation" \
+            --body "$(cat <<'EOF'
+          ## End-to-End Wiring
+
+          **Assignee:** All students
+          **Priority:** P0 (Blocker)
+          **Estimate:** 4h
+          **Dependencies:** A5, B4, C2, D2
+
+          ### Tasks
+          - [ ] Wire scenario loader to CLI runner
+          - [ ] Wire memory API to scenario executor
+          - [ ] Wire audit logger to all memory operations
+          - [ ] Wire results writer
+          - [ ] Run all 10 scenarios end-to-end
+
+          ### Acceptance Criteria
+          ```bash
+          uv run python -m experiments.run \
+              --scenario-dir bench/scenarios/ \
+              --out runs/run_001/
+
+          ls runs/run_001/
+          # audit.jsonl  results.json  summary.csv
+
+          uv run python -c "
+          from compliancemas.audit.logger import AuditLogger
+          from pathlib import Path
+          logger = AuditLogger(Path('runs/run_001/audit.jsonl'))
+          print('Chain valid:', logger.verify())
+          "
+          ```
+          EOF
+          )"
+
+      - name: Summary
+        run: |
+          echo "Created 17 Week 1 issues with labels, milestones, and task checklists."
+          echo ""
+          echo "Issues created:"
+          echo "  Epic A (Infrastructure): A1-A5"
+          echo "  Epic B (Memory API): B1-B4"
+          echo "  Epic C (Benchmark): C1-C3"
+          echo "  Epic D (Audit): D1-D4"
+          echo "  Epic I (Integration): I1"
