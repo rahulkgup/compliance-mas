@@ -4,10 +4,8 @@
 
 **Project Name:** ComplianceMAS  
 **Target Venue:** NeurIPS 2026 Datasets and Benchmarks Track  
-**Submission Deadline:** ~May-June 2026  
-**Team Size:** 4 MIS students + 1 faculty advisor  
+**Submission Deadline:** ~May-June 2026    
 **Timeline:** 16 weeks  
-**Budget:** $250-370 total  
 
 **One-liner:** The first compliance-aware memory system and benchmark for multi-agent LLM systems in regulated industries.
 
@@ -165,32 +163,32 @@ Each scenario specifies:
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│                         Agent Layer                               │
+│                         Agent Layer                              │
 │    ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐      │
 │    │ Agent A │    │ Agent B │    │ Agent C │    │ Agent D │      │
 │    └────┬────┘    └────┬────┘    └────┬────┘    └────┬────┘      │
-└─────────┼──────────────┼──────────────┼──────────────┼────────────┘
+└─────────┼──────────────┼──────────────┼──────────────┼───────────┘
           │              │              │              │
           ▼              ▼              ▼              ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│                   ComplianceMAS Memory Layer                      │
+│                   ComplianceMAS Memory Layer                     │
 │  ┌────────────────────────────────────────────────────────────┐  │
-│  │                    Memory Operations API                    │  │
+│  │                    Memory Operations API                   │  │
 │  │   store() | retrieve() | share() | delete() | search()     │  │
 │  │   forget_user() | export_user() | audit_replay()           │  │
 │  └────────────────────────┬───────────────────────────────────┘  │
-│                           │                                       │
+│                           │                                      │
 │  ┌────────────────────────▼───────────────────────────────────┐  │
-│  │                   Compliance Middleware                     │  │
+│  │                   Compliance Middleware                    │  │
 │  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────┐   │  │
 │  │  │   PII    │ │  RBAC    │ │   TTL    │ │    Audit     │   │  │
 │  │  │ Scanner  │ │ Enforcer │ │ Enforcer │ │   Logger     │   │  │
 │  │  │(Presidio)│ │  (YAML)  │ │          │ │ (Hash-chain) │   │  │
 │  │  └──────────┘ └──────────┘ └──────────┘ └──────────────┘   │  │
 │  └────────────────────────┬───────────────────────────────────┘  │
-│                           │                                       │
+│                           │                                      │
 │  ┌────────────────────────▼───────────────────────────────────┐  │
-│  │                    Storage Layer (SQLite)                   │  │
+│  │                    Storage Layer (SQLite)                  │  │
 │  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │  │
 │  │  │   private   │  │   shared    │  │     audit_log       │ │  │
 │  │  │   _memory   │  │   _memory   │  │   (append-only)     │ │  │
