@@ -244,18 +244,6 @@ Each scenario specifies:
 
 ---
 
-## Team Roles
-
-| Role | Responsibilities |
-|------|------------------|
-| **Student A** | Repo, CI, CLI runner, SQLite schema, experiment orchestration |
-| **Student B** | Memory API, compliance middleware, unit tests |
-| **Student C** | Scenario schema, validator, scenario generation, benchmark |
-| **Student D** | Audit logger, hash chain, analysis scripts, visualization |
-| **Advisor** | Architecture review, paper writing, regulatory mapping validation |
-
----
-
 ## Success Criteria
 
 ### Minimum Viable Paper
