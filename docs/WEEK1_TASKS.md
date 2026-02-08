@@ -20,16 +20,17 @@ Produces:
 
 | Student | Focus Area | Epic |
 |---------|------------|------|
-| **A** | Infrastructure | Repo, CI, CLI, SQLite |
+| **A** | Infrastructure Core | Repo, Python env, CI |
 | **B** | Memory API | Models, store/retrieve/share/delete |
 | **C** | Benchmark | Scenario schema, validator, 5 scenarios |
-| **D** | Audit + Compliance | Logger, hash chain, PII regex, 5 scenarios |
+| **D** | Audit + Compliance | Audit model, hash chain logger, PII scanner |
+| **E** | DB, CLI & Experiment | SQLite schema, CLI runner, 5 scenarios |
 
 ---
 
-## Epic A: Infrastructure (Student A)
+## Epic A: Infrastructure (Students A & E)
 
-### A1: Repository Setup
+### A1: Repository Setup (Student A)
 **Priority:** P0 (Blocker)  
 **Estimate:** 2h  
 **Dependencies:** None
@@ -50,9 +51,9 @@ ls  # Shows: README.md, LICENSE, .gitignore, docs/
 
 ---
 
-### A2: Python Environment
-**Priority:** P0 (Blocker)  
-**Estimate:** 2h  
+### A2: Python Environment (Student A)
+**Priority:** P0 (Blocker)
+**Estimate:** 2h
 **Dependencies:** A1
 
 **Tasks:**
@@ -69,9 +70,9 @@ uv run python -c "import pydantic, langgraph, typer; print('OK')"
 
 ---
 
-### A3: CI Pipeline
-**Priority:** P1  
-**Estimate:** 3h  
+### A3: CI Pipeline (Student A)
+**Priority:** P1
+**Estimate:** 3h
 **Dependencies:** A2
 
 **Tasks:**
@@ -88,9 +89,9 @@ uv run python -c "import pydantic, langgraph, typer; print('OK')"
 
 ---
 
-### A4: SQLite Schema
-**Priority:** P0 (Blocker)  
-**Estimate:** 3h  
+### A4: SQLite Schema (Student E)
+**Priority:** P0 (Blocker)
+**Estimate:** 3h
 **Dependencies:** A2
 
 **Tasks:**
@@ -108,9 +109,9 @@ init_db("test.db")
 
 ---
 
-### A5: CLI Runner Skeleton
-**Priority:** P0 (Blocker)  
-**Estimate:** 4h  
+### A5: CLI Runner Skeleton (Student E)
+**Priority:** P0 (Blocker)
+**Estimate:** 4h
 **Dependencies:** A2, B1
 
 **Tasks:**
@@ -516,9 +517,9 @@ uv run python -m bench.validator bench/scenarios/
 
 ---
 
-## Epic D: Audit + Compliance (Student D)
+## Epic D: Audit + Compliance (Students D & E)
 
-### D1: Audit Entry Model
+### D1: Audit Entry Model (Student D)
 **Priority:** P0 (Blocker)  
 **Estimate:** 1h  
 **Dependencies:** A2
@@ -551,9 +552,9 @@ class AuditEntry(BaseModel):
 
 ---
 
-### D2: Audit Logger with Hash Chain
-**Priority:** P0 (Blocker)  
-**Estimate:** 4h  
+### D2: Audit Logger with Hash Chain (Student D)
+**Priority:** P0 (Blocker)
+**Estimate:** 4h
 **Dependencies:** D1
 
 **Tasks:**
@@ -640,9 +641,9 @@ class AuditLogger:
 
 ---
 
-### D3: PII Scanner (Regex)
-**Priority:** P1  
-**Estimate:** 3h  
+### D3: PII Scanner (Regex) (Student D)
+**Priority:** P1
+**Estimate:** 3h
 **Dependencies:** A2
 
 **Tasks:**
@@ -708,9 +709,9 @@ class PIIScanner:
 
 ---
 
-### D4: Second 5 Scenarios
-**Priority:** P1  
-**Estimate:** 4h  
+### D4: Second 5 Scenarios (Student E)
+**Priority:** P1
+**Estimate:** 4h
 **Dependencies:** C1
 
 **Tasks:**
@@ -861,5 +862,5 @@ Copy these to GitHub Issues:
 
 ---
 
-*Document Version: 1.0*  
-*Last Updated: 2026-02-01*
+*Document Version: 1.1*
+*Last Updated: 2026-02-08*

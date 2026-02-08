@@ -285,8 +285,9 @@ Each scenario specifies:
 | Student B | | | |
 | Student C | | | |
 | Student D | | | |
+| Student E | | | |
 
 ---
 
-*Document Version: 1.0*  
-*Last Updated: 2026-02-01*
+*Document Version: 1.1*
+*Last Updated: 2026-02-08*
