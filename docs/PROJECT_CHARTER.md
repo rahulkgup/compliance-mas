@@ -244,6 +244,12 @@ Each scenario specifies:
 
 ---
 
+## Team Roles
+
+See [TEAM_ROLES.md](TEAM_ROLES.md) for full 5-student role assignments, component ownership map, and phase-by-phase deliverables across all 16 weeks.
+
+---
+
 ## Success Criteria
 
 ### Minimum Viable Paper

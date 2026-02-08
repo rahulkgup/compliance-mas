@@ -1,5 +1,7 @@
 # Week 1 Task Board: ComplianceMAS
 
+> For the full 16-week ownership plan, see [TEAM_ROLES.md](TEAM_ROLES.md).
+
 ## Sprint Goal
 
 **End State:** Repository with Memory API, Audit Logger, and 10 scenarios that can be run end-to-end.
