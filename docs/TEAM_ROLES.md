@@ -205,7 +205,7 @@ scripts/                           Utility scripts
 
 ## Workload Estimate by Phase
 
-| Phase | A | B | C | D | E |
+| Phase | Gowtham Siddegowda | Mohamadh Harrish Abdul Ajees | Nimitha Siddaraju | Jagannatha Shah Arsid | Nivas Annamareddy |
 |-------|---|---|---|---|---|
 | Wk 1-2: Foundation | 7h | 12h | 9h | 8h | 11h |
 | Wk 3-4: Core Hardening | 6h | 10h | 8h | 10h | 10h |
@@ -227,7 +227,7 @@ Phase 1 (Weeks 1-2)
   A: Repo → Env → CI
   E: SQLite ──────────────────────────┐
   B: Models → Private → Shared → API  │
-  C: Schema → Validator → Scenarios    │
+  C: Schema → Validator → Scenarios   │
   D: Audit Model → Logger → PII       │
   E: CLI Runner ◄─────────────────────┘
        └── I1: End-to-End Wiring ◄── B:API, C:Validator, D:Logger
@@ -240,7 +240,7 @@ Phase 2 (Weeks 3-4)
   A: CI gates, fixtures
 
 Phase 3 (Weeks 5-6) ── FEATURE FREEZE ──
-  D: Presidio, RBAC YAML, retention, deletion ──┐
+  D: Presidio, RBAC YAML, retention, deletion ─-─┐
   B: Middleware integration, forget_user()       │
   E: Agents, orchestration/graph ◄───────────────┘
   C: Full R01-R15 scenario coverage
@@ -254,14 +254,14 @@ Phase 4 (Weeks 7-8)
   A: Multi-agent CI
 
 Phase 5 (Weeks 9-10)
-  C: 200 scenarios ──────────┐
+  C: 200 scenarios ────-──────┐
   E: Benchmark infrastructure │
   D: Coverage matrix ◄────────┘
   B: Polish, docs
   A: Release-candidate CI
 
 Phase 6 (Weeks 11-12)
-  E: Full experiment runs ──────┐
+  E: Full experiment runs ─────-─┐
   D: Compliance scoring          │
   B: Performance measurement     │
   C: Result validation ◄─────────┘
