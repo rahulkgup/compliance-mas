@@ -56,6 +56,7 @@ compliancemas/
 ## Documentation
 
 - [Project Charter](docs/PROJECT_CHARTER.md)
+- [Team Roles & Ownership](docs/TEAM_ROLES.md)
 - [Tech Stack](docs/TECH_STACK.md)
 - [Week 1 Tasks](docs/WEEK1_TASKS.md)
 

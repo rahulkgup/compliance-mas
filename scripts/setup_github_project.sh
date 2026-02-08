@@ -34,6 +34,7 @@ declare -A LABELS=(
   ["student-B"]="BFD4F2|Assigned to Student B"
   ["student-C"]="D4C5F9|Assigned to Student C"
   ["student-D"]="FEF2C0|Assigned to Student D"
+  ["student-E"]="F9D0C4|Assigned to Student E"
   ["all-students"]="E6E6E6|All students"
   ["week-1"]="006B75|Week 1 Sprint"
 )
@@ -149,10 +150,10 @@ create_issue "[A3] CI Pipeline" \
 
 # ── A4 ──
 create_issue "[A4] SQLite Schema" \
-  "P0-blocker,epic:infrastructure,student-A,week-1" \
+  "P0-blocker,epic:infrastructure,student-E,week-1" \
   "## SQLite Schema
 
-**Assignee:** Student A
+**Assignee:** Student E
 **Priority:** P0 (Blocker) | **Estimate:** 3h
 **Dependencies:** A2
 
@@ -171,10 +172,10 @@ init_db(\"test.db\")
 
 # ── A5 ──
 create_issue "[A5] CLI Runner Skeleton" \
-  "P0-blocker,epic:infrastructure,student-A,week-1" \
+  "P0-blocker,epic:infrastructure,student-E,week-1" \
   "## CLI Runner Skeleton
 
-**Assignee:** Student A
+**Assignee:** Student E
 **Priority:** P0 (Blocker) | **Estimate:** 4h
 **Dependencies:** A2, B1
 
@@ -421,10 +422,10 @@ create_issue "[D3] PII Scanner (Regex)" \
 
 # ── D4 ──
 create_issue "[D4] Second 5 Scenarios" \
-  "P1,epic:audit,student-D,week-1" \
+  "P1,epic:audit,student-E,week-1" \
   "## Second 5 Scenarios
 
-**Assignee:** Student D
+**Assignee:** Student E
 **Priority:** P1 | **Estimate:** 4h
 **Dependencies:** C1
 
@@ -506,10 +507,10 @@ echo "  Setup complete!"
 echo "============================================"
 echo ""
 echo "Issues created:"
-echo "  Epic A (Infrastructure): A1-A5  [Student A]"
+echo "  Epic A (Infrastructure): A1-A3  [Student A], A4-A5 [Student E]"
 echo "  Epic B (Memory API):     B1-B4  [Student B]"
 echo "  Epic C (Benchmark):      C1-C3  [Student C]"
-echo "  Epic D (Audit):          D1-D4  [Student D]"
+echo "  Epic D (Audit):          D1-D3  [Student D], D4 [Student E]"
 echo "  Epic I (Integration):    I1     [All]"
 echo ""
 echo "Kanban columns: To Do | In Progress | Review | Done"
