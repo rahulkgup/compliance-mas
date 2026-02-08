@@ -105,11 +105,11 @@ scripts/                           Utility scripts
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **A** | Repo, Python env, CI pipeline | A1: Repo setup, A2: pyproject.toml + uv, A3: GitHub Actions CI (lint, test, validate) |
-| **B** | Memory API complete | B1: Memory models (MemoryRecord, MemoryQuery, ShareRequest, DeleteRequest), B2: Private memory store, B3: Shared memory store, B4: Memory API facade |
-| **C** | Benchmark foundation | C1: Scenario schema (Category, Domain, Agent, MemoryOperation, ExpectedOutcome, Scenario), C2: Scenario validator CLI, C3: First 5 scenarios (s001-s005) |
-| **D** | Audit system + PII scanning | D1: Audit entry model, D2: Audit logger with hash chain (JSONL + SHA256), D3: PII scanner with regex (SSN, email, phone, MRN) |
-| **E** | DB + CLI + scenarios | A4: SQLite schema (private_memory, shared_memory, user_memory_map), A5: CLI runner skeleton (Typer), D4: Second 5 scenarios (s006-s010), I1: End-to-end wiring |
+| **Gowtham Siddegowda** | Repo, Python env, CI pipeline | A1: Repo setup, A2: pyproject.toml + uv, A3: GitHub Actions CI (lint, test, validate) |
+| **Mohamadh Harrish Abdul Ajees** | Memory API complete | B1: Memory models (MemoryRecord, MemoryQuery, ShareRequest, DeleteRequest), B2: Private memory store, B3: Shared memory store, B4: Memory API facade |
+| **Nimitha Siddaraju** | Benchmark foundation | C1: Scenario schema (Category, Domain, Agent, MemoryOperation, ExpectedOutcome, Scenario), C2: Scenario validator CLI, C3: First 5 scenarios (s001-s005) |
+| **Jagannatha Shah Arsid** | Audit system + PII scanning | D1: Audit entry model, D2: Audit logger with hash chain (JSONL + SHA256), D3: PII scanner with regex (SSN, email, phone, MRN) |
+| **Nivas Annamareddy** | DB + CLI + scenarios | A4: SQLite schema (private_memory, shared_memory, user_memory_map), A5: CLI runner skeleton (Typer), D4: Second 5 scenarios (s006-s010), I1: End-to-end wiring |
 
 ---
 
@@ -119,11 +119,11 @@ scripts/                           Utility scripts
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **A** | CI hardening | Coverage gates (>80%), scenario validation in CI, pre-commit hook setup, `conftest.py` shared fixtures |
-| **B** | Memory hardening | Share/delete propagation across stores, TTL enforcement on reads (`memory/ttl.py`), memory API error handling, edge-case tests |
-| **C** | Scenario expansion | 20+ additional scenarios across all domains, `bench/generator.py` helper templates, improve validator with cross-reference checks |
-| **D** | Audit replay + PII hardening | `audit/replay.py` reconstruction from JSONL, `audit/verify.py` CLI tool, PII scanner false-positive reduction, unit tests for all compliance paths |
-| **E** | Experiment framework | `experiments/baselines.py` (none/rbac/full configs), CLI runner improvements (progress bars, error recovery), SQLite query optimization, results writer (audit.jsonl, results.json, summary.csv) |
+| **Gowtham Siddegowda** | CI hardening | Coverage gates (>80%), scenario validation in CI, pre-commit hook setup, `conftest.py` shared fixtures |
+| **Mohamadh Harrish Abdul Ajees** | Memory hardening | Share/delete propagation across stores, TTL enforcement on reads (`memory/ttl.py`), memory API error handling, edge-case tests |
+| **Nimitha Siddaraju** | Scenario expansion | 20+ additional scenarios across all domains, `bench/generator.py` helper templates, improve validator with cross-reference checks |
+| **Jagannatha Shah Arsid** | Audit replay + PII hardening | `audit/replay.py` reconstruction from JSONL, `audit/verify.py` CLI tool, PII scanner false-positive reduction, unit tests for all compliance paths |
+| **Nivas Annamareddy** | Experiment framework | `experiments/baselines.py` (none/rbac/full configs), CLI runner improvements (progress bars, error recovery), SQLite query optimization, results writer (audit.jsonl, results.json, summary.csv) |
 
 ---
 
@@ -133,11 +133,11 @@ scripts/                           Utility scripts
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **A** | Config management + docs | `config/settings.py` (global settings with pydantic-settings), documentation cleanup, CI for compliance test suite |
-| **B** | Compliance middleware integration | Wire compliance middleware into Memory API, `forget_user()` propagation across all stores, purpose limitation enforcement, data minimization warnings |
-| **C** | Scenario coverage | Scenarios covering all 5 compliance categories (C1-C5), scenarios for all 15 regulatory requirements (R01-R15), ground truth annotations refined |
-| **D** | Full compliance engine | Presidio upgrade (`compliance/pii.py`), RBAC YAML policy engine (`compliance/rbac.py` + `config/policies/*.yml`), retention enforcement (`compliance/retention.py`), cross-agent deletion (`compliance/deletion.py`) |
-| **E** | Agent + orchestration foundation | `agents/base.py` (base agent class), domain agent stubs (healthcare, financial, legal, HR), `orchestration/graph.py` LangGraph setup, `orchestration/coordinator.py` |
+| **Gowtham Siddegowda** | Config management + docs | `config/settings.py` (global settings with pydantic-settings), documentation cleanup, CI for compliance test suite |
+| **Mohamadh Harrish Abdul Ajees** | Compliance middleware integration | Wire compliance middleware into Memory API, `forget_user()` propagation across all stores, purpose limitation enforcement, data minimization warnings |
+| **Nimitha Siddaraju** | Scenario coverage | Scenarios covering all 5 compliance categories (C1-C5), scenarios for all 15 regulatory requirements (R01-R15), ground truth annotations refined |
+| **Jagannatha Shah Arsid** | Full compliance engine | Presidio upgrade (`compliance/pii.py`), RBAC YAML policy engine (`compliance/rbac.py` + `config/policies/*.yml`), retention enforcement (`compliance/retention.py`), cross-agent deletion (`compliance/deletion.py`) |
+| **Nivas Annamareddy** | Agent + orchestration foundation | `agents/base.py` (base agent class), domain agent stubs (healthcare, financial, legal, HR), `orchestration/graph.py` LangGraph setup, `orchestration/coordinator.py` |
 
 ---
 
@@ -147,11 +147,11 @@ scripts/                           Utility scripts
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **A** | Multi-agent CI + monitoring | CI for multi-agent integration tests, test timing/performance tracking, observability logging |
-| **B** | Memory isolation | Cross-agent memory barriers, controlled sharing protocols, memory isolation enforcement in API, stress tests for concurrent access |
-| **C** | Advanced scenarios | Cross-agent contamination scenarios, error propagation scenarios, conflicting memory scenarios, poisoning attack scenarios |
-| **D** | Cross-agent compliance | Contamination detection rules, cross-agent audit trail correlation, breach detection logging (R15), compliance regression test suite |
-| **E** | Orchestration complete | `orchestration/isolation.py` enforcement, multi-agent test harness, domain agents complete (healthcare/financial/legal/HR), coordinator handoff logic |
+| **Gowtham Siddegowda** | Multi-agent CI + monitoring | CI for multi-agent integration tests, test timing/performance tracking, observability logging |
+| **Mohamadh Harrish Abdul Ajees** | Memory isolation | Cross-agent memory barriers, controlled sharing protocols, memory isolation enforcement in API, stress tests for concurrent access |
+| **Nimitha Siddaraju** | Advanced scenarios | Cross-agent contamination scenarios, error propagation scenarios, conflicting memory scenarios, poisoning attack scenarios |
+| **Jagannatha Shah Arsid** | Cross-agent compliance | Contamination detection rules, cross-agent audit trail correlation, breach detection logging (R15), compliance regression test suite |
+| **Nivas Annamareddy** | Orchestration complete | `orchestration/isolation.py` enforcement, multi-agent test harness, domain agents complete (healthcare/financial/legal/HR), coordinator handoff logic |
 
 ---
 
@@ -161,11 +161,11 @@ scripts/                           Utility scripts
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **A** | CI for full benchmark | Automated full-suite validation in CI, benchmark run time tracking, release-candidate packaging |
-| **B** | Memory system polish | Edge case fixes found during benchmark runs, API documentation, performance profiling of memory ops |
-| **C** | 200 scenarios complete | All scenario files written and validated (healthcare: 60, financial: 50, legal: 40, HR: 30, cross-domain: 20), scenario documentation (`docs/SCENARIOS.md`), domain distribution analysis |
-| **D** | Compliance coverage | Policy files for all 4 domains, compliance coverage matrix (scenario × regulation), per-regulation test validation |
-| **E** | Benchmark infrastructure | `bench/loader.py` optimization, batch scenario runner, results aggregation across 200 scenarios, summary statistics generation |
+| **Gowtham Siddegowda** | CI for full benchmark | Automated full-suite validation in CI, benchmark run time tracking, release-candidate packaging |
+| **Mohamadh Harrish Abdul Ajees** | Memory system polish | Edge case fixes found during benchmark runs, API documentation, performance profiling of memory ops |
+| **Nimitha Siddaraju** | 200 scenarios complete | All scenario files written and validated (healthcare: 60, financial: 50, legal: 40, HR: 30, cross-domain: 20), scenario documentation (`docs/SCENARIOS.md`), domain distribution analysis |
+| **Jagannatha Shah Arsid** | Compliance coverage | Policy files for all 4 domains, compliance coverage matrix (scenario × regulation), per-regulation test validation |
+| **Nivas Annamareddy** | Benchmark infrastructure | `bench/loader.py` optimization, batch scenario runner, results aggregation across 200 scenarios, summary statistics generation |
 
 ---
 
@@ -175,11 +175,11 @@ scripts/                           Utility scripts
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **A** | Experiment infrastructure | Batch runner scripts, Colab setup (optional), cost monitoring, caching verification |
-| **B** | Memory performance data | Latency overhead measurement (<50ms target), token overhead measurement (<10% target), memory operation profiling |
-| **C** | Experiment design | Scenario sampling strategy for paid API subset, result validation against ground truth, baseline comparison data |
-| **D** | Compliance scoring | Compliance score computation pipeline, PII leak rate analysis, access violation rate analysis, retention/deletion completeness metrics |
-| **E** | Experiment execution | `experiments/ablations.py` (4 ablation variants), full local-model runs (all 200 scenarios × 3 baselines), paid API runs (80-120 scenario subset), `experiments/analyze.py` results pipeline |
+| **Gowtham Siddegowda** | Experiment infrastructure | Batch runner scripts, Colab setup (optional), cost monitoring, caching verification |
+| **Mohamadh Harrish Abdul Ajees** | Memory performance data | Latency overhead measurement (<50ms target), token overhead measurement (<10% target), memory operation profiling |
+| **Nimitha Siddaraju** | Experiment design | Scenario sampling strategy for paid API subset, result validation against ground truth, baseline comparison data |
+| **Jagannatha Shah Arsid** | Compliance scoring | Compliance score computation pipeline, PII leak rate analysis, access violation rate analysis, retention/deletion completeness metrics |
+| **Nivas Annamareddy** | Experiment execution | `experiments/ablations.py` (4 ablation variants), full local-model runs (all 200 scenarios × 3 baselines), paid API runs (80-120 scenario subset), `experiments/analyze.py` results pipeline |
 
 ---
 
@@ -189,11 +189,11 @@ scripts/                           Utility scripts
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **A** | Release & reproduction | Open-source release packaging, reproduction scripts, README with full instructions, CI badges and build status |
-| **B** | Paper: System section | Memory system architecture description, Memory API documentation, system comparison table (vs. MAGPIE, Collaborative Memory) |
-| **C** | Paper: Benchmark section | Benchmark design methodology, scenario statistics and distribution, domain coverage analysis, scenario examples for paper |
-| **D** | Paper: Compliance analysis | Error taxonomy by category, per-regulation breakdown (R01-R15 scores), compliance score tables, failure mode analysis |
-| **E** | Paper: Experiments section | Results visualization (matplotlib/seaborn), ablation charts and tables, baseline comparison figures, experiment methodology writeup |
+| **Gowtham Siddegowda** | Release & reproduction | Open-source release packaging, reproduction scripts, README with full instructions, CI badges and build status |
+| **Mohamadh Harrish Abdul Ajees** | Paper: System section | Memory system architecture description, Memory API documentation, system comparison table (vs. MAGPIE, Collaborative Memory) |
+| **Nimitha Siddaraju** | Paper: Benchmark section | Benchmark design methodology, scenario statistics and distribution, domain coverage analysis, scenario examples for paper |
+| **Jagannatha Shah Arsid** | Paper: Compliance analysis | Error taxonomy by category, per-regulation breakdown (R01-R15 scores), compliance score tables, failure mode analysis |
+| **Nivas Annamareddy** | Paper: Experiments section | Results visualization (matplotlib/seaborn), ablation charts and tables, baseline comparison figures, experiment methodology writeup |
 
 **Shared (All Students + Advisor):**
 - Paper abstract, introduction, conclusion
