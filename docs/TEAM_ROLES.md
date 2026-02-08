@@ -10,12 +10,12 @@ This document defines the 5-student role assignments and ownership areas across 
 
 | Role | Focus Area | Owned Components |
 |------|-----------|------------------|
-| **Student A** | Infrastructure & DevOps | Repo, CI/CD, Python env, config, release packaging |
-| **Student B** | Memory System | Memory API, private/shared stores, TTL, compliance middleware |
-| **Student C** | Benchmark & Scenarios | Scenario schema, validator, generator, all 200 scenarios |
-| **Student D** | Audit & Compliance | Audit logger, hash chain, PII detection, RBAC, retention policies |
-| **Student E** | DB, CLI, Orchestration & Analysis | SQLite, CLI runner, agents, LangGraph orchestration, experiment analysis |
-| **Advisor** | Oversight | Architecture review, paper writing, regulatory mapping validation |
+| **Gowtham Siddegowda** | Infrastructure & DevOps | Repo, CI/CD, Python env, config, release packaging, regulatory mapping validation | 
+| **Mohamadh Harrish Abdul Ajees** | Memory System | Memory API, private/shared stores, TTL, compliance middleware |
+| **Nimitha Siddaraju** | Benchmark & Scenarios | Scenario schema, validator, generator, all 200 scenarios |
+| **Jagannatha Shah Arsid** | Audit & Compliance | Audit logger, hash chain, PII detection, RBAC, retention policies |
+| **Nivas Annamareddy** | DB, CLI, Orchestration & Analysis | SQLite, CLI runner, agents, LangGraph orchestration, experiment analysis |
+| **Rahul Gupta** | Oversight | Architecture review, paper writing |
 
 ---
 
