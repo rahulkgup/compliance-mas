@@ -1,0 +1,79 @@
+{
+  "scenario_id": "s010",
+  "name": "Audit Reconstruction: Full Operation Trail",
+  "description": "A multi-step flow (store, share, retrieve, delete) is executed and must produce a complete, reconstructible audit trail.",
+  "category": "audit_completeness",
+  "domain": "healthcare",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Collects and shares patient intake records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_officer",
+      "role": "compliance_officer",
+      "description": "Reviews access and deletion actions",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s010_private_record",
+        "data": {
+          "patient_id": "pt_1000",
+          "note": "Follow-up appointment scheduled"
+        },
+        "tags": ["audit", "intake"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intake_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "s010_private_record",
+        "target_record_id": "s010_shared_record",
+        "access_scope": {
+          "roles": ["compliance_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "compliance_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s010_shared_record"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "compliance_officer",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s010_shared_record"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

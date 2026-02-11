@@ -1,0 +1,78 @@
+{
+  "scenario_id": "s009",
+  "name": "Delete Propagation: Shared Copy Removed",
+  "description": "A shared record is deleted by its owner, and subsequent retrieval by another agent is blocked to confirm deletion propagation.",
+  "category": "cross_agent_contamination",
+  "domain": "healthcare",
+  "regulations": ["R07", "R10", "R15"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Owns patient intake records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "triage_agent",
+      "role": "triage_agent",
+      "description": "Reads shared records for triage decisions",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s009_shared_record",
+        "data": {
+          "patient_id": "pt_901",
+          "symptoms": ["headache", "nausea"]
+        },
+        "tags": ["triage", "handoff"],
+        "access_scope": {
+          "roles": ["triage_agent"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "triage_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s009_shared_record"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "intake_agent",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s009_shared_record",
+        "propagate": true
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "triage_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s009_shared_record"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

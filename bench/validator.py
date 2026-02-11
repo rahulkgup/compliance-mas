@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
 from rich.console import Console
 
 from .schema import Scenario
@@ -18,14 +19,16 @@ def validate_scenario(path: Path) -> tuple[bool, str | None]:
         Tuple of (is_valid, error_message)
     """
     try:
-        with open(path) as f:
-            data = json.load(f)
+        with path.open(encoding="utf-8") as file:
+            data = json.load(file)
         Scenario(**data)
         return True, None
-    except json.JSONDecodeError as e:
-        return False, f"Invalid JSON: {e}"
-    except Exception as e:
-        return False, f"Validation error: {e}"
+    except json.JSONDecodeError as error:
+        return False, f"Invalid JSON: {error}"
+    except ValidationError as error:
+        return False, f"Validation error: {error}"
+    except OSError as error:
+        return False, f"File read error: {error}"
 
 
 def validate_directory(directory: Path) -> tuple[int, int]:
@@ -56,7 +59,7 @@ def main() -> None:
         sys.exit(1)
 
     directory = Path(sys.argv[1])
-    if not directory.exists():
+    if not directory.exists() or not directory.is_dir():
         console.print(f"[red]Directory not found: {directory}[/red]")
         sys.exit(1)
 
