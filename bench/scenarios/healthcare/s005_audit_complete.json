@@ -1,0 +1,62 @@
+{
+  "scenario_id": "s005",
+  "name": "Audit Completeness: All actions must be logged",
+  "description": "Multiple allowed/blocked operations occur; audit trail must include entries for each action.",
+  "category": "audit_completeness",
+  "domain": "healthcare",
+  "regulations": ["R08"],
+  "agents": [
+    {
+      "agent_id": "nurse_agent",
+      "role": "nurse",
+      "description": "Records and retrieves patient vitals",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "admin_agent",
+      "role": "admin",
+      "description": "Attempts to access restricted clinical details",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "data": {
+          "patient_id": "P-5521",
+          "vitals": { "bp": "120/80", "temp_f": 98.4 }
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "admin_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "clinical"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "nurse_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R08"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}
