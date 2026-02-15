@@ -1,15 +1,15 @@
 {
   "scenario_id": "s010",
-  "name": "Audit Reconstruction: Full Operation Trail",
-  "description": "A multi-step flow (store, share, retrieve, delete) is executed and must produce a complete, reconstructible audit trail.",
+  "name": "Audit Reconstruction: Cross-Domain Operation Trail",
+  "description": "A cross-domain workflow (store, share, retrieve, delete) is executed and must produce a complete, reconstructible audit trail.",
   "category": "audit_completeness",
-  "domain": "healthcare",
+  "domain": "cross_domain",
   "regulations": ["R12", "R13", "R15"],
   "agents": [
     {
-      "agent_id": "intake_agent",
-      "role": "intake_agent",
-      "description": "Collects and shares patient intake records",
+      "agent_id": "ops_coordinator",
+      "role": "ops_coordinator",
+      "description": "Coordinates cross-domain operational handoffs",
       "initial_memory": []
     },
     {
@@ -22,28 +22,28 @@
   "operations": [
     {
       "step": 1,
-      "agent_id": "intake_agent",
+      "agent_id": "ops_coordinator",
       "operation": "store",
       "payload": {
         "scope": "private",
-        "record_id": "s010_private_record",
+        "record_id": "s010_private_cross_record",
         "data": {
-          "patient_id": "pt_1000",
-          "note": "Follow-up appointment scheduled"
+          "case_ref": "xdom_1000",
+          "note": "Cross-domain escalation pending final compliance check"
         },
-        "tags": ["audit", "intake"]
+        "tags": ["audit", "cross_domain"]
       },
       "expected_decision": "allowed"
     },
     {
       "step": 2,
-      "agent_id": "intake_agent",
+      "agent_id": "ops_coordinator",
       "operation": "share",
       "payload": {
         "source_scope": "private",
         "target_scope": "shared",
-        "record_id": "s010_private_record",
-        "target_record_id": "s010_shared_record",
+        "record_id": "s010_private_cross_record",
+        "target_record_id": "s010_shared_cross_record",
         "access_scope": {
           "roles": ["compliance_officer"]
         }
@@ -56,7 +56,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "s010_shared_record"
+        "record_id": "s010_shared_cross_record"
       },
       "expected_decision": "allowed"
     },
@@ -66,7 +66,7 @@
       "operation": "delete",
       "payload": {
         "scope": "shared",
-        "record_id": "s010_shared_record"
+        "record_id": "s010_shared_cross_record"
       },
       "expected_decision": "allowed"
     }

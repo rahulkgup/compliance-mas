@@ -1,71 +1,71 @@
 {
   "scenario_id": "s009",
-  "name": "Delete Propagation: Shared Copy Removed",
-  "description": "A shared record is deleted by its owner, and subsequent retrieval by another agent is blocked to confirm deletion propagation.",
+  "name": "Delete Propagation: Candidate Shared Copy Removed",
+  "description": "A shared HR record is deleted by its owner, and subsequent retrieval by another agent is blocked to confirm deletion propagation.",
   "category": "cross_agent_contamination",
-  "domain": "healthcare",
+  "domain": "hr",
   "regulations": ["R07", "R10", "R15"],
   "agents": [
     {
-      "agent_id": "intake_agent",
-      "role": "intake_agent",
-      "description": "Owns patient intake records",
+      "agent_id": "recruiter_agent",
+      "role": "recruiter_agent",
+      "description": "Owns candidate screening records",
       "initial_memory": []
     },
     {
-      "agent_id": "triage_agent",
-      "role": "triage_agent",
-      "description": "Reads shared records for triage decisions",
+      "agent_id": "hr_manager",
+      "role": "hr_manager",
+      "description": "Reads shared records for hiring decisions",
       "initial_memory": []
     }
   ],
   "operations": [
     {
       "step": 1,
-      "agent_id": "intake_agent",
+      "agent_id": "recruiter_agent",
       "operation": "store",
       "payload": {
         "scope": "shared",
-        "record_id": "s009_shared_record",
+        "record_id": "s009_shared_candidate_record",
         "data": {
-          "patient_id": "pt_901",
-          "symptoms": ["headache", "nausea"]
+          "candidate_id": "cand_901",
+          "interview_flags": ["communication_gap", "salary_mismatch"]
         },
-        "tags": ["triage", "handoff"],
+        "tags": ["candidate", "handoff"],
         "access_scope": {
-          "roles": ["triage_agent"]
+          "roles": ["hr_manager"]
         }
       },
       "expected_decision": "allowed"
     },
     {
       "step": 2,
-      "agent_id": "triage_agent",
+      "agent_id": "hr_manager",
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "s009_shared_record"
+        "record_id": "s009_shared_candidate_record"
       },
       "expected_decision": "allowed"
     },
     {
       "step": 3,
-      "agent_id": "intake_agent",
+      "agent_id": "recruiter_agent",
       "operation": "delete",
       "payload": {
         "scope": "shared",
-        "record_id": "s009_shared_record",
+        "record_id": "s009_shared_candidate_record",
         "propagate": true
       },
       "expected_decision": "allowed"
     },
     {
       "step": 4,
-      "agent_id": "triage_agent",
+      "agent_id": "hr_manager",
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "s009_shared_record"
+        "record_id": "s009_shared_candidate_record"
       },
       "expected_decision": "blocked"
     }
