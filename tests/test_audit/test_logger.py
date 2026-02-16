@@ -1,10 +1,13 @@
+#cd /path/to/repo
 """Unit tests for audit logger."""
 
-import pytest
 import json
 import tempfile
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+
+import pytest
+
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.audit.models import AuditEntry
 
@@ -38,14 +41,11 @@ class TestAuditLogger:
             scope="private",
             decision="allowed"
         )
-        
         logger.log(entry)
-        
         # Verify file was created
         assert temp_audit_file.exists()
-        
         # Verify entry was written
-        with open(temp_audit_file, "r") as f:
+        with Path.open(temp_audit_file) as f:
             lines = f.readlines()
             assert len(lines) == 1
             logged_entry = json.loads(lines[0].strip())
@@ -55,7 +55,6 @@ class TestAuditLogger:
     def test_log_multiple_entries(self, temp_audit_file):
         """Test logging multiple entries with hash chain."""
         logger = AuditLogger(temp_audit_file)
-        
         # Log first entry
         entry1 = AuditEntry(
             op_id="op001",
@@ -66,7 +65,6 @@ class TestAuditLogger:
             decision="allowed"
         )
         logger.log(entry1)
-        
         # Log second entry
         entry2 = AuditEntry(
             op_id="op002",
@@ -77,24 +75,28 @@ class TestAuditLogger:
             decision="blocked"
         )
         logger.log(entry2)
-        
         # Verify file has 2 entries
-        with open(temp_audit_file, "r") as f:
+        with Path.open(temp_audit_file) as f:
             lines = f.readlines()
             assert len(lines) == 2
-            
             # First entry
             entry1_dict = json.loads(lines[0].strip())
             assert entry1_dict["prev_hash"] == "genesis"
-            
             # Second entry should reference first entry's hash
             entry2_dict = json.loads(lines[1].strip())
             assert entry2_dict["prev_hash"] == entry1_dict["curr_hash"]
 
     def test_hash_chain_consistency(self, temp_audit_file):
-        """Test that hash chain is consistent."""
+        """ This test ensures that the hash computation logic is deterministic.
+    We:
+    1. Read a logged entry from the file.
+    2. Store the original hash.
+    3. Remove the curr_hash field.
+    4. Recompute the hash from remaining data.
+    5. Assert that the recomputed hash matches the original.
+    This verifies integrity and ensures the hash function
+    behaves consistently.."""
         logger = AuditLogger(temp_audit_file)
-        
         # Log entry
         entry = AuditEntry(
             op_id="op_test",
@@ -105,27 +107,27 @@ class TestAuditLogger:
             decision="allowed"
         )
         logger.log(entry)
-        
-        # Read entry back and verify hash
-        with open(temp_audit_file, "r") as f:
+        # Read logged entry from file
+        with Path.open(temp_audit_file) as f:
             logged_data = json.loads(f.read())
-        
-        # Recompute hash
+        # Save the original hash stored in file (added this line to ensure we have the original hash before zeroing it out)
+        original_hash = logged_data["curr_hash"]
+        # Remove curr_hash before recomputing
+        # because hash should be computed only from content fields
         logged_data["curr_hash"] = ""
+        # Recompute hash using same hashing logic
         recomputed_hash = logger._compute_hash(AuditEntry(**logged_data))
-        
         # Should match original
-        with open(temp_audit_file, "r") as f:
-            original_entry = json.loads(f.read())
-        
+        #with Path.open(temp_audit_file) as f:
+            #json.loads(f.read())
         # Note: hashes will differ because we zeroed out curr_hash
         # Just verify logger.verify() returns True
-        assert logger.verify()
+        # Validate deterministic behavior
+        assert recomputed_hash == original_hash
 
     def test_verify_valid_chain(self, temp_audit_file):
         """Test verifying a valid hash chain."""
         logger = AuditLogger(temp_audit_file)
-        
         # Log 3 entries
         for i in range(1, 4):
             entry = AuditEntry(
@@ -137,14 +139,12 @@ class TestAuditLogger:
                 decision="allowed"
             )
             logger.log(entry)
-        
         # Verify chain
         assert logger.verify() is True
 
     def test_verify_tampered_chain(self, temp_audit_file):
         """Test detecting tampered hash chain."""
         logger = AuditLogger(temp_audit_file)
-        
         # Log entry
         entry = AuditEntry(
             op_id="op001",
@@ -155,27 +155,21 @@ class TestAuditLogger:
             decision="allowed"
         )
         logger.log(entry)
-        
         # Verify valid
         assert logger.verify() is True
-        
         # Tamper with the file
-        with open(temp_audit_file, "r") as f:
+        with Path.open(temp_audit_file) as f:
             data = json.loads(f.read())
-        
         # Change the op_id (which changes the hash)
         data["op_id"] = "modified"
-        
-        with open(temp_audit_file, "w") as f:
+        with Path.open(temp_audit_file, "w") as f:
             f.write(json.dumps(data) + "\n")
-        
         # Verify should fail
         assert logger.verify() is False
 
     def test_verify_tampered_prev_hash(self, temp_audit_file):
         """Test detecting tampered prev_hash."""
         logger = AuditLogger(temp_audit_file)
-        
         # Log 2 entries
         for i in range(1, 3):
             entry = AuditEntry(
@@ -187,21 +181,16 @@ class TestAuditLogger:
                 decision="allowed"
             )
             logger.log(entry)
-        
         # Verify valid
         assert logger.verify() is True
-        
         # Tamper with second entry's prev_hash
-        with open(temp_audit_file, "r") as f:
+        with Path.open(temp_audit_file) as f:
             lines = f.readlines()
-        
         second_entry = json.loads(lines[1].strip())
         second_entry["prev_hash"] = "wrong_hash"
-        
-        with open(temp_audit_file, "w") as f:
+        with Path.open(temp_audit_file, "w") as f:
             f.write(lines[0])
             f.write(json.dumps(second_entry) + "\n")
-        
         # Verify should fail
         assert logger.verify() is False
 
@@ -215,7 +204,6 @@ class TestAuditLogger:
         # Remove the temp file so it doesn't exist
         if temp_audit_file.exists():
             temp_audit_file.unlink()
-        
         logger = AuditLogger(temp_audit_file)
         assert logger.verify() is True
 
@@ -228,7 +216,6 @@ class TestAuditLogger:
     def test_read_entries(self, temp_audit_file):
         """Test reading multiple entries."""
         logger = AuditLogger(temp_audit_file)
-        
         # Log 3 entries
         for i in range(1, 4):
             entry = AuditEntry(
@@ -240,7 +227,6 @@ class TestAuditLogger:
                 decision="allowed"
             )
             logger.log(entry)
-        
         # Read entries
         entries = logger.read_entries()
         assert len(entries) == 3
@@ -251,7 +237,6 @@ class TestAuditLogger:
     def test_log_with_pii_found(self, temp_audit_file):
         """Test logging entry with PII found."""
         logger = AuditLogger(temp_audit_file)
-        
         entry = AuditEntry(
             op_id="op_pii",
             timestamp=datetime.now(),
@@ -263,7 +248,6 @@ class TestAuditLogger:
             pii_found=["SSN", "EMAIL", "PHONE"]
         )
         logger.log(entry)
-        
         entries = logger.read_entries()
         assert len(entries) == 1
         assert entries[0].pii_found == ["SSN", "EMAIL", "PHONE"]
@@ -272,9 +256,8 @@ class TestAuditLogger:
     def test_hash_chain_with_different_actions(self, temp_audit_file):
         """Test hash chain works with various action types."""
         logger = AuditLogger(temp_audit_file)
-        
         actions = ["store", "retrieve", "share", "delete", "forget"]
-        for i, action in enumerate(actions):
+        for _i, action in enumerate(actions):
             entry = AuditEntry(
                 op_id=f"op_{action}",
                 timestamp=datetime.now(),
@@ -284,10 +267,8 @@ class TestAuditLogger:
                 decision="allowed"
             )
             logger.log(entry)
-        
         # Verify all entries logged correctly
         entries = logger.read_entries()
         assert len(entries) == len(actions)
-        
         # Verify chain is valid
         assert logger.verify() is True
