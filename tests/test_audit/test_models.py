@@ -1,7 +1,9 @@
 """Unit tests for audit models."""
 
-import pytest
 from datetime import datetime
+
+import pytest
+
 from compliancemas.audit.models import AuditEntry
 
 
@@ -18,7 +20,6 @@ class TestAuditEntry:
             scope="private",
             decision="allowed"
         )
-        
         assert entry.op_id == "op001"
         assert entry.actor == "agent_a"
         assert entry.action == "store"
@@ -40,7 +41,6 @@ class TestAuditEntry:
             prev_hash="hash_prev",
             curr_hash="hash_curr"
         )
-        
         assert entry.record_id == "rec_123"
         assert entry.target_agent == "agent_a"
         assert entry.reason == "RBAC violation"
@@ -58,7 +58,6 @@ class TestAuditEntry:
             scope="private",
             decision="allowed"
         )
-        
         assert entry.record_id is None
         assert entry.target_agent is None
         assert entry.reason is None
@@ -88,7 +87,6 @@ class TestAuditEntry:
             scope="private",
             decision="redacted"
         )
-        
         data = entry.model_dump()
         assert isinstance(data, dict)
         assert data["op_id"] == "op005"
@@ -105,7 +103,6 @@ class TestAuditEntry:
             decision="allowed",
             pii_found=["PHONE"]
         )
-        
         json_str = entry.model_dump_json()
         assert isinstance(json_str, str)
         assert "op006" in json_str
@@ -122,7 +119,6 @@ class TestAuditEntry:
             "scope": "private",
             "decision": "allowed"
         }
-        
         entry = AuditEntry(**data)
         assert entry.op_id == "op007"
         assert entry.actor == "agent_e"
@@ -130,7 +126,6 @@ class TestAuditEntry:
     def test_valid_actions(self):
         """Test that various valid actions work."""
         valid_actions = ["store", "retrieve", "share", "delete", "forget"]
-        
         for action in valid_actions:
             entry = AuditEntry(
                 op_id=f"op_{action}",
@@ -179,6 +174,5 @@ class TestAuditEntry:
             decision="blocked",
             pii_found=["SSN", "EMAIL", "PHONE", "MRN"]
         )
-        
         assert len(entry.pii_found) == 4
         assert "SSN" in entry.pii_found

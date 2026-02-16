@@ -77,7 +77,6 @@ known-first-party = ["compliancemas"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-asyncio_mode = "auto"
 addopts = "-v --tb=short"
 
 [tool.mypy]
