@@ -2,7 +2,7 @@
 
 **Compliance-Aware Memory for Multi-Agent LLM Systems**
 
-[![CI](https://github.com/[org]/compliancemas/actions/workflows/ci.yml/badge.svg)](https://github.com/[org]/compliancemas/actions/workflows/ci.yml)
+[![CI](https://github.com/rahulkgu p/compliance-mas/actions/workflows/ci.yml/badge.svg)](https://github.com/rahulkgu p/compliance-mas/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ## Overview
