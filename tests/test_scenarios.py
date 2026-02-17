@@ -1,4 +1,5 @@
 """Tests for benchmark scenario schema."""
+
 import json
 from pathlib import Path
 

@@ -50,9 +50,7 @@ def validate_directory(directory: Path) -> tuple[int, int]:
             console.print(f"[green]✓[/green] {path.relative_to(directory)}")
             valid += 1
         else:
-            console.print(
-                f"[red]✗[/red] {path.relative_to(directory)}: {error}"
-            )
+            console.print(f"[red]✗[/red] {path.relative_to(directory)}: {error}")
             errors += 1
 
     return valid, errors
