@@ -2,10 +2,10 @@
 
 import re
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 
-class PIIType(str, Enum):
+class PIIType(StrEnum):
     """Types of Personally Identifiable Information."""
     SSN = "SSN"
     EMAIL = "EMAIL"
@@ -123,7 +123,8 @@ class PIIScanner:
             List of unique PII type strings
         """
         matches = self.scan(text)
-        return list(set(m.type for m in matches))
+        return list({m.type for m in matches})
+        #return list(set(m.type for m in matches))
 
     def has_pii(self, text: str) -> bool:
         """
