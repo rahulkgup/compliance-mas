@@ -1,9 +1,9 @@
 """Audit logger with hash chain for tamper detection."""
 
-import json
 import hashlib
+import json
 from pathlib import Path
-from typing import Optional
+
 from compliancemas.audit.models import AuditEntry
 
 
@@ -13,7 +13,6 @@ class AuditLogger:
     def __init__(self, file_path: Path | str):
         """
         Initialize audit logger.
-        
         Args:
             file_path: Path to JSONL audit file
         """
@@ -24,31 +23,27 @@ class AuditLogger:
     def _compute_hash(self, entry: AuditEntry) -> str:
         """
         Compute SHA256 hash of an entry.
-        
         Args:
             entry: AuditEntry to hash
-            
         Returns:
             SHA256 hash as hex string
         """
         # Create JSON string without curr_hash for consistency
         entry_dict = entry.model_dump()
         entry_dict["curr_hash"] = ""  # Clear current hash before hashing
-        
         json_str = json.dumps(entry_dict, sort_keys=True, default=str)
         return hashlib.sha256(json_str.encode()).hexdigest()
 
     def log(self, entry: AuditEntry) -> None:
         """
         Log an audit entry with hash chain.
-        
         Args:
             entry: AuditEntry to log
         """
         # Get previous hash from last entry in file
         prev_hash = "genesis"
         if self.file_path.exists() and self.file_path.stat().st_size > 0:
-            with open(self.file_path, "r") as f:
+            with Path.open(self.file_path) as f:
                 lines = f.readlines()
                 if lines:
                     last_entry_dict = json.loads(lines[-1].strip())
@@ -60,14 +55,13 @@ class AuditLogger:
         entry.curr_hash = self._compute_hash(entry)
 
         # Append to JSONL file with proper datetime serialization
-        with open(self.file_path, "a") as f:
+        with Path.open(self.file_path, "a") as f:
             entry_dict = entry.model_dump()
             f.write(json.dumps(entry_dict, default=str) + "\n")
 
     def verify(self) -> bool:
         """
         Verify hash chain integrity.
-        
         Returns:
             True if chain is valid, False if tampered
         """
@@ -78,7 +72,7 @@ class AuditLogger:
             return True  # Empty file is valid
 
         try:
-            with open(self.file_path, "r") as f:
+            with Path.open(self.file_path) as f:
                 lines = f.readlines()
 
             if not lines:
@@ -99,7 +93,6 @@ class AuditLogger:
             for i in range(1, len(lines)):
                 entry_dict = json.loads(lines[i].strip())
                 entry = AuditEntry(**entry_dict)
-                
                 # Verify prev_hash matches previous entry's curr_hash
                 prev_entry_dict = json.loads(lines[i - 1].strip())
                 prev_curr_hash = prev_entry_dict.get("curr_hash")
@@ -119,15 +112,13 @@ class AuditLogger:
     def read_entries(self) -> list[AuditEntry]:
         """
         Read all audit entries from file.
-        
         Returns:
             List of AuditEntry objects
         """
         entries = []
         if not self.file_path.exists():
             return entries
-
-        with open(self.file_path, "r") as f:
+        with Path.open(self.file_path) as f:
             for line in f:
                 if line.strip():
                     entry_dict = json.loads(line.strip())

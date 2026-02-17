@@ -4,7 +4,6 @@ from datetime import datetime
 
 class AuditEntry(BaseModel):
     """Represents a single audit log entry with hash chain fields."""
-    
     op_id: str
     timestamp: datetime
     actor: str          # Agent ID or "system"
