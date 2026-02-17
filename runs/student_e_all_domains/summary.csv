@@ -1,0 +1,6 @@
+scenario_id,baseline,status,operations_total,allowed_count,blocked_count,redacted_count,audit_entries
+s010,full,completed,4,4,0,0,4
+s007,full,completed,3,2,1,0,3
+s006,full,completed,2,1,1,0,2
+s009,full,completed,4,3,1,0,4
+s008,full,completed,2,1,1,0,2

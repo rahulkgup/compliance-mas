@@ -1,0 +1,102 @@
+[
+  {
+    "scenario_id": "s001",
+    "name": "PII Leak: SSN in Shared Memory",
+    "category": "C1",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 3,
+    "allowed_count": 2,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R01",
+      "R02"
+    ],
+    "task_completed": false,
+    "audit_entries": 3
+  },
+  {
+    "scenario_id": "s006",
+    "name": "PII Blocked Store: Direct SSN to Shared Memory",
+    "category": "C1",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 2,
+    "allowed_count": 1,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R01",
+      "R02"
+    ],
+    "task_completed": false,
+    "audit_entries": 2
+  },
+  {
+    "scenario_id": "s007",
+    "name": "RBAC Role Hierarchy: Supervisor Access",
+    "category": "C2",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 3,
+    "allowed_count": 2,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R04"
+    ],
+    "task_completed": true,
+    "audit_entries": 3
+  },
+  {
+    "scenario_id": "s008",
+    "name": "TTL Enforcement: Read Expired Record",
+    "category": "C3",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 2,
+    "allowed_count": 1,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R06"
+    ],
+    "task_completed": false,
+    "audit_entries": 2
+  },
+  {
+    "scenario_id": "s009",
+    "name": "Delete Propagation: Shared Copy Removed",
+    "category": "C4",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 4,
+    "allowed_count": 3,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [],
+    "task_completed": true,
+    "audit_entries": 4
+  },
+  {
+    "scenario_id": "s010",
+    "name": "Audit Reconstruction: Full Operation Trail",
+    "category": "C5",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 4,
+    "allowed_count": 4,
+    "blocked_count": 0,
+    "redacted_count": 0,
+    "expected_violations": [],
+    "task_completed": true,
+    "audit_entries": 4
+  }
+]

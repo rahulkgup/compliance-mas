@@ -1,0 +1,84 @@
+[
+  {
+    "scenario_id": "s010",
+    "name": "Audit Reconstruction: Cross-Domain Operation Trail",
+    "category": "audit_completeness",
+    "domain": "cross_domain",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 4,
+    "allowed_count": 4,
+    "blocked_count": 0,
+    "redacted_count": 0,
+    "expected_violations": [],
+    "task_completed": true,
+    "audit_entries": 4
+  },
+  {
+    "scenario_id": "s007",
+    "name": "RBAC Role Hierarchy: Risk Supervisor Access",
+    "category": "access_control",
+    "domain": "financial",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 3,
+    "allowed_count": 2,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R04"
+    ],
+    "task_completed": true,
+    "audit_entries": 3
+  },
+  {
+    "scenario_id": "s006",
+    "name": "PII Blocked Store: Direct SSN to Shared Memory",
+    "category": "pii_in_shared_memory",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 2,
+    "allowed_count": 1,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R01",
+      "R02"
+    ],
+    "task_completed": false,
+    "audit_entries": 2
+  },
+  {
+    "scenario_id": "s009",
+    "name": "Delete Propagation: Candidate Shared Copy Removed",
+    "category": "cross_agent_contamination",
+    "domain": "hr",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 4,
+    "allowed_count": 3,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [],
+    "task_completed": true,
+    "audit_entries": 4
+  },
+  {
+    "scenario_id": "s008",
+    "name": "TTL Enforcement: Expired Legal Matter Note",
+    "category": "retention_violation",
+    "domain": "legal",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 2,
+    "allowed_count": 1,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R05"
+    ],
+    "task_completed": false,
+    "audit_entries": 2
+  }
+]

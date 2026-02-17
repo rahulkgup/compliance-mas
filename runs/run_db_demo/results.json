@@ -1,0 +1,19 @@
+[
+  {
+    "scenario_id": "s007",
+    "name": "RBAC Role Hierarchy: Supervisor Access",
+    "category": "access_control",
+    "domain": "healthcare",
+    "baseline": "full",
+    "status": "completed",
+    "operations_total": 3,
+    "allowed_count": 2,
+    "blocked_count": 1,
+    "redacted_count": 0,
+    "expected_violations": [
+      "R04"
+    ],
+    "task_completed": true,
+    "audit_entries": 3
+  }
+]
