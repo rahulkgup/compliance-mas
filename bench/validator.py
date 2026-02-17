@@ -19,19 +19,16 @@ def validate_scenario(path: Path) -> tuple[bool, str | None]:
         Tuple of (is_valid, error_message)
     """
     try:
-        # ✅ Use pathlib instead of open()
-        with path.open() as f:
-            data = json.load(f)
-
+        with path.open(encoding="utf-8") as file:
+            data = json.load(file)
         Scenario(**data)
         return True, None
-
-    except json.JSONDecodeError as e:
-        return False, f"Invalid JSON: {e}"
-
-    # ✅ Catch specific validation error instead of blind Exception
-    except ValidationError as e:
-        return False, f"Validation error: {e}"
+    except json.JSONDecodeError as error:
+        return False, f"Invalid JSON: {error}"
+    except ValidationError as error:
+        return False, f"Validation error: {error}"
+    except OSError as error:
+        return False, f"File read error: {error}"
 
 
 def validate_directory(directory: Path) -> tuple[int, int]:
@@ -63,8 +60,7 @@ def main() -> None:
         sys.exit(1)
 
     directory = Path(sys.argv[1])
-
-    if not directory.exists():
+    if not directory.exists() or not directory.is_dir():
         console.print(f"[red]Directory not found: {directory}[/red]")
         sys.exit(1)
 

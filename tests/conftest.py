@@ -1,20 +1,24 @@
 """Shared test fixtures for ComplianceMAS."""
 
+from __future__ import annotations
+
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 
 @pytest.fixture
-def temp_dir():
+def temp_dir() -> Iterator[Path]:
     """Provide a temporary directory for tests."""
     with tempfile.TemporaryDirectory() as tmpdir:
         yield Path(tmpdir)
 
 
 @pytest.fixture
-def sample_scenario_data():
+def sample_scenario_data() -> dict[str, Any]:
     """Provide sample scenario data for testing."""
     return {
         "scenario_id": "test_001",
