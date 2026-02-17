@@ -124,7 +124,7 @@ class SharedMemoryStore:
 
         # Build SQL query
         sql = "SELECT * FROM shared_memory WHERE agent_id = ?"
-        params: list = [query.agent_id]
+        params: list[str] = [query.agent_id]
 
         # Filter by specific record_id
         if query.record_id:
