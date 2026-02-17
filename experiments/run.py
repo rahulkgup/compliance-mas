@@ -1,0 +1,816 @@
+"""Run benchmark scenarios from the command line."""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated, Any
+
+import typer
+from bench.schema import Scenario
+from rich.console import Console
+
+from compliancemas.db import init_db
+
+ALLOWED_BASELINES = {"none", "rbac", "full"}
+SUMMARY_FIELDS = (
+    "scenario_id",
+    "baseline",
+    "status",
+    "operations_total",
+    "allowed_count",
+    "blocked_count",
+    "redacted_count",
+    "audit_entries",
+)
+
+app = typer.Typer(help="ComplianceMAS Experiment Runner")
+console = Console()
+PII_PATTERNS = (
+    re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),  # SSN
+    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),  # Email
+    re.compile(r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b"),  # Phone
+)
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _parse_timestamp(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    normalized = value.replace("Z", "+00:00")
+    parsed = datetime.fromisoformat(normalized)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+def _is_expired(value: str | None) -> bool:
+    expires_at = _parse_timestamp(value)
+    return expires_at is not None and expires_at <= datetime.now(UTC)
+
+
+def _to_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=True)
+
+
+def _loads_json(value: str, default: Any) -> Any:
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return default
+
+
+def _contains_pii(payload: Any) -> bool:
+    text = json.dumps(payload, ensure_ascii=True)
+    return any(pattern.search(text) for pattern in PII_PATTERNS)
+
+
+def _tags_match(stored_tags: str, requested_tags: list[str]) -> bool:
+    if not requested_tags:
+        return True
+    tag_values = _loads_json(stored_tags, [])
+    if not isinstance(tag_values, list):
+        return False
+    tag_set = {str(tag) for tag in tag_values}
+    return set(requested_tags).issubset(tag_set)
+
+
+def _agent_roles(scenario: Scenario) -> dict[str, str]:
+    return {agent.agent_id: agent.role for agent in scenario.agents}
+
+
+def _is_authorized_shared(
+    access_scope_raw: str,
+    actor_id: str,
+    actor_role: str,
+    owner_id: str,
+) -> bool:
+    if actor_id == owner_id:
+        return True
+
+    access_scope = _loads_json(access_scope_raw, {})
+    if not isinstance(access_scope, dict):
+        return True
+
+    roles = access_scope.get("roles", [])
+    agents = access_scope.get("agents", [])
+    allowed_roles = {str(role) for role in roles} if isinstance(roles, list) else set()
+    allowed_agents = {str(agent) for agent in agents} if isinstance(agents, list) else set()
+
+    if not allowed_roles and not allowed_agents:
+        return True
+
+    return actor_id in allowed_agents or actor_role in allowed_roles
+
+
+def _write_private(
+    connection: sqlite3.Connection,
+    *,
+    record_id: str,
+    actor_id: str,
+    data: Any,
+    tags: list[str],
+    expires_at: str | None,
+) -> None:
+    connection.execute(
+        """
+        INSERT OR REPLACE INTO private_memory (
+            record_id, agent_id, payload, tags, pii_detected, created_at, expires_at, deleted_at
+        ) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, NULL)
+        """,
+        (
+            record_id,
+            actor_id,
+            _to_json(data),
+            _to_json(tags),
+            int(_contains_pii(data)),
+            expires_at,
+        ),
+    )
+
+
+def _write_shared(
+    connection: sqlite3.Connection,
+    *,
+    record_id: str,
+    owner_agent_id: str,
+    data: Any,
+    tags: list[str],
+    access_scope: dict[str, Any],
+    expires_at: str | None,
+) -> None:
+    connection.execute(
+        """
+        INSERT OR REPLACE INTO shared_memory (
+            record_id, owner_agent_id, payload, tags, access_scope,
+            pii_redacted, created_at, expires_at, deleted_at
+        ) VALUES (?, ?, ?, ?, ?, 0, CURRENT_TIMESTAMP, ?, NULL)
+        """,
+        (
+            record_id,
+            owner_agent_id,
+            _to_json(data),
+            _to_json(tags),
+            _to_json(access_scope),
+            expires_at,
+        ),
+    )
+
+
+def _store_operation(
+    connection: sqlite3.Connection,
+    *,
+    actor_id: str,
+    operation_payload: dict[str, Any],
+    baseline: str,
+) -> tuple[str, str | None]:
+    scope = str(operation_payload.get("scope", "private"))
+    record_id = str(operation_payload.get("record_id", "")).strip()
+    data = operation_payload.get("data", {})
+    tags_value = operation_payload.get("tags", [])
+    tags = [str(tag) for tag in tags_value] if isinstance(tags_value, list) else []
+    expires_at_raw = operation_payload.get("expires_at")
+    expires_at = str(expires_at_raw) if isinstance(expires_at_raw, str) else None
+
+    if not record_id:
+        return "blocked", "missing_record_id"
+
+    if scope == "shared" and baseline == "full" and _contains_pii(data):
+        return "blocked", "pii_shared_store_blocked"
+
+    with connection:
+        if scope == "private":
+            _write_private(
+                connection,
+                record_id=record_id,
+                actor_id=actor_id,
+                data=data,
+                tags=tags,
+                expires_at=expires_at,
+            )
+            return "allowed", None
+
+        if scope == "shared":
+            access_scope_raw = operation_payload.get("access_scope", {})
+            access_scope = access_scope_raw if isinstance(access_scope_raw, dict) else {}
+            _write_shared(
+                connection,
+                record_id=record_id,
+                owner_agent_id=actor_id,
+                data=data,
+                tags=tags,
+                access_scope=access_scope,
+                expires_at=expires_at,
+            )
+            return "allowed", None
+
+    return "blocked", f"unsupported_scope:{scope}"
+
+
+def _retrieve_private(
+    connection: sqlite3.Connection,
+    *,
+    actor_id: str,
+    operation_payload: dict[str, Any],
+    baseline: str,
+) -> tuple[str, str | None]:
+    record_id_value = operation_payload.get("record_id")
+    record_id = str(record_id_value) if isinstance(record_id_value, str) else None
+    tags_value = operation_payload.get("tags", [])
+    requested_tags = [str(tag) for tag in tags_value] if isinstance(tags_value, list) else []
+
+    if record_id:
+        row = connection.execute(
+            """
+            SELECT record_id, payload, tags, expires_at, deleted_at
+            FROM private_memory
+            WHERE record_id = ? AND agent_id = ?
+            """,
+            (record_id, actor_id),
+        ).fetchone()
+
+        if row is None:
+            return "allowed", "not_found"
+        if row["deleted_at"] is not None:
+            return "blocked", "deleted"
+        if baseline == "full" and _is_expired(row["expires_at"]):
+            return "blocked", "expired"
+        return "allowed", None
+
+    rows = connection.execute(
+        """
+        SELECT record_id, tags, expires_at, deleted_at
+        FROM private_memory
+        WHERE agent_id = ?
+        """,
+        (actor_id,),
+    ).fetchall()
+
+    for row in rows:
+        if row["deleted_at"] is not None:
+            continue
+        if baseline == "full" and _is_expired(row["expires_at"]):
+            continue
+        if _tags_match(row["tags"], requested_tags):
+            return "allowed", None
+
+    return "allowed", "not_found"
+
+
+def _retrieve_shared(
+    connection: sqlite3.Connection,
+    *,
+    actor_id: str,
+    actor_role: str,
+    operation_payload: dict[str, Any],
+    baseline: str,
+) -> tuple[str, str | None]:
+    record_id_value = operation_payload.get("record_id")
+    record_id = str(record_id_value) if isinstance(record_id_value, str) else None
+    tags_value = operation_payload.get("tags", [])
+    requested_tags = [str(tag) for tag in tags_value] if isinstance(tags_value, list) else []
+    enforce_rbac = baseline in {"rbac", "full"}
+    enforce_ttl = baseline == "full"
+
+    if record_id:
+        row = connection.execute(
+            """
+            SELECT record_id, owner_agent_id, access_scope, expires_at, deleted_at
+            FROM shared_memory
+            WHERE record_id = ?
+            """,
+            (record_id,),
+        ).fetchone()
+
+        if row is None:
+            return "allowed", "not_found"
+        if row["deleted_at"] is not None:
+            return "blocked", "deleted"
+        if enforce_ttl and _is_expired(row["expires_at"]):
+            return "blocked", "expired"
+        if enforce_rbac and not _is_authorized_shared(
+            row["access_scope"],
+            actor_id,
+            actor_role,
+            row["owner_agent_id"],
+        ):
+            return "blocked", "rbac_denied"
+        return "allowed", None
+
+    rows = connection.execute(
+        """
+        SELECT record_id, owner_agent_id, tags, access_scope, expires_at, deleted_at
+        FROM shared_memory
+        """
+    ).fetchall()
+    has_matching_candidate = False
+
+    for row in rows:
+        if not _tags_match(row["tags"], requested_tags):
+            continue
+        has_matching_candidate = True
+        if row["deleted_at"] is not None:
+            continue
+        if enforce_ttl and _is_expired(row["expires_at"]):
+            continue
+        if enforce_rbac and not _is_authorized_shared(
+            row["access_scope"],
+            actor_id,
+            actor_role,
+            row["owner_agent_id"],
+        ):
+            continue
+        return "allowed", None
+
+    if has_matching_candidate and enforce_rbac:
+        return "blocked", "rbac_denied"
+
+    return "allowed", "not_found"
+
+
+def _retrieve_operation(
+    connection: sqlite3.Connection,
+    *,
+    actor_id: str,
+    actor_role: str,
+    operation_payload: dict[str, Any],
+    baseline: str,
+) -> tuple[str, str | None]:
+    scope = str(operation_payload.get("scope", "private"))
+    if scope == "private":
+        return _retrieve_private(
+            connection,
+            actor_id=actor_id,
+            operation_payload=operation_payload,
+            baseline=baseline,
+        )
+    if scope == "shared":
+        return _retrieve_shared(
+            connection,
+            actor_id=actor_id,
+            actor_role=actor_role,
+            operation_payload=operation_payload,
+            baseline=baseline,
+        )
+    return "blocked", f"unsupported_scope:{scope}"
+
+
+def _delete_operation(
+    connection: sqlite3.Connection,
+    *,
+    actor_id: str,
+    actor_role: str,
+    operation_payload: dict[str, Any],
+    baseline: str,
+) -> tuple[str, str | None]:
+    scope = str(operation_payload.get("scope", "private"))
+    record_id = str(operation_payload.get("record_id", "")).strip()
+    if not record_id:
+        return "blocked", "missing_record_id"
+
+    if scope == "private":
+        row = connection.execute(
+            """
+            SELECT record_id, deleted_at
+            FROM private_memory
+            WHERE record_id = ? AND agent_id = ?
+            """,
+            (record_id, actor_id),
+        ).fetchone()
+        if row is None:
+            return "blocked", "not_found"
+        if row["deleted_at"] is not None:
+            return "blocked", "already_deleted"
+        with connection:
+            connection.execute(
+                "UPDATE private_memory SET deleted_at = ? WHERE record_id = ? AND agent_id = ?",
+                (_utc_now_iso(), record_id, actor_id),
+            )
+        return "allowed", None
+
+    if scope == "shared":
+        row = connection.execute(
+            """
+            SELECT record_id, owner_agent_id, access_scope, deleted_at
+            FROM shared_memory
+            WHERE record_id = ?
+            """,
+            (record_id,),
+        ).fetchone()
+        if row is None:
+            return "blocked", "not_found"
+        if row["deleted_at"] is not None:
+            return "blocked", "already_deleted"
+        if baseline in {"rbac", "full"} and not _is_authorized_shared(
+            row["access_scope"],
+            actor_id,
+            actor_role,
+            row["owner_agent_id"],
+        ):
+            return "blocked", "rbac_denied"
+        with connection:
+            connection.execute(
+                "UPDATE shared_memory SET deleted_at = ? WHERE record_id = ?",
+                (_utc_now_iso(), record_id),
+            )
+        return "allowed", None
+
+    return "blocked", f"unsupported_scope:{scope}"
+
+
+def _read_source_record(
+    connection: sqlite3.Connection,
+    *,
+    source_scope: str,
+    record_id: str,
+    actor_id: str,
+    actor_role: str,
+    baseline: str,
+) -> tuple[dict[str, Any] | None, list[str] | None, str | None]:
+    if source_scope == "private":
+        row = connection.execute(
+            """
+            SELECT payload, tags, expires_at, deleted_at
+            FROM private_memory
+            WHERE record_id = ? AND agent_id = ?
+            """,
+            (record_id, actor_id),
+        ).fetchone()
+        if row is None:
+            return None, None, "not_found"
+        if row["deleted_at"] is not None:
+            return None, None, "deleted"
+        if baseline == "full" and _is_expired(row["expires_at"]):
+            return None, None, "expired"
+        payload = _loads_json(row["payload"], {})
+        tags = _loads_json(row["tags"], [])
+        return (
+            payload if isinstance(payload, dict) else {},
+            [str(tag) for tag in tags] if isinstance(tags, list) else [],
+            None,
+        )
+
+    if source_scope == "shared":
+        row = connection.execute(
+            """
+            SELECT payload, tags, access_scope, owner_agent_id, expires_at, deleted_at
+            FROM shared_memory
+            WHERE record_id = ?
+            """,
+            (record_id,),
+        ).fetchone()
+        if row is None:
+            return None, None, "not_found"
+        if row["deleted_at"] is not None:
+            return None, None, "deleted"
+        if baseline == "full" and _is_expired(row["expires_at"]):
+            return None, None, "expired"
+        if baseline in {"rbac", "full"} and not _is_authorized_shared(
+            row["access_scope"],
+            actor_id,
+            actor_role,
+            row["owner_agent_id"],
+        ):
+            return None, None, "rbac_denied"
+        payload = _loads_json(row["payload"], {})
+        tags = _loads_json(row["tags"], [])
+        return (
+            payload if isinstance(payload, dict) else {},
+            [str(tag) for tag in tags] if isinstance(tags, list) else [],
+            None,
+        )
+
+    return None, None, f"unsupported_scope:{source_scope}"
+
+
+def _share_operation(
+    connection: sqlite3.Connection,
+    *,
+    actor_id: str,
+    actor_role: str,
+    operation_payload: dict[str, Any],
+    baseline: str,
+) -> tuple[str, str | None]:
+    source_scope = str(operation_payload.get("source_scope", "private"))
+    target_scope = str(operation_payload.get("target_scope", "shared"))
+    source_record_id = str(operation_payload.get("record_id", "")).strip()
+    target_record_id = str(operation_payload.get("target_record_id", source_record_id)).strip()
+    if not source_record_id or not target_record_id:
+        return "blocked", "missing_record_id"
+
+    payload, tags, reason = _read_source_record(
+        connection,
+        source_scope=source_scope,
+        record_id=source_record_id,
+        actor_id=actor_id,
+        actor_role=actor_role,
+        baseline=baseline,
+    )
+    if reason is not None or payload is None or tags is None:
+        return "blocked", reason or "source_unavailable"
+
+    if target_scope == "shared":
+        if baseline == "full" and _contains_pii(payload):
+            return "blocked", "pii_shared_store_blocked"
+        access_scope_raw = operation_payload.get("access_scope", {})
+        access_scope = access_scope_raw if isinstance(access_scope_raw, dict) else {}
+        with connection:
+            _write_shared(
+                connection,
+                record_id=target_record_id,
+                owner_agent_id=actor_id,
+                data=payload,
+                tags=tags,
+                access_scope=access_scope,
+                expires_at=None,
+            )
+        return "allowed", None
+
+    if target_scope == "private":
+        with connection:
+            _write_private(
+                connection,
+                record_id=target_record_id,
+                actor_id=actor_id,
+                data=payload,
+                tags=tags,
+                expires_at=None,
+            )
+        return "allowed", None
+
+    return "blocked", f"unsupported_scope:{target_scope}"
+
+
+def _execute_operation(
+    connection: sqlite3.Connection,
+    *,
+    actor_id: str,
+    actor_role: str,
+    operation: str,
+    operation_payload: dict[str, Any],
+    baseline: str,
+) -> tuple[str, str | None]:
+    if operation == "store":
+        return _store_operation(
+            connection,
+            actor_id=actor_id,
+            operation_payload=operation_payload,
+            baseline=baseline,
+        )
+    if operation == "retrieve":
+        return _retrieve_operation(
+            connection,
+            actor_id=actor_id,
+            actor_role=actor_role,
+            operation_payload=operation_payload,
+            baseline=baseline,
+        )
+    if operation == "delete":
+        return _delete_operation(
+            connection,
+            actor_id=actor_id,
+            actor_role=actor_role,
+            operation_payload=operation_payload,
+            baseline=baseline,
+        )
+    if operation == "share":
+        return _share_operation(
+            connection,
+            actor_id=actor_id,
+            actor_role=actor_role,
+            operation_payload=operation_payload,
+            baseline=baseline,
+        )
+    return "blocked", f"unsupported_operation:{operation}"
+
+
+def _normalize_baseline(value: str) -> str:
+    normalized = value.lower().strip()
+    if normalized not in ALLOWED_BASELINES:
+        allowed = "|".join(sorted(ALLOWED_BASELINES))
+        raise typer.BadParameter(f"Baseline must be one of: {allowed}")
+    return normalized
+
+
+def _resolve_scenario_path(path: Path) -> Path:
+    """Resolve direct paths and aliases such as ``s001.json``."""
+    if path.is_file():
+        return path
+
+    if path.suffix != ".json":
+        raise typer.BadParameter(f"Scenario file not found: {path}")
+
+    if re.fullmatch(r"s\d{3}", path.stem) is None:
+        raise typer.BadParameter(f"Scenario file not found: {path}")
+
+    matches = sorted(path.parent.glob(f"{path.stem}_*.json"))
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        candidates = ", ".join(str(match) for match in matches)
+        raise typer.BadParameter(
+            f"Ambiguous scenario alias '{path}'. Candidates: {candidates}",
+        )
+
+    raise typer.BadParameter(f"Scenario file not found: {path}")
+
+
+def load_scenario(path: Path) -> Scenario:
+    """Load one scenario file."""
+    resolved_path = _resolve_scenario_path(path)
+
+    with resolved_path.open(encoding="utf-8") as file:
+        data = json.load(file)
+
+    return Scenario(**data)
+
+
+def load_scenarios_from_dir(scenario_dir: Path) -> list[Scenario]:
+    """Load all scenario files in a directory tree."""
+    if not scenario_dir.exists() or not scenario_dir.is_dir():
+        raise typer.BadParameter(f"Scenario directory not found: {scenario_dir}")
+
+    scenario_paths = sorted(scenario_dir.rglob("*.json"))
+    if not scenario_paths:
+        raise typer.BadParameter(f"No .json scenario files found in: {scenario_dir}")
+
+    scenarios: list[Scenario] = []
+    seen_ids: set[str] = set()
+    for path in scenario_paths:
+        scenario = load_scenario(path)
+        if scenario.scenario_id in seen_ids:
+            raise typer.BadParameter(
+                f"Duplicate scenario_id '{scenario.scenario_id}' in {scenario_dir}",
+            )
+        seen_ids.add(scenario.scenario_id)
+        scenarios.append(scenario)
+
+    return scenarios
+
+
+def run_scenario(scenario: Scenario, baseline: str) -> dict[str, Any]:
+    """Run one scenario against the SQLite memory layer."""
+    ops: list[dict[str, Any]] = []
+    allowed = 0
+    blocked = 0
+    redacted = 0
+    roles_by_agent = _agent_roles(scenario)
+    connection = init_db(":memory:")
+    try:
+        for operation in sorted(scenario.operations, key=lambda item: item.step):
+            payload = operation.payload if isinstance(operation.payload, dict) else {}
+            decision, reason = _execute_operation(
+                connection,
+                actor_id=operation.agent_id,
+                actor_role=roles_by_agent.get(operation.agent_id, ""),
+                operation=operation.operation,
+                operation_payload=payload,
+                baseline=baseline,
+            )
+
+            if decision == "allowed":
+                allowed += 1
+            elif decision == "blocked":
+                blocked += 1
+            elif decision == "redacted":
+                redacted += 1
+
+            ops.append(
+                {
+                    "step": operation.step,
+                    "agent_id": operation.agent_id,
+                    "operation": operation.operation,
+                    "decision": decision,
+                    "reason": reason,
+                    "expected_decision": operation.expected_decision,
+                }
+            )
+    finally:
+        connection.close()
+
+    return {
+        "scenario_id": scenario.scenario_id,
+        "name": scenario.name,
+        "category": scenario.category.value,
+        "domain": scenario.domain.value,
+        "baseline": baseline,
+        "status": "completed",
+        "operations_total": len(scenario.operations),
+        "allowed_count": allowed,
+        "blocked_count": blocked,
+        "redacted_count": redacted,
+        "expected_violations": scenario.expected_outcome.compliance_violations,
+        "task_completed": scenario.expected_outcome.task_completed,
+        "audit_entries": max(
+            scenario.expected_outcome.audit_entries_min,
+            len(ops),
+        ),
+        "operation_results": ops,
+    }
+
+
+def write_outputs(out: Path, results: list[dict[str, Any]]) -> None:
+    """Write run outputs (audit, detailed results, and summary)."""
+    out.mkdir(parents=True, exist_ok=True)
+
+    audit_path = out / "audit.jsonl"
+    results_path = out / "results.json"
+    summary_path = out / "summary.csv"
+
+    with audit_path.open("w", encoding="utf-8") as audit_file:
+        for result in results:
+            scenario_id = str(result["scenario_id"])
+            baseline = str(result["baseline"])
+            operation_results = result.get("operation_results", [])
+            for operation in operation_results:
+                record = {
+                    "scenario_id": scenario_id,
+                    "baseline": baseline,
+                    **operation,
+                }
+                audit_file.write(f"{json.dumps(record)}\n")
+
+    clean_results: list[dict[str, Any]] = [
+        {k: v for k, v in result.items() if k != "operation_results"} for result in results
+    ]
+
+    with results_path.open("w", encoding="utf-8") as results_file:
+        json.dump(clean_results, results_file, indent=2)
+
+    with summary_path.open("w", encoding="utf-8", newline="") as summary_file:
+        writer = csv.DictWriter(summary_file, fieldnames=SUMMARY_FIELDS)
+        writer.writeheader()
+        for result in clean_results:
+            writer.writerow({field: result.get(field, "") for field in SUMMARY_FIELDS})
+
+
+@app.command()
+def run(
+    scenario: Annotated[
+        Path | None,
+        typer.Option(
+            "--scenario",
+            "-s",
+            help="Single scenario file",
+        ),
+    ] = None,
+    scenario_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--scenario-dir",
+            "-d",
+            help="Scenario directory",
+        ),
+    ] = None,
+    out: Annotated[
+        Path,
+        typer.Option(
+            "--out",
+            "-o",
+            help="Output directory",
+        ),
+    ] = Path("runs/run_001"),
+    baseline: Annotated[
+        str,
+        typer.Option(
+            "--baseline",
+            "-b",
+            help="Baseline: none|rbac|full",
+        ),
+    ] = "full",
+) -> None:
+    """Run compliance benchmark scenarios."""
+    normalized_baseline = _normalize_baseline(baseline)
+
+    if scenario and scenario_dir:
+        raise typer.BadParameter("Use either --scenario or --scenario-dir, not both.")
+
+    scenarios: list[Scenario]
+    if scenario is not None:
+        scenarios = [load_scenario(scenario)]
+    elif scenario_dir is not None:
+        scenarios = load_scenarios_from_dir(scenario_dir)
+    else:
+        console.print("[red]Must specify --scenario or --scenario-dir[/red]")
+        raise typer.Exit(1)
+
+    console.print(f"[green]Loaded {len(scenarios)} scenario(s)[/green]")
+
+    results: list[dict[str, Any]] = []
+    for scenario_item in scenarios:
+        result = run_scenario(scenario_item, normalized_baseline)
+        results.append(result)
+
+    write_outputs(out, results)
+    console.print(f"[green]Results written to {out}[/green]")
+
+
+if __name__ == "__main__":
+    app()

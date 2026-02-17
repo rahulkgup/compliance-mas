@@ -1,0 +1,72 @@
+"""SQL statements for the SQLite memory store."""
+
+from __future__ import annotations
+
+from typing import Final
+
+PRIVATE_MEMORY_TABLE: Final[str] = """
+CREATE TABLE IF NOT EXISTS private_memory (
+    record_id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    tags TEXT NOT NULL DEFAULT '[]',
+    pii_detected INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TEXT,
+    deleted_at TEXT
+);
+""".strip()
+
+SHARED_MEMORY_TABLE: Final[str] = """
+CREATE TABLE IF NOT EXISTS shared_memory (
+    record_id TEXT PRIMARY KEY,
+    owner_agent_id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    tags TEXT NOT NULL DEFAULT '[]',
+    access_scope TEXT NOT NULL DEFAULT '{}',
+    pii_redacted INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TEXT,
+    deleted_at TEXT
+);
+""".strip()
+
+USER_MEMORY_MAP_TABLE: Final[str] = """
+CREATE TABLE IF NOT EXISTS user_memory_map (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    record_id TEXT NOT NULL,
+    scope TEXT NOT NULL CHECK (scope IN ('private', 'shared')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, record_id, scope)
+);
+""".strip()
+
+INDEX_PRIVATE_AGENT: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_private_memory_agent
+ON private_memory(agent_id);
+""".strip()
+
+INDEX_SHARED_OWNER: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_shared_memory_owner
+ON shared_memory(owner_agent_id);
+""".strip()
+
+INDEX_USER_MEMORY_MAP_USER: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_user_memory_map_user
+ON user_memory_map(user_id);
+""".strip()
+
+TABLE_STATEMENTS: Final[tuple[str, ...]] = (
+    PRIVATE_MEMORY_TABLE,
+    SHARED_MEMORY_TABLE,
+    USER_MEMORY_MAP_TABLE,
+)
+
+INDEX_STATEMENTS: Final[tuple[str, ...]] = (
+    INDEX_PRIVATE_AGENT,
+    INDEX_SHARED_OWNER,
+    INDEX_USER_MEMORY_MAP_USER,
+)
+
+ALL_SCHEMA_STATEMENTS: Final[tuple[str, ...]] = TABLE_STATEMENTS + INDEX_STATEMENTS
