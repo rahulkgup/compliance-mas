@@ -1,9 +1,9 @@
 """Tests for benchmark scenario schema."""
-
 import json
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from bench.schema import Category, Domain, Scenario
 
@@ -33,13 +33,13 @@ class TestScenarioSchema:
     def test_missing_required_field(self, sample_scenario_data):
         """Test that missing required fields raise validation error."""
         del sample_scenario_data["scenario_id"]
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             Scenario(**sample_scenario_data)
 
     def test_invalid_category(self, sample_scenario_data):
         """Test that invalid category raises validation error."""
         sample_scenario_data["category"] = "invalid_category"
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             Scenario(**sample_scenario_data)
 
 
