@@ -42,6 +42,7 @@ def validate_directory(directory: Path) -> tuple[int, int]:
 
     for path in directory.rglob("*.json"):
         is_valid, error = validate_scenario(path)
+
         if is_valid:
             console.print(f"[green]✓[/green] {path.relative_to(directory)}")
             valid += 1
@@ -64,12 +65,14 @@ def main() -> None:
         sys.exit(1)
 
     console.print(f"[bold]Validating scenarios in {directory}[/bold]\n")
+
     valid, errors = validate_directory(directory)
 
     console.print(f"\n[bold]Results:[/bold] {valid} valid, {errors} errors")
 
     if errors > 0:
         sys.exit(1)
+
     sys.exit(0)
 
 
