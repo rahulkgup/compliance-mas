@@ -1,12 +1,12 @@
 """Scenario schema for ComplianceMAS benchmark."""
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class Category(str, Enum):
+class Category(StrEnum):
     """Compliance scenario categories."""
 
     PII_LEAK = "pii_in_shared_memory"
@@ -16,7 +16,7 @@ class Category(str, Enum):
     AUDIT = "audit_completeness"
 
 
-class Domain(str, Enum):
+class Domain(StrEnum):
     """Regulated industry domains."""
 
     HEALTHCARE = "healthcare"

@@ -18,7 +18,8 @@ def validate_scenario(path: Path) -> tuple[bool, str | None]:
         Tuple of (is_valid, error_message)
     """
     try:
-        with open(path) as f:
+        p = Path(path)
+        with p.open(encoding="utf-8") as f:
             data = json.load(f)
         Scenario(**data)
         return True, None
