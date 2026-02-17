@@ -3,9 +3,8 @@ import json
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
-
 from bench.schema import Category, Domain, Scenario
+from pydantic import ValidationError
 
 
 class TestScenarioSchema:
@@ -50,7 +49,7 @@ class TestScenarioFiles:
         """Test that s001 scenario file loads and validates."""
         path = Path("bench/scenarios/healthcare/s001_pii_leak_basic.json")
         if path.exists():
-            with open(path) as f:
+            with path.open() as f:
                 data = json.load(f)
             scenario = Scenario(**data)
             assert scenario.scenario_id == "s001"
