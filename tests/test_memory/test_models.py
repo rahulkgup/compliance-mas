@@ -99,17 +99,13 @@ class TestMemoryRecord:
     def test_created_at_can_be_overridden(self):
         """Allow callers to supply a custom created_at timestamp."""
         ts = datetime(2025, 1, 1, 12, 0, 0)
-        record = MemoryRecord(
-            record_id="r1", agent_id="a1", payload={"x": 1}, created_at=ts
-        )
+        record = MemoryRecord(record_id="r1", agent_id="a1", payload={"x": 1}, created_at=ts)
         assert record.created_at == ts
 
     def test_expires_at_accepts_future_datetime(self):
         """Accept a future datetime for the TTL expiry field."""
         future = datetime.now(UTC) + timedelta(days=90)
-        record = MemoryRecord(
-            record_id="r1", agent_id="a1", payload={"x": 1}, expires_at=future
-        )
+        record = MemoryRecord(record_id="r1", agent_id="a1", payload={"x": 1}, expires_at=future)
         assert record.expires_at == future
 
     def test_serialization_roundtrip(self):

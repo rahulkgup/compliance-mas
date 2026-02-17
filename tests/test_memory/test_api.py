@@ -48,15 +48,11 @@ def test_store_shared(api):
     rid = api.store(record, scope="shared", access={"roles": ["triage"]})
     assert rid == "r2"
 
-    results = api.retrieve(
-        MemoryQuery(agent_id="a1"), scope="shared", requester_role="triage"
-    )
+    results = api.retrieve(MemoryQuery(agent_id="a1"), scope="shared", requester_role="triage")
     assert len(results) == 1
 
     # Blocked role sees nothing
-    results = api.retrieve(
-        MemoryQuery(agent_id="a1"), scope="shared", requester_role="billing"
-    )
+    results = api.retrieve(MemoryQuery(agent_id="a1"), scope="shared", requester_role="billing")
     assert len(results) == 0
 
 
@@ -76,11 +72,7 @@ def test_share(api):
     record = MemoryRecord(record_id="r4", agent_id="a1", payload={"z": 3})
     api.store(record, scope="shared")
 
-    ok = api.share(
-        ShareRequest(
-            record_id="r4", source_agent_id="a1", target_agent_id="a2"
-        )
-    )
+    ok = api.share(ShareRequest(record_id="r4", source_agent_id="a1", target_agent_id="a2"))
     assert ok is True
 
     results = api.retrieve(MemoryQuery(agent_id="a2"), scope="shared")
@@ -112,9 +104,7 @@ def test_pre_store_hook_blocks(api):
 
     api.add_pre_store_hook(block_pii)
 
-    record = MemoryRecord(
-        record_id="r6", agent_id="a1", payload={"ssn": "123"}, pii_detected=True
-    )
+    record = MemoryRecord(record_id="r6", agent_id="a1", payload={"ssn": "123"}, pii_detected=True)
     with pytest.raises(PermissionError, match="blocked"):
         api.store(record, scope="private")
 
@@ -122,16 +112,12 @@ def test_pre_store_hook_blocks(api):
 def test_pre_store_hook_modifies(api):
     def redact(record, _scope):
         if record.pii_detected:
-            record = record.model_copy(
-                update={"payload": {"redacted": True}}
-            )
+            record = record.model_copy(update={"payload": {"redacted": True}})
         return record
 
     api.add_pre_store_hook(redact)
 
-    record = MemoryRecord(
-        record_id="r7", agent_id="a1", payload={"ssn": "123"}, pii_detected=True
-    )
+    record = MemoryRecord(record_id="r7", agent_id="a1", payload={"ssn": "123"}, pii_detected=True)
     api.store(record, scope="private")
 
     results = api.retrieve(MemoryQuery(agent_id="a1"), scope="private")
@@ -176,9 +162,7 @@ def test_pre_delete_hook_blocks(api):
 
 
 def test_search_private(api):
-    record = MemoryRecord(
-        record_id="r10", agent_id="a1", payload={"note": "hello world"}
-    )
+    record = MemoryRecord(record_id="r10", agent_id="a1", payload={"note": "hello world"})
     api.store(record, scope="private")
 
     results = api.search("a1", "hello", scope="private")

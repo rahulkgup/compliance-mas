@@ -29,6 +29,7 @@ class PrivateMemoryStore:
         """
         # Force garbage collection to close any lingering connections
         import gc
+
         gc.collect()
 
     def _init_db(self) -> None:
@@ -68,22 +69,25 @@ class PrivateMemoryStore:
             The record_id of the stored record.
         """
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO private_memory (
                     record_id, agent_id, payload, tags, purpose,
                     pii_detected, pii_types, created_at, expires_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                record.record_id,
-                record.agent_id,
-                json.dumps(record.payload),
-                json.dumps(record.tags),
-                record.purpose,
-                int(record.pii_detected),
-                json.dumps(record.pii_types),
-                record.created_at.isoformat(),
-                record.expires_at.isoformat() if record.expires_at else None,
-            ))
+            """,
+                (
+                    record.record_id,
+                    record.agent_id,
+                    json.dumps(record.payload),
+                    json.dumps(record.tags),
+                    record.purpose,
+                    int(record.pii_detected),
+                    json.dumps(record.pii_types),
+                    record.created_at.isoformat(),
+                    record.expires_at.isoformat() if record.expires_at else None,
+                ),
+            )
             conn.commit()
 
         return record.record_id
@@ -119,11 +123,7 @@ class PrivateMemoryStore:
         for row in rows:
             # Parse datetime fields
             created_at = datetime.fromisoformat(row["created_at"])
-            expires_at = (
-                datetime.fromisoformat(row["expires_at"])
-                if row["expires_at"]
-                else None
-            )
+            expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Filter expired records unless explicitly requested
             if not query.include_expired and expires_at and expires_at < current_time:
@@ -167,18 +167,24 @@ class PrivateMemoryStore:
             with sqlite3.connect(self.db_path) as conn:
                 # Case 1: Delete specific record
                 if request.record_id:
-                    conn.execute("""
+                    conn.execute(
+                        """
                         DELETE FROM private_memory
                         WHERE agent_id = ? AND record_id = ?
-                    """, (request.agent_id, request.record_id))
+                    """,
+                        (request.agent_id, request.record_id),
+                    )
 
                 # Case 2: Delete records containing user_id (GDPR "right to be forgotten")
                 elif request.user_id:
                     # Fetch all records for the agent
-                    cursor = conn.execute("""
+                    cursor = conn.execute(
+                        """
                         SELECT record_id, payload FROM private_memory
                         WHERE agent_id = ?
-                    """, (request.agent_id,))
+                    """,
+                        (request.agent_id,),
+                    )
                     rows = cursor.fetchall()
 
                     # Find records containing the user_id
@@ -190,17 +196,23 @@ class PrivateMemoryStore:
 
                     # Delete matching records
                     for record_id in records_to_delete:
-                        conn.execute("""
+                        conn.execute(
+                            """
                             DELETE FROM private_memory
                             WHERE record_id = ?
-                        """, (record_id,))
+                        """,
+                            (record_id,),
+                        )
 
                 # Case 3: Delete all records for an agent
                 else:
-                    conn.execute("""
+                    conn.execute(
+                        """
                         DELETE FROM private_memory
                         WHERE agent_id = ?
-                    """, (request.agent_id,))
+                    """,
+                        (request.agent_id,),
+                    )
 
                 conn.commit()
             return True
@@ -226,14 +238,17 @@ class PrivateMemoryStore:
 
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
-            cursor = conn.execute("""
+            cursor = conn.execute(
+                """
                 SELECT * FROM private_memory
                 WHERE agent_id = ? AND (
                     payload LIKE ? OR
                     tags LIKE ? OR
                     purpose LIKE ?
                 )
-            """, (agent_id, f"%{query}%", f"%{query}%", f"%{query}%"))
+            """,
+                (agent_id, f"%{query}%", f"%{query}%", f"%{query}%"),
+            )
             rows = cursor.fetchall()
 
         # Convert rows to MemoryRecord objects
@@ -241,11 +256,7 @@ class PrivateMemoryStore:
         for row in rows:
             # Parse datetime fields
             created_at = datetime.fromisoformat(row["created_at"])
-            expires_at = (
-                datetime.fromisoformat(row["expires_at"])
-                if row["expires_at"]
-                else None
-            )
+            expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Skip expired records
             if expires_at and expires_at < current_time:

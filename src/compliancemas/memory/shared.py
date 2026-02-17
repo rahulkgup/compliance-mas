@@ -57,6 +57,7 @@ class SharedMemoryStore:
         """
         # Force garbage collection to close any lingering connections
         import gc
+
         gc.collect()
 
     def store(
@@ -79,23 +80,26 @@ class SharedMemoryStore:
             access_scope = {}
 
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 INSERT OR REPLACE INTO shared_memory (
                     record_id, agent_id, payload, tags, purpose,
                     pii_detected, pii_types, created_at, expires_at, access_scope
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                record.record_id,
-                record.agent_id,
-                json.dumps(record.payload),
-                json.dumps(record.tags),
-                record.purpose,
-                int(record.pii_detected),
-                json.dumps(record.pii_types),
-                record.created_at.isoformat(),
-                record.expires_at.isoformat() if record.expires_at else None,
-                json.dumps(access_scope),
-            ))
+            """,
+                (
+                    record.record_id,
+                    record.agent_id,
+                    json.dumps(record.payload),
+                    json.dumps(record.tags),
+                    record.purpose,
+                    int(record.pii_detected),
+                    json.dumps(record.pii_types),
+                    record.created_at.isoformat(),
+                    record.expires_at.isoformat() if record.expires_at else None,
+                    json.dumps(access_scope),
+                ),
+            )
             conn.commit()
 
         return record.record_id
@@ -137,15 +141,11 @@ class SharedMemoryStore:
         for row in rows:
             # Parse datetime fields
             created_at = datetime.fromisoformat(row["created_at"])
-            expires_at = (
-                datetime.fromisoformat(row["expires_at"])
-                if row["expires_at"]
-                else None
-            )
+            expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Filter expired records unless explicitly requested
             if not query.include_expired and expires_at and expires_at < current_time:
-                    continue
+                continue
 
             # Parse JSON fields
             payload = json.loads(row["payload"])
@@ -155,12 +155,10 @@ class SharedMemoryStore:
 
             # Filter by tags if specified
             if query.tags and not any(tag in tags for tag in query.tags):
-                    continue
+                continue
 
             # Apply access control
-            if requester_role is not None and not self._check_access(
-                access_scope, requester_role
-            ):
+            if requester_role is not None and not self._check_access(access_scope, requester_role):
                 continue
 
             record = MemoryRecord(
@@ -196,10 +194,13 @@ class SharedMemoryStore:
                 conn.row_factory = sqlite3.Row
 
                 # Fetch the source record
-                cursor = conn.execute("""
+                cursor = conn.execute(
+                    """
                     SELECT * FROM shared_memory
                     WHERE record_id = ? AND agent_id = ?
-                """, (request.record_id, request.source_agent_id))
+                """,
+                    (request.record_id, request.source_agent_id),
+                )
                 row = cursor.fetchone()
 
                 if not row:
@@ -208,9 +209,7 @@ class SharedMemoryStore:
                 # Parse the record
                 created_at = datetime.fromisoformat(row["created_at"])
                 expires_at = (
-                    datetime.fromisoformat(row["expires_at"])
-                    if row["expires_at"]
-                    else None
+                    datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
                 )
 
                 # Create a new record for the target agent

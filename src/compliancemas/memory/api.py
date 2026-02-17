@@ -35,9 +35,7 @@ class MemoryAPI:
 
     # ── Hook registration ────────────────────────────────────────────
 
-    def add_pre_store_hook(
-        self, hook: Callable[[MemoryRecord, str], MemoryRecord | None]
-    ) -> None:
+    def add_pre_store_hook(self, hook: Callable[[MemoryRecord, str], MemoryRecord | None]) -> None:
         """Register a hook called before storing a record.
 
         The hook receives (record, scope) and should return the
@@ -45,15 +43,11 @@ class MemoryAPI:
         """
         self._pre_store_hooks.append(hook)
 
-    def add_post_store_hook(
-        self, hook: Callable[[MemoryRecord, str], None]
-    ) -> None:
+    def add_post_store_hook(self, hook: Callable[[MemoryRecord, str], None]) -> None:
         """Register a hook called after a record is successfully stored."""
         self._post_store_hooks.append(hook)
 
-    def add_pre_retrieve_hook(
-        self, hook: Callable[[MemoryQuery, str], MemoryQuery | None]
-    ) -> None:
+    def add_pre_retrieve_hook(self, hook: Callable[[MemoryQuery, str], MemoryQuery | None]) -> None:
         """Register a hook called before retrieving records.
 
         The hook receives (query, scope) and should return the
@@ -61,9 +55,7 @@ class MemoryAPI:
         """
         self._pre_retrieve_hooks.append(hook)
 
-    def add_pre_delete_hook(
-        self, hook: Callable[[DeleteRequest], DeleteRequest | None]
-    ) -> None:
+    def add_pre_delete_hook(self, hook: Callable[[DeleteRequest], DeleteRequest | None]) -> None:
         """Register a hook called before deleting records.
 
         Return None to block the deletion.
