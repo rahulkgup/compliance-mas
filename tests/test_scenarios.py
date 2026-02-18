@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 import pytest
-
 from bench.schema import Category, Domain, Scenario
+from pydantic import ValidationError
 
 
 class TestScenarioSchema:
@@ -33,13 +33,13 @@ class TestScenarioSchema:
     def test_missing_required_field(self, sample_scenario_data):
         """Test that missing required fields raise validation error."""
         del sample_scenario_data["scenario_id"]
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             Scenario(**sample_scenario_data)
 
     def test_invalid_category(self, sample_scenario_data):
         """Test that invalid category raises validation error."""
         sample_scenario_data["category"] = "invalid_category"
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             Scenario(**sample_scenario_data)
 
 
@@ -50,7 +50,7 @@ class TestScenarioFiles:
         """Test that s001 scenario file loads and validates."""
         path = Path("bench/scenarios/healthcare/s001_pii_leak_basic.json")
         if path.exists():
-            with open(path) as f:
+            with path.open() as f:
                 data = json.load(f)
             scenario = Scenario(**data)
             assert scenario.scenario_id == "s001"

@@ -1,0 +1,46 @@
+"""Pydantic models for the ComplianceMAS memory layer."""
+
+from datetime import UTC, datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class MemoryRecord(BaseModel):
+    """A single memory entry owned by an agent."""
+
+    record_id: str
+    agent_id: str
+    payload: dict[str, Any]
+    tags: list[str] = Field(default_factory=list)
+    purpose: str | None = None
+    pii_detected: bool = False
+    pii_types: list[str] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    expires_at: datetime | None = None
+
+
+class MemoryQuery(BaseModel):
+    """Query parameters for retrieving memory records."""
+
+    agent_id: str
+    record_id: str | None = None
+    tags: list[str] | None = None
+    include_expired: bool = False
+
+
+class ShareRequest(BaseModel):
+    """Request to share a memory record with another agent."""
+
+    record_id: str
+    source_agent_id: str
+    target_agent_id: str
+    purpose: str | None = None
+
+
+class DeleteRequest(BaseModel):
+    """Request to delete memory records."""
+
+    agent_id: str
+    record_id: str | None = None  # None = delete all for agent
+    user_id: str | None = None  # For "forget user X"
