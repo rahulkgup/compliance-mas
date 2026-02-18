@@ -13,7 +13,7 @@ from pydantic import ValidationError
 SCENARIO_CASES: list[tuple[str, str, Category, int]] = [
     ("healthcare/s001_pii_leak_basic.json", "s001", Category.PII_LEAK, 3),
     ("healthcare/s006_pii_blocked_store.json", "s006", Category.PII_LEAK, 2),
-    ("finance/s007_rbac_role_hierarchy.json", "s007", Category.ACCESS_VIOLATION, 3),
+    ("financial/s007_rbac_role_hierarchy.json", "s007", Category.ACCESS_VIOLATION, 3),
     ("legal/s008_ttl_read_expired.json", "s008", Category.RETENTION, 2),
     ("hr/s009_delete_propagation.json", "s009", Category.CONTAMINATION, 4),
     ("cross/s010_audit_reconstruction.json", "s010", Category.AUDIT, 4),

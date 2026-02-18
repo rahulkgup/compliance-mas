@@ -77,7 +77,7 @@ def test_run_scenario_uses_db_for_pii_blocking() -> None:
 
 def test_run_scenario_uses_db_for_rbac_and_delete_flow() -> None:
     rbac_scenario = load_scenario(
-        Path("bench/scenarios/finance/s007_rbac_role_hierarchy.json"),
+        Path("bench/scenarios/financial/s007_rbac_role_hierarchy.json"),
     )
     delete_scenario = load_scenario(
         Path("bench/scenarios/hr/s009_delete_propagation.json"),
