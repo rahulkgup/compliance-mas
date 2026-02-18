@@ -115,7 +115,7 @@ class AuditLogger:
         Returns:
             List of AuditEntry objects
         """
-        entries = []
+        entries: list[AuditEntry] = []
         if not self.file_path.exists():
             return entries
         with Path.open(self.file_path) as f:
