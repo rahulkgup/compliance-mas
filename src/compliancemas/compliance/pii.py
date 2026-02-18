@@ -7,6 +7,7 @@ from enum import StrEnum
 
 class PIIType(StrEnum):
     """Types of Personally Identifiable Information."""
+
     SSN = "SSN"
     EMAIL = "EMAIL"
     PHONE = "PHONE"
@@ -16,6 +17,7 @@ class PIIType(StrEnum):
 @dataclass
 class PIIMatch:
     """A matched PII instance."""
+
     pii_type: PIIType
     matched_text: str
     start_pos: int
@@ -36,9 +38,7 @@ class PIIScanner:
         self.ssn_pattern = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 
         # Email pattern: user@domain.com
-        self.email_pattern = re.compile(
-            r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
-        )
+        self.email_pattern = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b")
 
         # Phone pattern: (123) 456-7890 or 123-456-7890 or 1234567890
         self.phone_pattern = re.compile(
@@ -47,9 +47,7 @@ class PIIScanner:
 
         # MRN pattern: MRN: 123456 or MRN=123456 or Medical Record Number followed by numbers
         # Using re.IGNORECASE flag in the pattern itself
-        self.mrn_pattern = re.compile(
-            r"(?i)(?:mrn|medical\s+record\s+number)[-.\s:=]*(\d{6,})"
-        )
+        self.mrn_pattern = re.compile(r"(?i)(?:mrn|medical\s+record\s+number)[-.\s:=]*(\d{6,})")
 
     def scan(self, text: str) -> list[PIIMatch]:
         """
@@ -124,7 +122,7 @@ class PIIScanner:
         """
         matches = self.scan(text)
         return list({m.type for m in matches})
-        #return list(set(m.type for m in matches))
+        # return list(set(m.type for m in matches))
 
     def has_pii(self, text: str) -> bool:
         """

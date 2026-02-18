@@ -4,7 +4,8 @@ import pytest
 
 from compliancemas.compliance.pii import PIIScanner, PIIType
 
-#, PIIMatch,
+# , PIIMatch,
+
 
 class TestPIIScanner:
     """Test the PII Scanner."""
@@ -17,7 +18,7 @@ class TestPIIScanner:
     def test_scanner_created(self, scanner):
         """Test scanner can be created."""
         assert scanner is not None
-        assert hasattr(scanner, 'scan')
+        assert hasattr(scanner, "scan")
 
     # SSN Tests
     def test_scan_ssn_basic(self, scanner):
@@ -150,7 +151,7 @@ class TestPIIScanner:
         """
         matches = scanner.scan(text)
         assert len(matches) >= 4
-        #types_found = set(m.type for m in matches)
+        # types_found = set(m.type for m in matches)
         types_found = {m.type for m in matches}
         assert "SSN" in types_found
         assert "EMAIL" in types_found
@@ -189,7 +190,7 @@ class TestPIIScanner:
         email_matches = [m for m in matches if m.type == "EMAIL"]
         assert len(email_matches) == 1
         match = email_matches[0]
-        assert text[match.start_pos:match.end_pos] == "john@example.com"
+        assert text[match.start_pos : match.end_pos] == "john@example.com"
 
     def test_empty_text(self, scanner):
         """Test scanning empty text."""
@@ -222,7 +223,7 @@ class TestPIIScanner:
         Insurance: Blue Cross
         """
         matches = scanner.scan(record)
-        #types_found = set(m.type for m in matches)
+        # types_found = set(m.type for m in matches)
         types_found = {m.type for m in matches}
         assert "SSN" in types_found
         assert "PHONE" in types_found

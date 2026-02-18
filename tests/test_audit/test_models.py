@@ -18,7 +18,7 @@ class TestAuditEntry:
             actor="agent_a",
             action="store",
             scope="private",
-            decision="allowed"
+            decision="allowed",
         )
         assert entry.op_id == "op001"
         assert entry.actor == "agent_a"
@@ -39,7 +39,7 @@ class TestAuditEntry:
             reason="RBAC violation",
             pii_found=["SSN", "EMAIL"],
             prev_hash="hash_prev",
-            curr_hash="hash_curr"
+            curr_hash="hash_curr",
         )
         assert entry.record_id == "rec_123"
         assert entry.target_agent == "agent_a"
@@ -56,7 +56,7 @@ class TestAuditEntry:
             actor="system",
             action="delete",
             scope="private",
-            decision="allowed"
+            decision="allowed",
         )
         assert entry.record_id is None
         assert entry.target_agent is None
@@ -70,11 +70,7 @@ class TestAuditEntry:
         with pytest.raises(ValueError):
             # Missing 'timestamp'
             AuditEntry(
-                op_id="op004",
-                actor="agent_a",
-                action="share",
-                scope="shared",
-                decision="allowed"
+                op_id="op004", actor="agent_a", action="share", scope="shared", decision="allowed"
             )
 
     def test_to_dict(self):
@@ -85,7 +81,7 @@ class TestAuditEntry:
             actor="agent_c",
             action="forget",
             scope="private",
-            decision="redacted"
+            decision="redacted",
         )
         data = entry.model_dump()
         assert isinstance(data, dict)
@@ -101,7 +97,7 @@ class TestAuditEntry:
             action="store",
             scope="shared",
             decision="allowed",
-            pii_found=["PHONE"]
+            pii_found=["PHONE"],
         )
         json_str = entry.model_dump_json()
         assert isinstance(json_str, str)
@@ -117,7 +113,7 @@ class TestAuditEntry:
             "actor": "agent_e",
             "action": "retrieve",
             "scope": "private",
-            "decision": "allowed"
+            "decision": "allowed",
         }
         entry = AuditEntry(**data)
         assert entry.op_id == "op007"
@@ -133,7 +129,7 @@ class TestAuditEntry:
                 actor="agent_test",
                 action=action,
                 scope="private",
-                decision="allowed"
+                decision="allowed",
             )
             assert entry.action == action
 
@@ -146,7 +142,7 @@ class TestAuditEntry:
                 actor="agent_test",
                 action="store",
                 scope=scope,
-                decision="allowed"
+                decision="allowed",
             )
             assert entry.scope == scope
 
@@ -159,7 +155,7 @@ class TestAuditEntry:
                 actor="agent_test",
                 action="store",
                 scope="private",
-                decision=decision
+                decision=decision,
             )
             assert entry.decision == decision
 
@@ -172,7 +168,7 @@ class TestAuditEntry:
             action="store",
             scope="private",
             decision="blocked",
-            pii_found=["SSN", "EMAIL", "PHONE", "MRN"]
+            pii_found=["SSN", "EMAIL", "PHONE", "MRN"],
         )
         assert len(entry.pii_found) == 4
         assert "SSN" in entry.pii_found

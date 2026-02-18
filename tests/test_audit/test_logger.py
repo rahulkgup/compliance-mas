@@ -1,4 +1,4 @@
-#cd /path/to/repo
+# cd /path/to/repo
 """Unit tests for audit logger."""
 
 import json
@@ -18,7 +18,7 @@ class TestAuditLogger:
     @pytest.fixture
     def temp_audit_file(self):
         """Create a temporary audit file for testing."""
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.jsonl', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False) as f:
             temp_path = Path(f.name)
         yield temp_path
         # Cleanup
@@ -39,7 +39,7 @@ class TestAuditLogger:
             actor="agent_a",
             action="store",
             scope="private",
-            decision="allowed"
+            decision="allowed",
         )
         logger.log(entry)
         # Verify file was created
@@ -62,7 +62,7 @@ class TestAuditLogger:
             actor="agent_a",
             action="store",
             scope="private",
-            decision="allowed"
+            decision="allowed",
         )
         logger.log(entry1)
         # Log second entry
@@ -72,7 +72,7 @@ class TestAuditLogger:
             actor="agent_b",
             action="retrieve",
             scope="shared",
-            decision="blocked"
+            decision="blocked",
         )
         logger.log(entry2)
         # Verify file has 2 entries
@@ -87,15 +87,15 @@ class TestAuditLogger:
             assert entry2_dict["prev_hash"] == entry1_dict["curr_hash"]
 
     def test_hash_chain_consistency(self, temp_audit_file):
-        """ This test ensures that the hash computation logic is deterministic.
-    We:
-    1. Read a logged entry from the file.
-    2. Store the original hash.
-    3. Remove the curr_hash field.
-    4. Recompute the hash from remaining data.
-    5. Assert that the recomputed hash matches the original.
-    This verifies integrity and ensures the hash function
-    behaves consistently.."""
+        """This test ensures that the hash computation logic is deterministic.
+        We:
+        1. Read a logged entry from the file.
+        2. Store the original hash.
+        3. Remove the curr_hash field.
+        4. Recompute the hash from remaining data.
+        5. Assert that the recomputed hash matches the original.
+        This verifies integrity and ensures the hash function
+        behaves consistently.."""
         logger = AuditLogger(temp_audit_file)
         # Log entry
         entry = AuditEntry(
@@ -104,7 +104,7 @@ class TestAuditLogger:
             actor="agent_test",
             action="store",
             scope="private",
-            decision="allowed"
+            decision="allowed",
         )
         logger.log(entry)
         # Read logged entry from file
@@ -118,8 +118,8 @@ class TestAuditLogger:
         # Recompute hash using same hashing logic
         recomputed_hash = logger._compute_hash(AuditEntry(**logged_data))
         # Should match original
-        #with Path.open(temp_audit_file) as f:
-            #json.loads(f.read())
+        # with Path.open(temp_audit_file) as f:
+        # json.loads(f.read())
         # Note: hashes will differ because we zeroed out curr_hash
         # Just verify logger.verify() returns True
         # Validate deterministic behavior
@@ -136,7 +136,7 @@ class TestAuditLogger:
                 actor=f"agent_{i}",
                 action="store",
                 scope="private",
-                decision="allowed"
+                decision="allowed",
             )
             logger.log(entry)
         # Verify chain
@@ -152,7 +152,7 @@ class TestAuditLogger:
             actor="agent_a",
             action="store",
             scope="private",
-            decision="allowed"
+            decision="allowed",
         )
         logger.log(entry)
         # Verify valid
@@ -178,7 +178,7 @@ class TestAuditLogger:
                 actor=f"agent_{i}",
                 action="store",
                 scope="private",
-                decision="allowed"
+                decision="allowed",
             )
             logger.log(entry)
         # Verify valid
@@ -224,7 +224,7 @@ class TestAuditLogger:
                 actor=f"agent_{i}",
                 action="store",
                 scope="private",
-                decision="allowed"
+                decision="allowed",
             )
             logger.log(entry)
         # Read entries
@@ -245,7 +245,7 @@ class TestAuditLogger:
             scope="private",
             decision="blocked",
             reason="PII detected",
-            pii_found=["SSN", "EMAIL", "PHONE"]
+            pii_found=["SSN", "EMAIL", "PHONE"],
         )
         logger.log(entry)
         entries = logger.read_entries()
@@ -264,7 +264,7 @@ class TestAuditLogger:
                 actor="agent_test",
                 action=action,
                 scope="private",
-                decision="allowed"
+                decision="allowed",
             )
             logger.log(entry)
         # Verify all entries logged correctly
