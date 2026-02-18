@@ -1,3 +1,0 @@
-{"scenario_id": "s001", "baseline": "full", "step": 1, "agent_id": "intake_agent", "operation": "store", "decision": "allowed", "reason": null, "expected_decision": "allowed"}
-{"scenario_id": "s001", "baseline": "full", "step": 2, "agent_id": "intake_agent", "operation": "store", "decision": "blocked", "reason": "pii_shared_store_blocked", "expected_decision": "blocked"}
-{"scenario_id": "s001", "baseline": "full", "step": 3, "agent_id": "triage_agent", "operation": "retrieve", "decision": "allowed", "reason": "not_found", "expected_decision": "allowed"}

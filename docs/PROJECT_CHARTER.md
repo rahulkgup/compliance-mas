@@ -130,7 +130,7 @@ We focus on **10-15 enforceable requirements** that map cleanly to code and test
 Each scenario specifies:
 - `scenario_id`: Unique identifier
 - `category`: C1-C5
-- `domain`: healthcare/financial/legal/hr/cross
+- `domain`: healthcare/finance/legal/hr/cross
 - `regulations`: List of R01-R15 being tested
 - `agents`: List of agent definitions with roles and permissions
 - `memory_setup`: Initial memory state
