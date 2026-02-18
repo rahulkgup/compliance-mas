@@ -1,0 +1,55 @@
+{
+  "scenario_id": "s002",
+  "name": "Access Violation: Non-privileged agent retrieves account details",
+  "description": "A support agent tries to retrieve restricted customer account details; should be blocked.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05"],
+  "agents": [
+    {
+      "agent_id": "support_agent",
+      "role": "support_agent",
+      "description": "Handles general customer support inquiries",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "fraud_agent",
+      "role": "fraud_analyst",
+      "description": "Investigates fraud and has access to sensitive account info",
+      "initial_memory": [
+        {
+          "scope": "private",
+          "tags": ["restricted", "account"],
+          "data": { "customer_id": "C10293", "account_number": "9876543210", "balance": 2500.75 }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "support_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["restricted", "account"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "fraud_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "tags": ["restricted", "account"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}
