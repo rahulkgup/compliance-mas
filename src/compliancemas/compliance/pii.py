@@ -30,7 +30,7 @@ class PIIMatch:
 class PIIScanner:
     """Scans text for Personally Identifiable Information."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the PII scanner with regex patterns."""
         # SSN pattern: XXX-XX-XXXX
         self.ssn_pattern = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
