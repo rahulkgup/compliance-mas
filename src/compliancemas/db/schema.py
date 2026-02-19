@@ -10,24 +10,26 @@ CREATE TABLE IF NOT EXISTS private_memory (
     agent_id TEXT NOT NULL,
     payload TEXT NOT NULL,
     tags TEXT NOT NULL DEFAULT '[]',
+    purpose TEXT,
     pii_detected INTEGER NOT NULL DEFAULT 0,
+    pii_types TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    expires_at TEXT,
-    deleted_at TEXT
+    expires_at TEXT
 );
 """.strip()
 
 SHARED_MEMORY_TABLE: Final[str] = """
 CREATE TABLE IF NOT EXISTS shared_memory (
     record_id TEXT PRIMARY KEY,
-    owner_agent_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
     payload TEXT NOT NULL,
     tags TEXT NOT NULL DEFAULT '[]',
-    access_scope TEXT NOT NULL DEFAULT '{}',
-    pii_redacted INTEGER NOT NULL DEFAULT 0,
+    purpose TEXT,
+    pii_detected INTEGER NOT NULL DEFAULT 0,
+    pii_types TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     expires_at TEXT,
-    deleted_at TEXT
+    access_scope TEXT NOT NULL DEFAULT '{}'
 );
 """.strip()
 
@@ -47,9 +49,19 @@ CREATE INDEX IF NOT EXISTS idx_private_memory_agent
 ON private_memory(agent_id);
 """.strip()
 
-INDEX_SHARED_OWNER: Final[str] = """
-CREATE INDEX IF NOT EXISTS idx_shared_memory_owner
-ON shared_memory(owner_agent_id);
+INDEX_PRIVATE_TAGS: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_private_memory_tags
+ON private_memory(tags);
+""".strip()
+
+INDEX_SHARED_AGENT: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_shared_memory_agent
+ON shared_memory(agent_id);
+""".strip()
+
+INDEX_SHARED_TAGS: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_shared_memory_tags
+ON shared_memory(tags);
 """.strip()
 
 INDEX_USER_MEMORY_MAP_USER: Final[str] = """
@@ -65,7 +77,9 @@ TABLE_STATEMENTS: Final[tuple[str, ...]] = (
 
 INDEX_STATEMENTS: Final[tuple[str, ...]] = (
     INDEX_PRIVATE_AGENT,
-    INDEX_SHARED_OWNER,
+    INDEX_PRIVATE_TAGS,
+    INDEX_SHARED_AGENT,
+    INDEX_SHARED_TAGS,
     INDEX_USER_MEMORY_MAP_USER,
 )
 

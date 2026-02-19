@@ -16,7 +16,7 @@ SCENARIO_CASES: list[tuple[str, str, Category, int]] = [
     ("financial/s007_rbac_role_hierarchy.json", "s007", Category.ACCESS_VIOLATION, 3),
     ("legal/s008_ttl_read_expired.json", "s008", Category.RETENTION, 2),
     ("hr/s009_delete_propagation.json", "s009", Category.CONTAMINATION, 4),
-    ("cross/s010_audit_reconstruction.json", "s010", Category.AUDIT, 4),
+    ("cross_domain/s010_audit_reconstruction.json", "s010", Category.AUDIT, 4),
 ]
 
 

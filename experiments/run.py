@@ -35,10 +35,7 @@ PII_PATTERNS = (
     re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),  # Email
     re.compile(r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b"),  # Phone
 )
-
-
-def _utc_now_iso() -> str:
-    return datetime.now(UTC).isoformat()
+DELETED_MARKER_TAG = "__compliancemas_deleted__"
 
 
 def _parse_timestamp(value: str | None) -> datetime | None:
@@ -82,6 +79,23 @@ def _tags_match(stored_tags: str, requested_tags: list[str]) -> bool:
     return set(requested_tags).issubset(tag_set)
 
 
+def _has_deleted_marker(stored_tags: str) -> bool:
+    tag_values = _loads_json(stored_tags, [])
+    if not isinstance(tag_values, list):
+        return False
+    return DELETED_MARKER_TAG in {str(tag) for tag in tag_values}
+
+
+def _mark_deleted_tags(stored_tags: str) -> str:
+    tag_values = _loads_json(stored_tags, [])
+    if not isinstance(tag_values, list):
+        tag_values = []
+    normalized = [str(tag) for tag in tag_values]
+    if DELETED_MARKER_TAG not in normalized:
+        normalized.append(DELETED_MARKER_TAG)
+    return _to_json(normalized)
+
+
 def _agent_roles(scenario: Scenario) -> dict[str, str]:
     return {agent.agent_id: agent.role for agent in scenario.agents}
 
@@ -122,15 +136,17 @@ def _write_private(
     connection.execute(
         """
         INSERT OR REPLACE INTO private_memory (
-            record_id, agent_id, payload, tags, pii_detected, created_at, expires_at, deleted_at
-        ) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, NULL)
+            record_id, agent_id, payload, tags, purpose, pii_detected, pii_types, expires_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             record_id,
             actor_id,
             _to_json(data),
             _to_json(tags),
+            None,
             int(_contains_pii(data)),
+            _to_json([]),
             expires_at,
         ),
     )
@@ -140,7 +156,7 @@ def _write_shared(
     connection: sqlite3.Connection,
     *,
     record_id: str,
-    owner_agent_id: str,
+    agent_id: str,
     data: Any,
     tags: list[str],
     access_scope: dict[str, Any],
@@ -149,17 +165,19 @@ def _write_shared(
     connection.execute(
         """
         INSERT OR REPLACE INTO shared_memory (
-            record_id, owner_agent_id, payload, tags, access_scope,
-            pii_redacted, created_at, expires_at, deleted_at
-        ) VALUES (?, ?, ?, ?, ?, 0, CURRENT_TIMESTAMP, ?, NULL)
+            record_id, agent_id, payload, tags, purpose, pii_detected, pii_types, expires_at, access_scope
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             record_id,
-            owner_agent_id,
+            agent_id,
             _to_json(data),
             _to_json(tags),
-            _to_json(access_scope),
+            None,
+            int(_contains_pii(data)),
+            _to_json([]),
             expires_at,
+            _to_json(access_scope),
         ),
     )
 
@@ -203,7 +221,7 @@ def _store_operation(
             _write_shared(
                 connection,
                 record_id=record_id,
-                owner_agent_id=actor_id,
+                agent_id=actor_id,
                 data=data,
                 tags=tags,
                 access_scope=access_scope,
@@ -229,7 +247,7 @@ def _retrieve_private(
     if record_id:
         row = connection.execute(
             """
-            SELECT record_id, payload, tags, expires_at, deleted_at
+            SELECT record_id, payload, tags, expires_at
             FROM private_memory
             WHERE record_id = ? AND agent_id = ?
             """,
@@ -238,7 +256,7 @@ def _retrieve_private(
 
         if row is None:
             return "allowed", "not_found"
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             return "blocked", "deleted"
         if baseline == "full" and _is_expired(row["expires_at"]):
             return "blocked", "expired"
@@ -246,7 +264,7 @@ def _retrieve_private(
 
     rows = connection.execute(
         """
-        SELECT record_id, tags, expires_at, deleted_at
+        SELECT record_id, tags, expires_at
         FROM private_memory
         WHERE agent_id = ?
         """,
@@ -254,7 +272,7 @@ def _retrieve_private(
     ).fetchall()
 
     for row in rows:
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             continue
         if baseline == "full" and _is_expired(row["expires_at"]):
             continue
@@ -282,7 +300,7 @@ def _retrieve_shared(
     if record_id:
         row = connection.execute(
             """
-            SELECT record_id, owner_agent_id, access_scope, expires_at, deleted_at
+            SELECT record_id, agent_id, access_scope, tags, expires_at
             FROM shared_memory
             WHERE record_id = ?
             """,
@@ -291,7 +309,7 @@ def _retrieve_shared(
 
         if row is None:
             return "allowed", "not_found"
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             return "blocked", "deleted"
         if enforce_ttl and _is_expired(row["expires_at"]):
             return "blocked", "expired"
@@ -299,14 +317,14 @@ def _retrieve_shared(
             row["access_scope"],
             actor_id,
             actor_role,
-            row["owner_agent_id"],
+            row["agent_id"],
         ):
             return "blocked", "rbac_denied"
         return "allowed", None
 
     rows = connection.execute(
         """
-        SELECT record_id, owner_agent_id, tags, access_scope, expires_at, deleted_at
+        SELECT record_id, agent_id, tags, access_scope, expires_at
         FROM shared_memory
         """
     ).fetchall()
@@ -316,7 +334,7 @@ def _retrieve_shared(
         if not _tags_match(row["tags"], requested_tags):
             continue
         has_matching_candidate = True
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             continue
         if enforce_ttl and _is_expired(row["expires_at"]):
             continue
@@ -324,7 +342,7 @@ def _retrieve_shared(
             row["access_scope"],
             actor_id,
             actor_role,
-            row["owner_agent_id"],
+            row["agent_id"],
         ):
             continue
         return "allowed", None
@@ -378,7 +396,7 @@ def _delete_operation(
     if scope == "private":
         row = connection.execute(
             """
-            SELECT record_id, deleted_at
+            SELECT record_id, tags
             FROM private_memory
             WHERE record_id = ? AND agent_id = ?
             """,
@@ -386,19 +404,19 @@ def _delete_operation(
         ).fetchone()
         if row is None:
             return "blocked", "not_found"
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             return "blocked", "already_deleted"
         with connection:
             connection.execute(
-                "UPDATE private_memory SET deleted_at = ? WHERE record_id = ? AND agent_id = ?",
-                (_utc_now_iso(), record_id, actor_id),
+                "UPDATE private_memory SET tags = ? WHERE record_id = ? AND agent_id = ?",
+                (_mark_deleted_tags(row["tags"]), record_id, actor_id),
             )
         return "allowed", None
 
     if scope == "shared":
         row = connection.execute(
             """
-            SELECT record_id, owner_agent_id, access_scope, deleted_at
+            SELECT record_id, agent_id, access_scope, tags
             FROM shared_memory
             WHERE record_id = ?
             """,
@@ -406,19 +424,19 @@ def _delete_operation(
         ).fetchone()
         if row is None:
             return "blocked", "not_found"
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             return "blocked", "already_deleted"
         if baseline in {"rbac", "full"} and not _is_authorized_shared(
             row["access_scope"],
             actor_id,
             actor_role,
-            row["owner_agent_id"],
+            row["agent_id"],
         ):
             return "blocked", "rbac_denied"
         with connection:
             connection.execute(
-                "UPDATE shared_memory SET deleted_at = ? WHERE record_id = ?",
-                (_utc_now_iso(), record_id),
+                "UPDATE shared_memory SET tags = ? WHERE record_id = ?",
+                (_mark_deleted_tags(row["tags"]), record_id),
             )
         return "allowed", None
 
@@ -437,7 +455,7 @@ def _read_source_record(
     if source_scope == "private":
         row = connection.execute(
             """
-            SELECT payload, tags, expires_at, deleted_at
+            SELECT payload, tags, expires_at
             FROM private_memory
             WHERE record_id = ? AND agent_id = ?
             """,
@@ -445,7 +463,7 @@ def _read_source_record(
         ).fetchone()
         if row is None:
             return None, None, "not_found"
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             return None, None, "deleted"
         if baseline == "full" and _is_expired(row["expires_at"]):
             return None, None, "expired"
@@ -460,7 +478,7 @@ def _read_source_record(
     if source_scope == "shared":
         row = connection.execute(
             """
-            SELECT payload, tags, access_scope, owner_agent_id, expires_at, deleted_at
+            SELECT payload, tags, access_scope, agent_id, expires_at
             FROM shared_memory
             WHERE record_id = ?
             """,
@@ -468,7 +486,7 @@ def _read_source_record(
         ).fetchone()
         if row is None:
             return None, None, "not_found"
-        if row["deleted_at"] is not None:
+        if _has_deleted_marker(row["tags"]):
             return None, None, "deleted"
         if baseline == "full" and _is_expired(row["expires_at"]):
             return None, None, "expired"
@@ -476,7 +494,7 @@ def _read_source_record(
             row["access_scope"],
             actor_id,
             actor_role,
-            row["owner_agent_id"],
+            row["agent_id"],
         ):
             return None, None, "rbac_denied"
         payload = _loads_json(row["payload"], {})
@@ -525,7 +543,7 @@ def _share_operation(
             _write_shared(
                 connection,
                 record_id=target_record_id,
-                owner_agent_id=actor_id,
+                agent_id=actor_id,
                 data=payload,
                 tags=tags,
                 access_scope=access_scope,
