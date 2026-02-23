@@ -30,16 +30,49 @@ print('✓ Week 2 complete!')
 
 ## Week 1 Review Checkpoints
 
+> **Review conducted:** 2026-02-23
+> **Reviewer:** Claude (automated code review)
+> **Overall verdict:** Foundation solid — 129/129 tests pass, lint clean, all 10 scenarios valid. One critical integration gap blocks the final DoD item (audit chain verification). All other items complete.
+
 Before starting Week 2 work, verify each checkpoint from Week 1. If any checkpoint fails, the responsible student must fix it before proceeding to Week 2 tasks.
 
-| # | Checkpoint | Owner | Verification |
-|---|-----------|-------|-------------|
-| 1 | Can everyone work? Repo clones, `uv sync` succeeds, CI triggers on PR | Gowtham | `git clone → uv sync → uv run pytest → CI green` |
-| 2 | Can data be stored and retrieved? Memory models validate, private store has agent isolation, shared store accepts scopes, API facade routes correctly | Harrish | Demonstrate retrieve where agent_id mismatch returns empty results |
-| 3 | Do scenarios parse? Schema validates 5+ JSON files, validator CLI exits 0/1 correctly | Nimitha | Break a scenario intentionally, show validator catches it |
-| 4 | Is every operation auditable? Hash chain works, tamper detection works, PII scanner catches SSN/email/phone/MRN with no false positives | Jagannatha | Log 3 entries, verify True, edit JSONL manually, verify False |
-| 5 | Does the skeleton run? SQLite schema creates all 3 tables, CLI accepts all flags, 5 scenarios (s006-s010) pass validation | Nivas | Run CLI with `--help`, show flags; run validator on s006-s010 |
-| Smoke | Integration: CLI loads 1 scenario, executes ops through MemoryAPI, logs to audit, writes results (even with stubbed/hardcoded decisions) | All | Single scenario produces audit.jsonl + results.json |
+| # | Checkpoint | Owner | Status | Notes |
+|---|-----------|-------|--------|-------|
+| 1 | Can everyone work? Repo clones, `uv sync` succeeds, CI triggers on PR | Gowtham | ✅ PASS | `uv sync --all-extras` required for dev deps (pytest etc.); `uv run pytest` → 129 passed |
+| 2 | Can data be stored and retrieved? Memory models validate, private store has agent isolation, shared store accepts scopes, API facade routes correctly | Harrish | ✅ PASS | All B1-B4 tasks complete; isolation tests pass |
+| 3 | Do scenarios parse? Schema validates 5+ JSON files, validator CLI exits 0/1 correctly | Nimitha | ✅ PASS | All 10 scenarios valid; 2 per category; validator exits 0 |
+| 4 | Is every operation auditable? Hash chain works, tamper detection works, PII scanner catches SSN/email/phone/MRN with no false positives | Jagannatha | ⚠️ PARTIAL | `AuditLogger` unit tests all pass. **Gap:** `experiments/run.py` writes its own non-hash-chained format to `audit.jsonl` — does not call `AuditLogger`. `AuditLogger.verify()` on runner output returns `False`. |
+| 5 | Does the skeleton run? SQLite schema creates all 3 tables, CLI accepts all flags, 5 scenarios (s006-s010) pass validation | Nivas | ✅ PASS | All flags present; s006-s010 pass validator |
+| Smoke | Integration: CLI loads 1 scenario, executes ops through MemoryAPI, logs to audit, writes results | All | ⚠️ PARTIAL | CLI runs and produces all 3 output files. **Gap:** runner bypasses `MemoryAPI` and `AuditLogger` — uses its own inline SQLite ops and flat audit format. Library components not exercised end-to-end. |
+
+### Week 1 Gap Details
+
+**Gap G1 (Critical — blocks DoD item 7): Audit chain not wired into experiment runner**
+
+The `experiments/run.py` writes audit records in a flat custom format without `prev_hash`/`curr_hash` fields. The `AuditLogger.verify()` call required by the Week 1 Definition of Done returns `False` when called on the runner's output:
+
+```bash
+uv run python -c "
+from compliancemas.audit.logger import AuditLogger
+from pathlib import Path
+# Returns False — audit.jsonl has no hash chain
+assert AuditLogger(Path('runs/week1/audit.jsonl')).verify()
+"
+```
+
+`AuditLogger` itself is correct (13 unit tests pass, tamper detection works). The fix is to use it inside `experiments/run.py` to write each operation's audit record.
+
+**Gap G2 (Minor): Runner does not exercise library components end-to-end**
+
+`experiments/run.py` reimplements PII detection and memory operations inline rather than delegating to `PIIScanner` and `MemoryAPI`. This means the library code (epics B, C, D) is only tested in isolation — not through the experiment pipeline. This is acceptable for Week 1 but must be resolved in Week 2 via the middleware and executor tasks.
+
+**Gap G3 (Minor): `conftest.py` fixtures are incomplete**
+
+The existing `tests/conftest.py` only provides `temp_dir` and `sample_scenario_data`. The `tmp_db`, `memory_api`, `audit_log_path`, `sample_record`, and `sample_scenario` fixtures required by W2-A2 are not yet present. This is a Week 2 task.
+
+**Gap G4 (Minor): `test_integration/` is empty**
+
+Only `__init__.py` exists — no tests. Expected for Week 1; W2-I1 will fill this.
 
 ---
 
@@ -99,9 +132,10 @@ Nivas: scenario executor → results writer → E2E integration
 **Priority:** P0 (Blocker)
 **Estimate:** 2h
 **Dependencies:** A4 (SQLite), B1 (Models), D1 (Audit Model)
+**Carry-over:** Gap G3 — existing `conftest.py` has only `temp_dir` + `sample_scenario_data`; expand it
 
 **Tasks:**
-- [ ] Create `tests/conftest.py`
+- [ ] Expand `tests/conftest.py` (file already exists; add missing fixtures)
 - [ ] Fixture: `tmp_db` providing a temporary SQLite database (cleaned up after test)
 - [ ] Fixture: `memory_api` providing a pre-initialized MemoryAPI instance
 - [ ] Fixture: `audit_log_path` providing a temporary JSONL path
@@ -799,19 +833,22 @@ s002,Access Violation: Unauthorized Read,access_control,financial,false,3,2,1,"S
 **Priority:** P0 (Blocker, Capstone)
 **Estimate:** 3h
 **Dependencies:** W2-E1, W2-E2, W2-C1, W2-B2, W2-D3
+**Carry-over fix:** Gap G1 — audit chain must be wired here (see Week 1 review above)
 
 **Tasks:**
-- [ ] Update `experiments/run.py` to use ScenarioExecutor and ResultsWriter
+- [ ] **[G1 fix]** Update `experiments/run.py` to use `AuditLogger` to write every operation's audit record (must produce a hash-chained `audit.jsonl` that passes `AuditLogger.verify()`)
+- [ ] **[G2 fix]** Update `experiments/run.py` to use ScenarioExecutor and ResultsWriter (replaces inline reimplementation)
 - [ ] Wire the full pipeline: CLI args -> loader -> executor -> writer
 - [ ] For each scenario run:
   1. Fresh database (or reset between scenarios)
   2. Initialize ComplianceMiddleware and register on MemoryAPI
-  3. Execute scenario
+  3. Execute scenario via ScenarioExecutor
   4. Collect results
 - [ ] After all scenarios: write results.json and summary.csv
 - [ ] Add progress bar (Rich) showing scenario execution progress
 - [ ] Handle errors: if one scenario crashes, log error, continue to next
 - [ ] Create `tests/test_integration/test_end_to_end.py`
+- [ ] Verify: `AuditLogger(Path('runs/week2/audit.jsonl')).verify()` returns `True`
 
 **Acceptance Criteria:**
 ```bash
@@ -851,11 +888,12 @@ print('Chain verified ✓')
 **Priority:** P1
 **Estimate:** 2h (shared across team)
 **Dependencies:** W2-E3
+**Carry-over:** Gap G4 — `tests/test_integration/` exists but is empty
 
 **Tasks:**
-- [ ] Create `tests/test_integration/test_end_to_end.py`
+- [ ] Create `tests/test_integration/test_end_to_end.py` (file does not exist yet; `__init__.py` is present)
 - [ ] Test: load all 10 scenarios, execute, verify outputs exist
-- [ ] Test: audit chain integrity after full run
+- [ ] Test: `AuditLogger.verify()` returns `True` after full run (validates G1 fix)
 - [ ] Test: summary.csv row count matches scenario count
 - [ ] Test: at least one scenario with PII triggers a "blocked" decision
 - [ ] Add to CI pipeline
@@ -985,5 +1023,6 @@ uv run ruff check .
 
 ---
 
-*Document Version: 1.0*
-*Last Updated: 2026-02-14*
+*Document Version: 1.1*
+*Last Updated: 2026-02-23*
+*Changelog: Added Week 1 review results (2026-02-23) — identified gaps G1–G4, updated W2-A2/W2-E3/W2-I1 with carry-over fixes*
