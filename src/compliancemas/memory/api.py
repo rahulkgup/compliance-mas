@@ -167,9 +167,8 @@ class MemoryAPI:
             request = result
 
         private_ok = self._private.delete(request)
-        # Shared store doesn't have a delete method in the current implementation,
-        # so we only delete from private for now.
-        return private_ok
+        shared_ok = self._shared.delete(request)
+        return private_ok or shared_ok
 
     def search(
         self,
@@ -196,8 +195,4 @@ class MemoryAPI:
         if scope == "private":
             return self._private.search(agent_id, query)
         else:
-            # Shared store doesn't have a search method yet;
-            # fall back to retrieve with no filters.
-            return self._shared.retrieve(
-                MemoryQuery(agent_id=agent_id),
-            )
+            return self._shared.search(agent_id, query)

@@ -165,15 +165,18 @@ class PrivateMemoryStore:
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
+                rows_affected = 0
+
                 # Case 1: Delete specific record
                 if request.record_id:
-                    conn.execute(
+                    cursor = conn.execute(
                         """
                         DELETE FROM private_memory
                         WHERE agent_id = ? AND record_id = ?
                     """,
                         (request.agent_id, request.record_id),
                     )
+                    rows_affected = cursor.rowcount
 
                 # Case 2: Delete records containing user_id (GDPR "right to be forgotten")
                 elif request.user_id:
@@ -203,19 +206,21 @@ class PrivateMemoryStore:
                         """,
                             (record_id,),
                         )
+                    rows_affected = len(records_to_delete)
 
                 # Case 3: Delete all records for an agent
                 else:
-                    conn.execute(
+                    cursor = conn.execute(
                         """
                         DELETE FROM private_memory
                         WHERE agent_id = ?
                     """,
                         (request.agent_id,),
                     )
+                    rows_affected = cursor.rowcount
 
                 conn.commit()
-            return True
+            return rows_affected > 0
 
         except Exception:
             return False

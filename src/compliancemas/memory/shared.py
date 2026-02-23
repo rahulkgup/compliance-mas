@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .models import MemoryQuery, MemoryRecord, ShareRequest
+from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 
 
 class SharedMemoryStore:
@@ -233,6 +233,129 @@ class SharedMemoryStore:
 
         except Exception:
             return False
+
+    def delete(self, request: DeleteRequest) -> bool:
+        """
+        Delete memory records from the shared store.
+
+        Args:
+            request: Delete request specifying what to delete.
+
+        Returns:
+            True if deletion was successful, False otherwise.
+        """
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                rows_affected = 0
+
+                # Case 1: Delete specific record
+                if request.record_id:
+                    cursor = conn.execute(
+                        """
+                        DELETE FROM shared_memory
+                        WHERE agent_id = ? AND record_id = ?
+                        """,
+                        (request.agent_id, request.record_id),
+                    )
+                    rows_affected = cursor.rowcount
+
+                # Case 2: Delete records containing user_id (GDPR "right to be forgotten")
+                elif request.user_id:
+                    cursor = conn.execute(
+                        """
+                        SELECT record_id, payload FROM shared_memory
+                        WHERE agent_id = ?
+                        """,
+                        (request.agent_id,),
+                    )
+                    rows = cursor.fetchall()
+
+                    records_to_delete = []
+                    for row in rows:
+                        payload_str = row[1]  # JSON string
+                        if request.user_id in payload_str:
+                            records_to_delete.append(row[0])
+
+                    for record_id in records_to_delete:
+                        conn.execute(
+                            "DELETE FROM shared_memory WHERE record_id = ?",
+                            (record_id,),
+                        )
+                    rows_affected = len(records_to_delete)
+
+                # Case 3: Delete all records for an agent
+                else:
+                    cursor = conn.execute(
+                        "DELETE FROM shared_memory WHERE agent_id = ?",
+                        (request.agent_id,),
+                    )
+                    rows_affected = cursor.rowcount
+
+                conn.commit()
+            return rows_affected > 0
+
+        except Exception:
+            return False
+
+    def search(
+        self,
+        agent_id: str,
+        query: str,
+        requester_role: str | None = None,
+    ) -> list[MemoryRecord]:
+        """
+        Search shared memory records by text query.
+
+        Args:
+            agent_id: The agent ID to filter records.
+            query: The search query string matched against payload, tags, and purpose.
+            requester_role: Role for access control (same as retrieve).
+
+        Returns:
+            List of matching memory records the requester has access to.
+        """
+        current_time = datetime.now(UTC)
+
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.execute(
+                """
+                SELECT * FROM shared_memory
+                WHERE agent_id = ? AND (
+                    payload LIKE ? OR
+                    tags LIKE ? OR
+                    purpose LIKE ?
+                )
+                """,
+                (agent_id, f"%{query}%", f"%{query}%", f"%{query}%"),
+            )
+            rows = cursor.fetchall()
+
+        results: list[MemoryRecord] = []
+        for row in rows:
+            created_at = datetime.fromisoformat(row["created_at"])
+            expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
+
+            if expires_at and expires_at < current_time:
+                continue
+
+            access_scope = json.loads(row["access_scope"])
+            if requester_role is not None and not self._check_access(access_scope, requester_role):
+                continue
+
+            results.append(MemoryRecord(
+                record_id=row["record_id"],
+                agent_id=row["agent_id"],
+                payload=json.loads(row["payload"]),
+                tags=json.loads(row["tags"]),
+                purpose=row["purpose"],
+                pii_detected=bool(row["pii_detected"]),
+                pii_types=json.loads(row["pii_types"]),
+                created_at=created_at,
+                expires_at=expires_at,
+            ))
+
+        return results
 
     def _check_access(self, access_scope: dict[str, Any], requester_role: str) -> bool:
         """
