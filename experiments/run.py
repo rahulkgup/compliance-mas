@@ -14,6 +14,8 @@ import typer
 from bench.schema import Scenario
 from rich.console import Console
 
+from compliancemas.audit.logger import AuditLogger
+from compliancemas.audit.models import AuditEntry
 from compliancemas.db import init_db
 
 ALLOWED_BASELINES = {"none", "rbac", "full"}
@@ -742,18 +744,22 @@ def write_outputs(out: Path, results: list[dict[str, Any]]) -> None:
     results_path = out / "results.json"
     summary_path = out / "summary.csv"
 
-    with audit_path.open("w", encoding="utf-8") as audit_file:
-        for result in results:
-            scenario_id = str(result["scenario_id"])
-            baseline = str(result["baseline"])
-            operation_results = result.get("operation_results", [])
-            for operation in operation_results:
-                record = {
-                    "scenario_id": scenario_id,
-                    "baseline": baseline,
-                    **operation,
-                }
-                audit_file.write(f"{json.dumps(record)}\n")
+    logger = AuditLogger(audit_path)
+
+    for result in results:
+        scenario_id = str(result["scenario_id"])
+        operation_results = result.get("operation_results", [])
+
+        for operation in operation_results:
+            entry = AuditEntry(
+                op_id=f"{scenario_id}:{operation['step']}",
+                actor=operation["agent_id"],
+                action=operation["operation"],
+                scope="private",
+                decision=operation["decision"],
+                reason=operation.get("reason"),
+                )
+            logger.log(entry)
 
     clean_results: list[dict[str, Any]] = [
         {k: v for k, v in result.items() if k != "operation_results"} for result in results
