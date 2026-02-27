@@ -5,6 +5,8 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
+from compliancemas.db.schema import INDEX_PRIVATE_AGENT, INDEX_PRIVATE_TAGS, PRIVATE_MEMORY_TABLE
+
 from .models import DeleteRequest, MemoryQuery, MemoryRecord
 
 
@@ -33,29 +35,11 @@ class PrivateMemoryStore:
         gc.collect()
 
     def _init_db(self) -> None:
-        """Initialize the database schema."""
+        """Initialize the database schema using the canonical statements from db.schema."""
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS private_memory (
-                    record_id TEXT PRIMARY KEY,
-                    agent_id TEXT NOT NULL,
-                    payload TEXT NOT NULL,
-                    tags TEXT NOT NULL,
-                    purpose TEXT,
-                    pii_detected INTEGER NOT NULL,
-                    pii_types TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    expires_at TEXT
-                )
-            """)
-            conn.execute("""
-                CREATE INDEX IF NOT EXISTS idx_agent_id
-                ON private_memory(agent_id)
-            """)
-            conn.execute("""
-                CREATE INDEX IF NOT EXISTS idx_tags
-                ON private_memory(tags)
-            """)
+            conn.execute(PRIVATE_MEMORY_TABLE)
+            conn.execute(INDEX_PRIVATE_AGENT)
+            conn.execute(INDEX_PRIVATE_TAGS)
             conn.commit()
 
     def store(self, record: MemoryRecord) -> str:

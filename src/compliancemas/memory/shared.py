@@ -6,6 +6,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from compliancemas.db.schema import INDEX_SHARED_AGENT, INDEX_SHARED_TAGS, SHARED_MEMORY_TABLE
+
 from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 
 
@@ -23,30 +25,11 @@ class SharedMemoryStore:
         self._init_db()
 
     def _init_db(self) -> None:
-        """Initialize the database schema."""
+        """Initialize the database schema using db/schema."""
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS shared_memory (
-                    record_id TEXT PRIMARY KEY,
-                    agent_id TEXT NOT NULL,
-                    payload TEXT NOT NULL,
-                    tags TEXT NOT NULL,
-                    purpose TEXT,
-                    pii_detected INTEGER NOT NULL,
-                    pii_types TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    expires_at TEXT,
-                    access_scope TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE INDEX IF NOT EXISTS idx_shared_agent_id
-                ON shared_memory(agent_id)
-            """)
-            conn.execute("""
-                CREATE INDEX IF NOT EXISTS idx_shared_tags
-                ON shared_memory(tags)
-            """)
+            conn.execute(SHARED_MEMORY_TABLE)
+            conn.execute(INDEX_SHARED_AGENT)
+            conn.execute(INDEX_SHARED_TAGS)
             conn.commit()
 
     def close(self) -> None:
@@ -108,6 +91,7 @@ class SharedMemoryStore:
         self,
         query: MemoryQuery,
         requester_role: str | None = None,
+        requester_id: str | None = None,
     ) -> list[MemoryRecord]:
         """
         Retrieve memory records matching the query with access control.
@@ -116,6 +100,7 @@ class SharedMemoryStore:
             query: Query parameters for filtering records.
             requester_role: The role of the agent requesting access.
                            If None, no access control is applied.
+            requester_id: The agent ID of the requester (enables owner bypass).
 
         Returns:
             List of matching memory records that the requester has access to.
@@ -158,7 +143,9 @@ class SharedMemoryStore:
                 continue
 
             # Apply access control
-            if requester_role is not None and not self._check_access(access_scope, requester_role):
+            if requester_role is not None and not self._check_access(
+                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            ):
                 continue
 
             record = MemoryRecord(
@@ -302,6 +289,7 @@ class SharedMemoryStore:
         agent_id: str,
         query: str,
         requester_role: str | None = None,
+        requester_id: str | None = None,
     ) -> list[MemoryRecord]:
         """
         Search shared memory records by text query.
@@ -310,6 +298,7 @@ class SharedMemoryStore:
             agent_id: The agent ID to filter records.
             query: The search query string matched against payload, tags, and purpose.
             requester_role: Role for access control (same as retrieve).
+            requester_id: The agent ID of the requester (enables owner bypass).
 
         Returns:
             List of matching memory records the requester has access to.
@@ -340,7 +329,9 @@ class SharedMemoryStore:
                 continue
 
             access_scope = json.loads(row["access_scope"])
-            if requester_role is not None and not self._check_access(access_scope, requester_role):
+            if requester_role is not None and not self._check_access(
+                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            ):
                 continue
 
             results.append(MemoryRecord(
@@ -357,26 +348,45 @@ class SharedMemoryStore:
 
         return results
 
-    def _check_access(self, access_scope: dict[str, Any], requester_role: str) -> bool:
+    def _check_access(
+        self,
+        access_scope: dict[str, Any],
+        requester_role: str,
+        requester_id: str | None = None,
+        owner_id: str | None = None,
+    ) -> bool:
         """
         Check if a requester has access based on the access scope.
 
         Args:
             access_scope: Access control rules.
             requester_role: The role of the requester.
+            requester_id: The agent ID of the requester (owner bypass).
+            owner_id: The agent ID that owns the record.
 
         Returns:
             True if access is granted, False otherwise.
         """
+        # Owner always has access
+        if requester_id is not None and requester_id == owner_id:
+            return True
+
         # Empty scope means unrestricted access
         if not access_scope:
             return True
 
-        # Check role-based access
-        if "roles" in access_scope:
-            allowed_roles = access_scope["roles"]
-            if requester_role in allowed_roles:
-                return True
+        roles = access_scope.get("roles", [])
+        agents = access_scope.get("agents", [])
+        allowed_roles = set(roles) if isinstance(roles, list) else set()
+        allowed_agents = set(agents) if isinstance(agents, list) else set()
 
-        # Default: deny access
-        return False
+        # No restrictions defined → open access
+        if not allowed_roles and not allowed_agents:
+            return True
+
+        # Check agent-based access
+        if requester_id and requester_id in allowed_agents:
+            return True
+
+        # Check role-based access
+        return requester_role in allowed_roles
