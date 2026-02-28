@@ -68,9 +68,9 @@ class TestAuditEntry:
     def test_required_fields_missing(self):
         """Test that missing required fields raises validation error."""
         with pytest.raises(ValueError):
-            # Missing 'timestamp'
+            # Missing 'op_id'
             AuditEntry(
-                op_id="op004", actor="agent_a", action="share", scope="shared", decision="allowed"
+                timestamp=datetime(2026, 2, 12, 10, 30, 0), actor="agent_a", action="share", scope="shared", decision="allowed"
             )
 
     def test_to_dict(self):

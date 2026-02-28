@@ -26,7 +26,7 @@ class PIIMatch:
     @property
     def type(self) -> str:
         """Return type as string for compatibility."""
-        return self.pii_type.value
+        return str(self.pii_type.value)
 
 
 class PIIScanner:
@@ -35,14 +35,14 @@ class PIIScanner:
     def __init__(self) -> None:
         """Initialize the PII scanner with regex patterns."""
         # SSN pattern: XXX-XX-XXXX
-        self.ssn_pattern = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
+        self.ssn_pattern = re.compile(r"\b\d{3}[-\s]\d{2}[-\s]\d{4}\b")
 
         # Email pattern: user@domain.com
         self.email_pattern = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b")
 
         # Phone pattern: (123) 456-7890 or 123-456-7890 or 1234567890
         self.phone_pattern = re.compile(
-            r"(?:\+1)?[-.\s]?(?:\()?(\d{3})(?:\))?[-.\s]?(\d{3})[-.\s]?(\d{4})\b"
+            r"(?<!\w)(?:\+1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b"
         )
 
         # MRN pattern: MRN: 123456 or MRN=123456 or Medical Record Number followed by numbers
