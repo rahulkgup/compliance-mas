@@ -110,6 +110,7 @@ class MemoryAPI:
         query: MemoryQuery,
         scope: str = "private",
         requester_role: str | None = None,
+        requester_id: str | None = None,
     ) -> list[MemoryRecord]:
         """Retrieve memory records from the specified scope.
 
@@ -117,6 +118,7 @@ class MemoryAPI:
             query: Query parameters for filtering records.
             scope: 'private' or 'shared'.
             requester_role: Role for access control (shared scope only).
+            requester_id: Agent ID of the requester (enables owner bypass in shared scope).
 
         Returns:
             List of matching memory records.
@@ -137,7 +139,7 @@ class MemoryAPI:
         if scope == "private":
             return self._private.retrieve(query)
         else:
-            return self._shared.retrieve(query, requester_role=requester_role)
+            return self._shared.retrieve(query, requester_role=requester_role, requester_id=requester_id)
 
     def share(self, request: ShareRequest) -> bool:
         """Share a memory record between agents via the shared store.
@@ -167,15 +169,16 @@ class MemoryAPI:
             request = result
 
         private_ok = self._private.delete(request)
-        # Shared store doesn't have a delete method in the current implementation,
-        # so we only delete from private for now.
-        return private_ok
+        shared_ok = self._shared.delete(request)
+        return private_ok or shared_ok
 
     def search(
         self,
         agent_id: str,
         query: str,
         scope: str = "private",
+        requester_role: str | None = None,
+        requester_id: str | None = None,
     ) -> list[MemoryRecord]:
         """Search memory records by text query.
 
@@ -183,6 +186,8 @@ class MemoryAPI:
             agent_id: The agent ID to filter records.
             query: The search query string.
             scope: 'private' or 'shared'.
+            requester_role: Role for access control (shared scope only).
+            requester_id: Agent ID of the requester (enables owner bypass in shared scope).
 
         Returns:
             List of matching memory records.
@@ -196,8 +201,4 @@ class MemoryAPI:
         if scope == "private":
             return self._private.search(agent_id, query)
         else:
-            # Shared store doesn't have a search method yet;
-            # fall back to retrieve with no filters.
-            return self._shared.retrieve(
-                MemoryQuery(agent_id=agent_id),
-            )
+            return self._shared.search(agent_id, query, requester_role=requester_role, requester_id=requester_id)

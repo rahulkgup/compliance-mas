@@ -93,6 +93,25 @@ def test_delete(api):
     assert len(results) == 0
 
 
+def test_delete_shared(api):
+    record = MemoryRecord(record_id="r5s", agent_id="a1", payload={"w": 4})
+    api.store(record, scope="shared", access={"roles": ["analyst"]})
+
+    results = api.retrieve(MemoryQuery(agent_id="a1"), scope="shared", requester_role="analyst")
+    assert len(results) == 1
+
+    ok = api.delete(DeleteRequest(agent_id="a1", record_id="r5s"))
+    assert ok is True
+
+    results = api.retrieve(MemoryQuery(agent_id="a1"), scope="shared", requester_role="analyst")
+    assert len(results) == 0
+
+
+def test_delete_nonexistent_returns_false(api):
+    ok = api.delete(DeleteRequest(agent_id="a1", record_id="does_not_exist"))
+    assert ok is False
+
+
 # ── Compliance hooks ─────────────────────────────────────────────
 
 
