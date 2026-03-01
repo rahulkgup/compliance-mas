@@ -47,7 +47,24 @@ class ComplianceMiddleware:
             # Extract unique PII types
             pii_types = sorted(list(set(m.type for m in pii_matches)))
             
-            # Log as blocked
+            if scope == "shared":
+                # Log as blocked
+                self.audit_logger.log(
+                    AuditEntry(
+                        op_id=op_id,
+                        actor=actor,
+                        action="store",
+                        scope=scope,
+                        record_id=record_id,
+                        decision="blocked",
+                        reason=f"PII detected: {', '.join(pii_types)}",
+                        pii_found=pii_types,
+                    )
+                )
+                # MemoryAPI expects None to signify a blocked hook
+                return None
+            
+            # If scope is private, we allow it but still log the PII
             self.audit_logger.log(
                 AuditEntry(
                     op_id=op_id,
@@ -55,18 +72,16 @@ class ComplianceMiddleware:
                     action="store",
                     scope=scope,
                     record_id=record_id,
-                    decision="blocked",
-                    reason=f"PII detected: {', '.join(pii_types)}",
+                    decision="allowed",
                     pii_found=pii_types,
                 )
             )
-            # MemoryAPI expects None to signify a blocked hook
-            return None
+            return record
 
         # 2. RBAC check (stub)
         # 3. TTL check (stub)
         
-        # If we reach here, store is allowed
+        # If we reach here, store is allowed (no PII)
         self.audit_logger.log(
             AuditEntry(
                 op_id=op_id,

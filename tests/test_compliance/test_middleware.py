@@ -62,6 +62,29 @@ class TestComplianceMiddleware:
         assert "PII detected" in entry.reason
         assert "SSN" in entry.pii_found
 
+    def test_store_pii_allowed_in_private_scope(self, pii_scanner, audit_logger, memory_api):
+        """Test that storing a record with PII is allowed in private scope and audited."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="r1_private",
+            agent_id="intake_agent",
+            payload={"ssn": "987-65-4321"}
+        )
+
+        result = memory_api.store(record, scope="private")
+        assert result == "r1_private"
+
+        entries = audit_logger.get_by_actor("intake_agent")
+        assert len(entries) == 1
+        entry = entries[0]
+        assert entry.action == "store"
+        assert entry.scope == "private"
+        assert entry.decision == "allowed"
+        assert "SSN" in entry.pii_found
+
+
     def test_store_allowed_no_pii(self, pii_scanner, audit_logger, memory_api):
         """Test that storing a record without PII is allowed and audited."""
         middleware = ComplianceMiddleware(pii_scanner, audit_logger)
