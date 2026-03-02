@@ -32,6 +32,8 @@ def init_db(db_path: str | Path = "memory.db") -> sqlite3.Connection:
             connection.execute(statement)
 
     return connection
+
+
 def get_connection(db_path: Path) -> sqlite3.Connection:
     """
     Create and return a SQLite connection for the given database path.

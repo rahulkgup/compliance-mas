@@ -1,6 +1,5 @@
 """Audit logger with hash chain for tamper detection."""
 
-
 import hashlib
 import json
 from pathlib import Path
@@ -41,6 +40,7 @@ class AuditLogger:
             cursor.execute(AUDIT_INDEX_ACTION)
             cursor.execute(AUDIT_INDEX_DECISION)
             conn.commit()
+
     def _compute_hash(self, entry: AuditEntry) -> str:
         """
         Compute SHA256 hash of an entry.
@@ -86,28 +86,31 @@ class AuditLogger:
             f.write(json.dumps(entry_dict, default=str) + "\n")
         with get_connection(self.db_path) as conn:
             cursor = conn.cursor()
-            cursor.execute("""
+            cursor.execute(
+                """
                 INSERT INTO audit_index (
                     op_id, timestamp, actor, action, scope,
                     record_id, target_agent, decision,
                     reason, pii_found, line_number,
                     prev_hash, curr_hash
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                entry.op_id,
-                str(entry.timestamp),
-                entry.actor,
-                entry.action,
-                entry.scope,
-                getattr(entry, "record_id", None),
-                getattr(entry, "target_agent", None),
-                entry.decision,
-                getattr(entry, "reason", None),
-                json.dumps(getattr(entry, "pii_found", [])),
-                entry.line_number,
-                entry.prev_hash,
-                entry.curr_hash,
-                ))
+            """,
+                (
+                    entry.op_id,
+                    str(entry.timestamp),
+                    entry.actor,
+                    entry.action,
+                    entry.scope,
+                    getattr(entry, "record_id", None),
+                    getattr(entry, "target_agent", None),
+                    entry.decision,
+                    getattr(entry, "reason", None),
+                    json.dumps(getattr(entry, "pii_found", [])),
+                    entry.line_number,
+                    entry.prev_hash,
+                    entry.curr_hash,
+                ),
+            )
             conn.commit()
 
     def verify(self) -> bool:
@@ -191,7 +194,7 @@ class AuditLogger:
 
         return results
 
-    #get_by_actor(agent_id) -> list[AuditEntry]
+    # get_by_actor(agent_id) -> list[AuditEntry]
     def get_by_actor(self, agent_id: str) -> list[AuditEntry]:
         with get_connection(self.db_path) as conn:
             cursor = conn.cursor()
@@ -204,7 +207,7 @@ class AuditLogger:
         line_numbers = [row[0] for row in rows]
         return self._load_entries_from_lines(line_numbers)
 
-    #get_by_decision(decision) -> list[AuditEntry]
+    # get_by_decision(decision) -> list[AuditEntry]
     def get_by_decision(self, decision: str) -> list[AuditEntry]:
         with get_connection(self.db_path) as conn:
             cursor = conn.cursor()
@@ -217,7 +220,7 @@ class AuditLogger:
         line_numbers = [row[0] for row in rows]
         return self._load_entries_from_lines(line_numbers)
 
-    #get_by_action(action) -> list[AuditEntry]
+    # get_by_action(action) -> list[AuditEntry]
     def get_by_action(self, action: str) -> list[AuditEntry]:
         with get_connection(self.db_path) as conn:
             cursor = conn.cursor()
@@ -230,13 +233,11 @@ class AuditLogger:
         line_numbers = [row[0] for row in rows]
         return self._load_entries_from_lines(line_numbers)
 
-    #count_by_decision() -> dict[str, int]
+    # count_by_decision() -> dict[str, int]
     def count_by_decision(self) -> dict[str, int]:
         with get_connection(self.db_path) as conn:
             cursor = conn.cursor()
-            cursor.execute(
-                "SELECT decision, COUNT(*) FROM audit_index GROUP BY decision"
-            )
+            cursor.execute("SELECT decision, COUNT(*) FROM audit_index GROUP BY decision")
             rows = cursor.fetchall()
 
         return dict(rows)

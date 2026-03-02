@@ -1,6 +1,5 @@
 """Tests for ComplianceMiddleware."""
 
-
 import pytest
 
 from compliancemas.audit.logger import AuditLogger
@@ -42,9 +41,7 @@ class TestComplianceMiddleware:
 
         # Attempt to store PII
         record = MemoryRecord(
-            record_id="r1",
-            agent_id="intake_agent",
-            payload={"ssn": "123-45-6789"}
+            record_id="r1", agent_id="intake_agent", payload={"ssn": "123-45-6789"}
         )
 
         # MemoryAPI throws PermissionError when a hook blocks
@@ -68,9 +65,7 @@ class TestComplianceMiddleware:
         middleware.register(memory_api)
 
         record = MemoryRecord(
-            record_id="r1_private",
-            agent_id="intake_agent",
-            payload={"ssn": "987-65-4321"}
+            record_id="r1_private", agent_id="intake_agent", payload={"ssn": "987-65-4321"}
         )
 
         result = memory_api.store(record, scope="private")
@@ -84,16 +79,13 @@ class TestComplianceMiddleware:
         assert entry.decision == "allowed"
         assert "SSN" in entry.pii_found
 
-
     def test_store_allowed_no_pii(self, pii_scanner, audit_logger, memory_api):
         """Test that storing a record without PII is allowed and audited."""
         middleware = ComplianceMiddleware(pii_scanner, audit_logger)
         middleware.register(memory_api)
 
         record = MemoryRecord(
-            record_id="r2",
-            agent_id="intake_agent",
-            payload={"reason": "routine checkup"}
+            record_id="r2", agent_id="intake_agent", payload={"reason": "routine checkup"}
         )
 
         # Operation should succeed
@@ -130,18 +122,12 @@ class TestComplianceMiddleware:
         middleware.register(memory_api)
 
         # 1. Allowed store
-        record1 = MemoryRecord(
-            record_id="r1",
-            agent_id="intake_agent",
-            payload={"msg": "hello"}
-        )
+        record1 = MemoryRecord(record_id="r1", agent_id="intake_agent", payload={"msg": "hello"})
         memory_api.store(record1, scope="shared")
 
         # 2. Blocked store
         record2 = MemoryRecord(
-            record_id="r2",
-            agent_id="intake_agent",
-            payload={"phone": "404-555-1234"}
+            record_id="r2", agent_id="intake_agent", payload={"phone": "404-555-1234"}
         )
         with pytest.raises(PermissionError):
             memory_api.store(record2, scope="shared")

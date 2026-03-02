@@ -70,7 +70,11 @@ class TestAuditEntry:
         with pytest.raises(ValueError):
             # Missing 'op_id'
             AuditEntry(
-                timestamp=datetime(2026, 2, 12, 10, 30, 0), actor="agent_a", action="share", scope="shared", decision="allowed"
+                timestamp=datetime(2026, 2, 12, 10, 30, 0),
+                actor="agent_a",
+                action="share",
+                scope="shared",
+                decision="allowed",
             )
 
     def test_to_dict(self):

@@ -759,7 +759,7 @@ def write_outputs(out: Path, results: list[dict[str, Any]]) -> None:
                 scope="private",
                 decision=operation["decision"],
                 reason=operation.get("reason"),
-                )
+            )
             logger.log(entry)
 
     clean_results: list[dict[str, Any]] = [

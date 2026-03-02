@@ -1,6 +1,5 @@
 """Compliance middleware for intercepting and auditing memory operations."""
 
-
 import json
 import uuid
 

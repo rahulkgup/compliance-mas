@@ -159,7 +159,7 @@ class TestPIIScanner:
             "Code 123 45 67890",
             "Version 1.23.45",
             "Contact: (12) 345-6789",
-            "Event at 12:34:56"
+            "Event at 12:34:56",
         ]
         for text in negative_texts:
             assert len(scanner.scan(text)) == 0, f"False positive found in: {text}"
