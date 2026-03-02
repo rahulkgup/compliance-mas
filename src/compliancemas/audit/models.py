@@ -19,9 +19,8 @@ class AuditEntry(BaseModel):
     prev_hash: str = ""
     curr_hash: str = ""
 
-    def __init__(self, **data):
+    def __init__(self, **data: object) -> None:
         try:
             super().__init__(**data)
         except ValidationError as e:
-            # Convert Pydantic ValidationError into ValueError
             raise ValueError(str(e)) from e
