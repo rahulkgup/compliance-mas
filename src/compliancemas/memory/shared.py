@@ -8,6 +8,7 @@ from typing import Any
 
 from compliancemas.db.schema import INDEX_SHARED_AGENT, INDEX_SHARED_TAGS, SHARED_MEMORY_TABLE
 
+from .exceptions import DuplicateRecordError, RecordNotFoundError
 from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 
 
@@ -58,32 +59,38 @@ class SharedMemoryStore:
 
         Returns:
             The record_id of the stored record.
+
+        Raises:
+            DuplicateRecordError: If a record with the same record_id already exists.
         """
         if access_scope is None:
             access_scope = {}
 
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO shared_memory (
-                    record_id, agent_id, payload, tags, purpose,
-                    pii_detected, pii_types, created_at, expires_at, access_scope
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-                (
-                    record.record_id,
-                    record.agent_id,
-                    json.dumps(record.payload),
-                    json.dumps(record.tags),
-                    record.purpose,
-                    int(record.pii_detected),
-                    json.dumps(record.pii_types),
-                    record.created_at.isoformat(),
-                    record.expires_at.isoformat() if record.expires_at else None,
-                    json.dumps(access_scope),
-                ),
-            )
-            conn.commit()
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    """
+                    INSERT INTO shared_memory (
+                        record_id, agent_id, payload, tags, purpose,
+                        pii_detected, pii_types, created_at, expires_at, access_scope
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    (
+                        record.record_id,
+                        record.agent_id,
+                        json.dumps(record.payload),
+                        json.dumps(record.tags),
+                        record.purpose,
+                        int(record.pii_detected),
+                        json.dumps(record.pii_types),
+                        record.created_at.isoformat(),
+                        record.expires_at.isoformat() if record.expires_at else None,
+                        json.dumps(access_scope),
+                    ),
+                )
+                conn.commit()
+        except sqlite3.IntegrityError:
+            raise DuplicateRecordError(record.record_id)
 
         return record.record_id
 
@@ -174,7 +181,11 @@ class SharedMemoryStore:
             request: Share request with source, target, and record details.
 
         Returns:
-            True if sharing was successful, False otherwise.
+            True if sharing was successful.
+
+        Raises:
+            RecordNotFoundError: If the source record does not exist.
+            DuplicateRecordError: If a shared copy for the target agent already exists.
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
@@ -191,7 +202,7 @@ class SharedMemoryStore:
                 row = cursor.fetchone()
 
                 if not row:
-                    return False
+                    raise RecordNotFoundError(request.record_id)
 
                 # Parse the record
                 created_at = datetime.fromisoformat(row["created_at"])
@@ -218,6 +229,8 @@ class SharedMemoryStore:
 
             return True
 
+        except (RecordNotFoundError, DuplicateRecordError):
+            raise
         except Exception:
             return False
 

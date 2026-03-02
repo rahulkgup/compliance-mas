@@ -7,6 +7,7 @@ from pathlib import Path
 
 from compliancemas.db.schema import INDEX_PRIVATE_AGENT, INDEX_PRIVATE_TAGS, PRIVATE_MEMORY_TABLE
 
+from .exceptions import DuplicateRecordError
 from .models import DeleteRequest, MemoryQuery, MemoryRecord
 
 
@@ -51,28 +52,34 @@ class PrivateMemoryStore:
 
         Returns:
             The record_id of the stored record.
+
+        Raises:
+            DuplicateRecordError: If a record with the same record_id already exists.
         """
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO private_memory (
-                    record_id, agent_id, payload, tags, purpose,
-                    pii_detected, pii_types, created_at, expires_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-                (
-                    record.record_id,
-                    record.agent_id,
-                    json.dumps(record.payload),
-                    json.dumps(record.tags),
-                    record.purpose,
-                    int(record.pii_detected),
-                    json.dumps(record.pii_types),
-                    record.created_at.isoformat(),
-                    record.expires_at.isoformat() if record.expires_at else None,
-                ),
-            )
-            conn.commit()
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    """
+                    INSERT INTO private_memory (
+                        record_id, agent_id, payload, tags, purpose,
+                        pii_detected, pii_types, created_at, expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    (
+                        record.record_id,
+                        record.agent_id,
+                        json.dumps(record.payload),
+                        json.dumps(record.tags),
+                        record.purpose,
+                        int(record.pii_detected),
+                        json.dumps(record.pii_types),
+                        record.created_at.isoformat(),
+                        record.expires_at.isoformat() if record.expires_at else None,
+                    ),
+                )
+                conn.commit()
+        except sqlite3.IntegrityError:
+            raise DuplicateRecordError(record.record_id)
 
         return record.record_id
 
@@ -145,7 +152,7 @@ class PrivateMemoryStore:
             request: Delete request specifying what to delete.
 
         Returns:
-            True if deletion was successful, False otherwise.
+            True if any records were deleted, False if no matching records were found.
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
