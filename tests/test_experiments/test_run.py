@@ -33,9 +33,9 @@ def test_run_single_scenario_creates_outputs(temp_dir: Path) -> None:
     assert (out_dir / "summary.csv").exists()
 
     payload = json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
-    assert isinstance(payload, list)
-    assert payload
-    assert payload[0]["scenario_id"] == "s006"
+    assert isinstance(payload, dict)
+    assert payload["scenarios"]
+    assert payload["scenarios"][0]["scenario_id"] == "s006"
 
 
 def test_run_single_scenario_alias_path_resolves(temp_dir: Path) -> None:
@@ -55,7 +55,7 @@ def test_run_single_scenario_alias_path_resolves(temp_dir: Path) -> None:
 
     assert result.exit_code == 0, result.stdout
     payload = json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
-    assert payload[0]["scenario_id"] == "s006"
+    assert payload["scenarios"][0]["scenario_id"] == "s006"
 
 
 def test_run_requires_scenario_argument(temp_dir: Path) -> None:
