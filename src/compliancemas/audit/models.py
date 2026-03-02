@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 
 class AuditEntry(BaseModel):
@@ -18,3 +18,10 @@ class AuditEntry(BaseModel):
     pii_found: list[str] = Field(default_factory=list)
     prev_hash: str = ""
     curr_hash: str = ""
+
+    def __init__(self, **data):
+        try:
+            super().__init__(**data)
+        except ValidationError as e:
+            # Convert Pydantic ValidationError into ValueError
+            raise ValueError(str(e)) from e
