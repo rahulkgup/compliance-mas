@@ -62,8 +62,8 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         ed = op.get("expected_decision")
         if ed not in valid_expected:
             raise ValueError(
-                f"Invalid expected_decision '{ed}' at step {step}. Must be allowed/blocked/redacted "
-                f"(operations.step={step}.expected_decision)"
+                f"ERROR [{scenario_id}]: Operation step {step} references agent_id '{op_agent}' "
+        f"not defined in agents list (operations.step={step}.agent_id)"
             )
 
     # 5) operation must be store/retrieve/share/delete/forget
@@ -113,7 +113,7 @@ def validate_scenario(path: Path) -> tuple[bool, str | None]:
         return False, f"ERROR [{scenario_id}]: Validation error at '{loc}': {msg}"
 
     except Exception as e:
-        return False, f"ERROR [{scenario_id}]: {e}"
+        return False, str(e)
 
 
 def validate_directory(directory: Path, verbose: bool = False) -> tuple[int, int]:

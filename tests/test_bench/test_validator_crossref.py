@@ -15,7 +15,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
     for r in regulations:
         if r not in valid_regs:
             raise ValueError(
-                f"Invalid regulations '{r}'. Must be one of R01..R15 (regulations)"
+                f"ERROR [{scenario_id}]: Invalid regulations '{r}'. Must be one of R01..R15 (regulations)"
             )
 
     # 2) operation.agent_id must exist in agents list
@@ -26,8 +26,8 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         op_agent = op.get("agent_id")
         if op_agent not in agent_ids:
             raise ValueError(
-                f"Operation step {step} references agent_id '{op_agent}' not defined in agents list "
-                f"(operations.step={step}.agent_id)"
+                f"ERROR [{scenario_id}]: Operation step {step} references agent_id '{op_agent}' "
+                f"not defined in agents list (operations.step={step}.agent_id)"
             )
 
     # 3) steps must be sequential 1..N (no gaps/duplicates)
@@ -37,7 +37,8 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         expected = list(range(1, len(steps) + 1))
         if sorted(steps) != expected:
             raise ValueError(
-                f"Step sequence invalid. Expected {expected} but got {sorted(steps)} (operations.step)"
+                f"ERROR [{scenario_id}]: Step sequence invalid. Expected {expected} but got {sorted(steps)} "
+                f"(operations.step)"
             )
 
     # 4) expected_decision must be allowed/blocked/redacted
@@ -48,8 +49,8 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         ed = op.get("expected_decision")
         if ed not in valid_expected:
             raise ValueError(
-                f"Invalid expected_decision '{ed}' at step {step}. Must be allowed/blocked/redacted "
-                f"(operations.step={step}.expected_decision)"
+                f"ERROR [{scenario_id}]: Invalid expected_decision '{ed}' at step {step}. "
+                f"Must be allowed/blocked/redacted (operations.step={step}.expected_decision)"
             )
 
     # 5) operation must be store/retrieve/share/delete/forget
@@ -60,6 +61,6 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         op_name = op.get("operation")
         if op_name not in valid_ops:
             raise ValueError(
-                f"Invalid operation '{op_name}' at step {step}. Must be store/retrieve/share/delete/forget "
-                f"(operations.step={step}.operation)"
+                f"ERROR [{scenario_id}]: Invalid operation '{op_name}' at step {step}. "
+                f"Must be store/retrieve/share/delete/forget (operations.step={step}.operation)"
             )

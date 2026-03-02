@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import List
 
 from bench.schema import Scenario
 
@@ -21,7 +20,7 @@ def load_scenario(path: Path) -> Scenario:
     return Scenario(**data)
 
 
-def load_scenarios(directory: Path) -> List[Scenario]:
+def load_scenarios(directory: Path) -> list[Scenario]:
     """
     Recursively load scenarios from a directory.
 
@@ -40,7 +39,7 @@ def load_scenarios(directory: Path) -> List[Scenario]:
         logger.warning("No scenario JSON files found in directory: %s", directory)
         return []
 
-    scenarios: List[Scenario] = []
+    scenarios: list[Scenario] = []
     for path in json_files:
         # skip silently for any non-json (already filtered) + hidden weirdness
         if path.suffix.lower() != ".json":
@@ -59,3 +58,6 @@ def load_scenarios(directory: Path) -> List[Scenario]:
 
     scenarios.sort(key=lambda s: s.scenario_id)
     return scenarios
+
+
+

@@ -1,8 +1,7 @@
 import json
 import logging
-from pathlib import Path
 
-from bench.loader import load_scenarios, load_scenario
+from bench.loader import load_scenario, load_scenarios
 
 
 def _minimal_valid_scenario(scenario_id: str):
