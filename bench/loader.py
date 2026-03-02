@@ -58,6 +58,3 @@ def load_scenarios(directory: Path) -> list[Scenario]:
 
     scenarios.sort(key=lambda s: s.scenario_id)
     return scenarios
-
-
-

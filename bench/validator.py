@@ -28,9 +28,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
     # 1) regulations must be R01..R15
     for r in regulations:
         if r not in valid_regs:
-            raise ValueError(
-                f"Invalid regulations '{r}'. Must be one of R01..R15 (regulations)"
-            )
+            raise ValueError(f"Invalid regulations '{r}'. Must be one of R01..R15 (regulations)")
 
     # 2) operation.agent_id must exist in agents list
     for op in operations:
@@ -63,7 +61,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         if ed not in valid_expected:
             raise ValueError(
                 f"ERROR [{scenario_id}]: Operation step {step} references agent_id '{op_agent}' "
-        f"not defined in agents list (operations.step={step}.agent_id)"
+                f"not defined in agents list (operations.step={step}.agent_id)"
             )
 
     # 5) operation must be store/retrieve/share/delete/forget
