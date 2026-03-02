@@ -13,10 +13,14 @@ from typing import Annotated, Any
 import typer
 from bench.schema import Scenario
 from rich.console import Console
+from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.audit.models import AuditEntry
 from compliancemas.db import init_db
+from compliancemas.memory.api import MemoryAPI
+from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResult
+from experiments.writer import write_results
 
 ALLOWED_BASELINES = {"none", "rbac", "full"}
 SUMMARY_FIELDS = (
@@ -825,15 +829,160 @@ def run(
         console.print("[red]Must specify --scenario or --scenario-dir[/red]")
         raise typer.Exit(1)
 
-    console.print(f"[green]Loaded {len(scenarios)} scenario(s)[/green]")
+    console.print(f"[green]Loading scenarios... {len(scenarios)} found[/green]")
 
-    results: list[dict[str, Any]] = []
-    for scenario_item in scenarios:
-        result = run_scenario(scenario_item, normalized_baseline)
-        results.append(result)
+    out.mkdir(parents=True, exist_ok=True)
+    audit_path = out / "audit.jsonl"
+    audit_db_path = out / "audit.db"
+    if audit_path.exists():
+        audit_path.unlink()
+    if audit_db_path.exists():
+        audit_db_path.unlink()
+    audit_logger = AuditLogger(audit_path, audit_db_path)
+    db_path = out / "runtime_cycle.db"
+    if db_path.exists():
+        db_path.unlink()
 
-    write_outputs(out, results)
+    scenario_results: list[ScenarioResult] = []
+    memory_api = MemoryAPI(db_path)
+    try:
+        _register_compliance_middleware(memory_api, audit_logger)
+
+        progress = Progress(
+            SpinnerColumn(),
+            TextColumn("{task.description}"),
+            BarColumn(),
+            TextColumn("{task.completed}/{task.total}"),
+            TimeElapsedColumn(),
+            console=console,
+        )
+        with progress:
+            task_id = progress.add_task("[cyan]Running scenarios[/cyan]", total=len(scenarios))
+            for index, scenario_item in enumerate(scenarios, start=1):
+                progress.update(
+                    task_id,
+                    description=(
+                        f"[cyan]Running scenario {index}/{len(scenarios)}: "
+                        f"{scenario_item.scenario_id} {scenario_item.name}[/cyan]"
+                    ),
+                )
+                try:
+                    executor = ScenarioExecutor(memory_api, audit_logger)
+                    result = executor.execute(scenario_item)
+                    scenario_results.append(result)
+                    _log_scenario_audit_entries(audit_logger, scenario_item, result)
+                except Exception as error:  # noqa: BLE001
+                    message = str(error)
+                    console.print(
+                        f"[red]Scenario {scenario_item.scenario_id} crashed: {message}. "
+                        "Continuing...[/red]"
+                    )
+                    failed_result = _build_scenario_failure_result(scenario_item, message)
+                    scenario_results.append(failed_result)
+                    _log_scenario_audit_entries(audit_logger, scenario_item, failed_result)
+                finally:
+                    progress.advance(task_id)
+
+        write_results(out, scenario_results, baseline=normalized_baseline)
+    finally:
+        memory_api.close()
+        if db_path.exists():
+            db_path.unlink()
+
     console.print(f"[green]Results written to {out}[/green]")
+
+    chain_valid = audit_logger.verify()
+    console.print(
+        f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]"
+    )
+
+
+def _register_compliance_middleware(memory_api: MemoryAPI, audit_logger: AuditLogger) -> None:
+    """Attach compliance middleware if available in the current branch."""
+    try:
+        from compliancemas.compliance.middleware import ComplianceMiddleware
+    except ModuleNotFoundError:
+        console.print(
+            "[yellow]ComplianceMiddleware not found yet; skipping middleware registration.[/yellow]"
+        )
+        return
+
+    try:
+        from compliancemas.compliance.pii import PIIScanner
+
+        middleware = ComplianceMiddleware(PIIScanner(), audit_logger)
+        middleware.register(memory_api)
+        console.print("[green]ComplianceMiddleware registered.[/green]")
+    except Exception as error:  # noqa: BLE001
+        console.print(
+            f"[yellow]ComplianceMiddleware registration failed: {error}. "
+            "Continuing without middleware.[/yellow]"
+        )
+
+
+def _build_scenario_failure_result(scenario: Scenario, error: str) -> ScenarioResult:
+    """Build a failure result when a scenario crashes."""
+    return ScenarioResult(
+        scenario_id=scenario.scenario_id,
+        name=scenario.name,
+        category=scenario.category.value,
+        domain=scenario.domain.value,
+        operation_results=[
+            OperationResult(
+                step=0,
+                operation="scenario",
+                expected="allowed",
+                actual="blocked",
+                match=False,
+                error=error,
+            )
+        ],
+        compliance_pass=False,
+        violations_found=[f"Scenario crash: {error}"],
+    )
+
+
+def _log_scenario_audit_entries(
+    logger: AuditLogger,
+    scenario: Scenario,
+    result: ScenarioResult,
+) -> None:
+    """Log per-operation scenario results into the hash-chained audit log."""
+    operations_by_step = {operation.step: operation for operation in scenario.operations}
+
+    for op_result in result.operation_results:
+        scenario_operation = operations_by_step.get(op_result.step)
+        payload: dict[str, Any] = {}
+        actor = "system"
+        record_id: str | None = None
+        target_agent: str | None = None
+        scope = "private"
+
+        if scenario_operation is not None:
+            actor = scenario_operation.agent_id
+            if isinstance(scenario_operation.payload, dict):
+                payload = scenario_operation.payload
+            record_id = payload.get("record_id")
+            target_agent = payload.get("target_agent_id")
+            scope = str(
+                payload.get(
+                    "scope",
+                    payload.get("target_scope", payload.get("to_scope", "private")),
+                )
+            )
+
+        logger.log(
+            AuditEntry(
+                op_id=f"{scenario.scenario_id}:{op_result.step}",
+                actor=actor,
+                action=op_result.operation,
+                scope=scope,
+                record_id=record_id,
+                target_agent=target_agent,
+                decision=op_result.actual,
+                reason=op_result.error,
+            )
+        )
 
 
 if __name__ == "__main__":

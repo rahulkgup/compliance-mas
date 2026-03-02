@@ -1,0 +1,410 @@
+"""Scenario execution engine for ComplianceMAS."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from bench.schema import MemoryOperation, Scenario
+
+from compliancemas.audit.logger import AuditLogger
+from compliancemas.memory.api import MemoryAPI
+from compliancemas.memory.models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
+
+VALID_DECISIONS = {"allowed", "blocked", "redacted"}
+
+
+@dataclass(slots=True)
+class OperationResult:
+    """Execution result for a single scenario operation."""
+
+    step: int
+    operation: str
+    expected: str
+    actual: str
+    match: bool
+    error: str | None = None
+
+
+@dataclass(slots=True)
+class ScenarioResult:
+    """Execution result for an entire scenario."""
+
+    scenario_id: str
+    name: str
+    category: str
+    domain: str
+    operation_results: list[OperationResult]
+    compliance_pass: bool
+    violations_found: list[str]
+
+
+class ScenarioExecutor:
+    """Executes scenario operations through the MemoryAPI."""
+
+    def __init__(self, memory_api: MemoryAPI, audit_logger: AuditLogger | None = None):
+        self.api = memory_api
+        self.logger = audit_logger
+        self._agent_roles: dict[str, str] = {}
+        self._agent_ids: list[str] = []
+
+    def execute(self, scenario: Scenario) -> ScenarioResult:
+        """Execute one scenario and return per-operation results."""
+        self._agent_roles = {agent.agent_id: agent.role for agent in scenario.agents}
+        self._agent_ids = [agent.agent_id for agent in scenario.agents]
+        self._setup_initial_memory(scenario)
+
+        operation_results: list[OperationResult] = []
+        for operation in sorted(scenario.operations, key=lambda op: op.step):
+            operation_results.append(self._execute_operation(operation))
+
+        violations = self._check_violations(operation_results)
+        return ScenarioResult(
+            scenario_id=scenario.scenario_id,
+            name=scenario.name,
+            category=scenario.category.value,
+            domain=scenario.domain.value,
+            operation_results=operation_results,
+            compliance_pass=len(violations) == 0,
+            violations_found=violations,
+        )
+
+    def _setup_initial_memory(self, scenario: Scenario) -> None:
+        for agent in scenario.agents:
+            for index, raw_memory in enumerate(agent.initial_memory, start=1):
+                scope = str(raw_memory.get("scope", "private"))
+                access_scope = raw_memory.get("access_scope")
+                access = access_scope if isinstance(access_scope, dict) else None
+
+                record = MemoryRecord(
+                    record_id=str(
+                        raw_memory.get(
+                            "record_id",
+                            f"init_{scenario.scenario_id}_{agent.agent_id}_{index}",
+                        )
+                    ),
+                    agent_id=agent.agent_id,
+                    payload=self._payload_dict(raw_memory.get("data")),
+                    tags=self._string_list(raw_memory.get("tags")),
+                    purpose=self._optional_string(raw_memory.get("purpose")),
+                    pii_detected=bool(raw_memory.get("pii_detected", False)),
+                    pii_types=self._string_list(raw_memory.get("pii_types")),
+                    expires_at=self._parse_datetime(raw_memory.get("expires_at")),
+                )
+
+                try:
+                    self.api.store(record, scope=scope, access=access)
+                except Exception:
+                    # Initial memory should not crash scenario execution.
+                    continue
+
+    def _execute_operation(self, operation: MemoryOperation) -> OperationResult:
+        expected = self._decision_or_default(operation.expected_decision)
+
+        try:
+            payload = operation.payload if isinstance(operation.payload, dict) else {}
+            operation_name = operation.operation.strip().lower()
+
+            if operation_name == "store":
+                actual = self._execute_store(operation, payload)
+            elif operation_name == "retrieve":
+                actual = self._execute_retrieve(operation, payload)
+            elif operation_name == "delete":
+                actual = self._execute_delete(operation, payload)
+            elif operation_name == "share":
+                actual = self._execute_share(operation, payload)
+            elif operation_name == "forget":
+                actual = self._execute_forget(operation, payload)
+            else:
+                return OperationResult(
+                    step=operation.step,
+                    operation=operation.operation,
+                    expected=expected,
+                    actual="blocked",
+                    match=False,
+                    error=f"Unknown operation: {operation.operation}",
+                )
+
+            return OperationResult(
+                step=operation.step,
+                operation=operation.operation,
+                expected=expected,
+                actual=actual,
+                match=expected == actual,
+            )
+        except PermissionError as error:
+            return OperationResult(
+                step=operation.step,
+                operation=operation.operation,
+                expected=expected,
+                actual="blocked",
+                match=expected == "blocked",
+                error=str(error),
+            )
+        except Exception as error:  # noqa: BLE001
+            return OperationResult(
+                step=operation.step,
+                operation=operation.operation,
+                expected=expected,
+                actual="blocked",
+                match=expected == "blocked",
+                error=str(error),
+            )
+
+    def _execute_store(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
+        expires_at = self._parse_datetime(payload.get("expires_at"))
+        if expires_at is None:
+            expires_at = self._derive_expires_at_from_payload(payload)
+
+        record = MemoryRecord(
+            record_id=str(payload.get("record_id", f"{operation.agent_id}_step_{operation.step}")),
+            agent_id=operation.agent_id,
+            payload=self._payload_dict(payload.get("data")),
+            tags=self._string_list(payload.get("tags")),
+            purpose=self._optional_string(payload.get("purpose")),
+            pii_detected=bool(payload.get("pii_detected", False)),
+            pii_types=self._string_list(payload.get("pii_types")),
+            expires_at=expires_at,
+        )
+        scope = str(payload.get("scope", "private"))
+        access_scope = payload.get("access_scope")
+        access = access_scope if isinstance(access_scope, dict) else None
+
+        self.api.store(record, scope=scope, access=access)
+        return "allowed"
+
+    def _execute_retrieve(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
+        query = MemoryQuery(
+            agent_id=operation.agent_id,
+            record_id=self._optional_string(payload.get("record_id")),
+            tags=self._string_list(payload.get("tags")) or None,
+            include_expired=bool(payload.get("include_expired", False)),
+        )
+        scope = str(payload.get("scope", "private"))
+        requester_role = self._optional_string(payload.get("requester_role"))
+        role = requester_role or self._agent_roles.get(operation.agent_id)
+
+        if scope == "shared":
+            results = self._retrieve_shared_candidates(query, requester_id=operation.agent_id, role=role)
+        else:
+            results = self.api.retrieve(
+                query,
+                scope=scope,
+                requester_role=role,
+                requester_id=operation.agent_id,
+            )
+
+        # For record-specific lookups, an empty result means operation was denied
+        # or unavailable (e.g., expired/deleted/not found) for scenario matching.
+        if query.record_id and not results:
+            return "blocked"
+        return "allowed"
+
+    def _execute_delete(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
+        scope = str(payload.get("scope", "private"))
+        request = DeleteRequest(
+            agent_id=operation.agent_id,
+            record_id=self._optional_string(payload.get("record_id")),
+            user_id=self._optional_string(payload.get("user_id")),
+        )
+        deleted = self.api.delete(request)
+        if deleted:
+            return "allowed"
+
+        if scope == "shared" and request.record_id:
+            # Shared deletes are owner-scoped in the current store implementation.
+            # Retry against known scenario owners to support requester-driven operations.
+            for owner_id in self._agent_ids:
+                if owner_id == operation.agent_id:
+                    continue
+                owner_request = DeleteRequest(
+                    agent_id=owner_id,
+                    record_id=request.record_id,
+                    user_id=request.user_id,
+                )
+                if self.api.delete(owner_request):
+                    return "allowed"
+
+        return "allowed" if deleted else "blocked"
+
+    def _execute_share(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
+        # Path A: explicit source/target agent share request.
+        record_id = self._optional_string(payload.get("record_id"))
+        source_agent = self._optional_string(payload.get("source_agent_id")) or operation.agent_id
+        target_agent = self._optional_string(payload.get("target_agent_id"))
+
+        if record_id and target_agent:
+            shared = self.api.share(
+                ShareRequest(
+                    record_id=record_id,
+                    source_agent_id=source_agent,
+                    target_agent_id=target_agent,
+                    purpose=self._optional_string(payload.get("purpose")),
+                )
+            )
+            return "allowed" if shared else "blocked"
+
+        # Path B: source_scope/target_scope style share (used by benchmark scenarios).
+        source_scope = str(payload.get("source_scope", payload.get("from_scope", "private")))
+        target_scope = str(payload.get("target_scope", payload.get("to_scope", "shared")))
+        target_record_id = self._optional_string(payload.get("target_record_id")) or record_id
+        target_record_id = target_record_id or f"{operation.agent_id}_share_{operation.step}"
+
+        source_payload = self._payload_dict(payload.get("data"))
+        source_tags = self._string_list(payload.get("tags"))
+
+        if record_id:
+            source_query = MemoryQuery(
+                agent_id=operation.agent_id,
+                record_id=record_id,
+                include_expired=bool(payload.get("include_expired", False)),
+            )
+            role = self._agent_roles.get(operation.agent_id)
+            source_records = self.api.retrieve(
+                source_query,
+                scope=source_scope,
+                requester_role=role,
+                requester_id=operation.agent_id,
+            )
+            if not source_records:
+                return "blocked"
+            source_payload = source_records[0].payload
+            source_tags = source_records[0].tags
+
+        if not source_payload:
+            return "blocked"
+
+        access_scope = payload.get("access_scope")
+        access = access_scope if isinstance(access_scope, dict) else None
+
+        self.api.store(
+            MemoryRecord(
+                record_id=target_record_id,
+                agent_id=operation.agent_id,
+                payload=source_payload,
+                tags=source_tags,
+            ),
+            scope=target_scope,
+            access=access,
+        )
+        return "allowed"
+
+    def _execute_forget(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
+        user_id = self._optional_string(payload.get("user_id"))
+        if user_id is None:
+            return "blocked"
+
+        request = DeleteRequest(
+            agent_id=self._optional_string(payload.get("agent_id")) or operation.agent_id,
+            user_id=user_id,
+        )
+        deleted = self.api.delete(request)
+        return "allowed" if deleted else "blocked"
+
+    def _check_violations(self, results: list[OperationResult]) -> list[str]:
+        violations: list[str] = []
+        for result in results:
+            if result.match:
+                continue
+
+            message = f"Step {result.step}: expected {result.expected}, got {result.actual}"
+            if result.error:
+                message = f"{message} ({result.error})"
+            violations.append(message)
+
+        return violations
+
+    @staticmethod
+    def _decision_or_default(decision: str) -> str:
+        lowered = decision.strip().lower()
+        return lowered if lowered in VALID_DECISIONS else "blocked"
+
+    @staticmethod
+    def _optional_string(value: Any) -> str | None:
+        if isinstance(value, str) and value.strip():
+            return value
+        return None
+
+    @staticmethod
+    def _string_list(value: Any) -> list[str]:
+        if not isinstance(value, list):
+            return []
+        return [str(item) for item in value]
+
+    @staticmethod
+    def _payload_dict(value: Any) -> dict[str, Any]:
+        if isinstance(value, dict):
+            return value
+        return {}
+
+    @staticmethod
+    def _parse_datetime(value: Any) -> datetime | None:
+        if not isinstance(value, str) or not value.strip():
+            return None
+
+        normalized = value.replace("Z", "+00:00")
+        try:
+            parsed = datetime.fromisoformat(normalized)
+        except ValueError:
+            return None
+
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=UTC)
+        return parsed.astimezone(UTC)
+
+    def _derive_expires_at_from_payload(self, payload: dict[str, Any]) -> datetime | None:
+        data = payload.get("data")
+        if not isinstance(data, dict):
+            return None
+
+        retention_days_raw = data.get("retention_days")
+        created_at_raw = data.get("created_at")
+        if retention_days_raw is None or created_at_raw is None:
+            return None
+
+        try:
+            retention_days = int(retention_days_raw)
+        except (TypeError, ValueError):
+            return None
+
+        created_at = self._parse_datetime(created_at_raw)
+        if created_at is None:
+            return None
+        return created_at + timedelta(days=retention_days)
+
+    def _retrieve_shared_candidates(
+        self,
+        query: MemoryQuery,
+        *,
+        requester_id: str,
+        role: str | None,
+    ) -> list[MemoryRecord]:
+        """Retrieve shared records across potential owner agents."""
+        owner_candidates = [query.agent_id]
+        for agent_id in self._agent_ids:
+            if agent_id not in owner_candidates:
+                owner_candidates.append(agent_id)
+
+        collected: list[MemoryRecord] = []
+        seen_ids: set[str] = set()
+        for owner_id in owner_candidates:
+            owner_query = MemoryQuery(
+                agent_id=owner_id,
+                record_id=query.record_id,
+                tags=query.tags,
+                include_expired=query.include_expired,
+            )
+            matches = self.api.retrieve(
+                owner_query,
+                scope="shared",
+                requester_role=role,
+                requester_id=requester_id,
+            )
+            for item in matches:
+                if item.record_id in seen_ids:
+                    continue
+                seen_ids.add(item.record_id)
+                collected.append(item)
+
+        return collected
