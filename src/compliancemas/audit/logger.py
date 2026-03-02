@@ -5,16 +5,15 @@ import hashlib
 import json
 from pathlib import Path
 
+from compliancemas.audit.models import AuditEntry
 from compliancemas.db.connection import get_connection
 from compliancemas.db.schema import (
+    AUDIT_INDEX_ACTION,
+    AUDIT_INDEX_ACTOR,
+    AUDIT_INDEX_DECISION,
     AUDIT_INDEX_TABLE,
     AUDIT_INDEX_TIME,
-    AUDIT_INDEX_ACTOR,
-    AUDIT_INDEX_ACTION,
-    AUDIT_INDEX_DECISION,
 )
-
-from compliancemas.audit.models import AuditEntry
 
 
 class AuditLogger:
@@ -32,8 +31,8 @@ class AuditLogger:
         self._ensure_schema()
         # Ensure parent directory exists
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
-    
-    def _ensure_schema(self):
+
+    def _ensure_schema(self) -> None:
         with get_connection(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute(AUDIT_INDEX_TABLE)
@@ -179,7 +178,7 @@ class AuditLogger:
         return entries
 
     def _load_entries_from_lines(self, line_numbers: list[int]) -> list[AuditEntry]:
-        results = []
+        results: list[AuditEntry] = []
 
         if not self.file_path.exists():
             return results
