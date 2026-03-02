@@ -41,9 +41,7 @@ class MemoryAPI:
         self._post_retrieve_hooks: list[
             Callable[[OperationContext, list[MemoryRecord]], list[MemoryRecord]]
         ] = []
-        self._post_operation_hooks: list[
-            Callable[[OperationContext, HookResult], None]
-        ] = []
+        self._post_operation_hooks: list[Callable[[OperationContext, HookResult], None]] = []
         self._wire_audit_logger(audit_logger)
 
     def close(self) -> None:
@@ -53,6 +51,7 @@ class MemoryAPI:
 
     def _wire_audit_logger(self, logger: AuditLogger) -> None:
         """Register the AuditLogger as a built-in post-operation hook."""
+
         def audit_hook(ctx: OperationContext, result: HookResult) -> None:
             entry = AuditEntry(
                 op_id=str(uuid.uuid4()),
@@ -103,9 +102,7 @@ class MemoryAPI:
         """
         self._post_retrieve_hooks.append(hook)
 
-    def add_post_operation_hook(
-        self, hook: Callable[[OperationContext, HookResult], None]
-    ) -> None:
+    def add_post_operation_hook(self, hook: Callable[[OperationContext, HookResult], None]) -> None:
         """Register a hook called after every operation (including blocked ones).
 
         Use this to wire audit logging. The hook receives the context and the
@@ -230,9 +227,7 @@ class MemoryAPI:
             DuplicateRecordError: If a shared copy for the target agent already exists.
         """
         result = self._shared.share(request)
-        ctx = OperationContext(
-            operation="share", agent_id=request.source_agent_id, scope="shared"
-        )
+        ctx = OperationContext(operation="share", agent_id=request.source_agent_id, scope="shared")
         self._notify_post_operation(ctx, HookResult(decision="allowed"))
         return result
 
@@ -249,9 +244,7 @@ class MemoryAPI:
         Raises:
             PermissionError: If a pre-delete hook blocks the operation.
         """
-        ctx = OperationContext(
-            operation="delete", agent_id=request.agent_id, scope="private"
-        )
+        ctx = OperationContext(operation="delete", agent_id=request.agent_id, scope="private")
 
         for hook in self._pre_delete_hooks:
             result = hook(ctx)

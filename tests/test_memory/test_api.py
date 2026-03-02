@@ -282,6 +282,7 @@ def test_audit_logger_auto_wired_on_store(api, tmp_path):
     audit_path = tmp_path / "audit.jsonl"
     logger = AuditLogger(audit_path)
     from compliancemas.memory.api import MemoryAPI as _MemoryAPI
+
     dedicated_api = _MemoryAPI(api.db_path, logger)
 
     record = MemoryRecord(record_id="r13", agent_id="a1", payload={"x": 1})

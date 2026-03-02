@@ -347,17 +347,19 @@ class SharedMemoryStore:
             ):
                 continue
 
-            results.append(MemoryRecord(
-                record_id=row["record_id"],
-                agent_id=row["agent_id"],
-                payload=json.loads(row["payload"]),
-                tags=json.loads(row["tags"]),
-                purpose=row["purpose"],
-                pii_detected=bool(row["pii_detected"]),
-                pii_types=json.loads(row["pii_types"]),
-                created_at=created_at,
-                expires_at=expires_at,
-            ))
+            results.append(
+                MemoryRecord(
+                    record_id=row["record_id"],
+                    agent_id=row["agent_id"],
+                    payload=json.loads(row["payload"]),
+                    tags=json.loads(row["tags"]),
+                    purpose=row["purpose"],
+                    pii_detected=bool(row["pii_detected"]),
+                    pii_types=json.loads(row["pii_types"]),
+                    created_at=created_at,
+                    expires_at=expires_at,
+                )
+            )
 
         return results
 
