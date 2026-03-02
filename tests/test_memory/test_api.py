@@ -3,12 +3,10 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pydantic
 import pytest
 
-import pydantic
-
 from compliancemas.audit.logger import AuditLogger
-from compliancemas.audit.models import AuditEntry
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.exceptions import DuplicateRecordError, RecordNotFoundError
 from compliancemas.memory.hooks import HookResult, OperationContext
@@ -168,7 +166,7 @@ def test_post_operation_hook_called(api):
 
 
 def test_pre_retrieve_hook_blocks(api):
-    def deny_all(ctx: OperationContext) -> HookResult:
+    def deny_all(_ctx: OperationContext) -> HookResult:
         return HookResult(decision="blocked", reason="access denied")
 
     api.add_pre_retrieve_hook(deny_all)
@@ -178,7 +176,7 @@ def test_pre_retrieve_hook_blocks(api):
 
 
 def test_pre_delete_hook_blocks(api):
-    def deny_delete(ctx: OperationContext) -> HookResult:
+    def deny_delete(_ctx: OperationContext) -> HookResult:
         return HookResult(decision="blocked", reason="deletion not allowed")
 
     api.add_pre_delete_hook(deny_delete)
@@ -225,7 +223,7 @@ def test_retrieve_no_matches_returns_empty(api):
     assert results == []
 
 
-def test_store_empty_payload_raises(api):
+def test_store_empty_payload_raises():
     with pytest.raises(pydantic.ValidationError):
         MemoryRecord(record_id="r_empty", agent_id="a1", payload={})
 
@@ -245,7 +243,7 @@ def test_post_retrieve_hook_redacts(api):
     )
     api.store(record, scope="private")
 
-    def remove_ssn(ctx: OperationContext, records: list[MemoryRecord]) -> list[MemoryRecord]:
+    def remove_ssn(_ctx: OperationContext, records: list[MemoryRecord]) -> list[MemoryRecord]:
         return [
             r.model_copy(update={"payload": {k: v for k, v in r.payload.items() if k != "ssn"}})
             for r in records
@@ -262,7 +260,7 @@ def test_post_retrieve_hook_redacts(api):
 def test_post_operation_hook_receives_blocked_store(api):
     log = []
 
-    def block_all(ctx: OperationContext) -> HookResult:
+    def block_all(_ctx: OperationContext) -> HookResult:
         return HookResult(decision="blocked", reason="test block")
 
     def on_operation(ctx: OperationContext, result: HookResult) -> None:

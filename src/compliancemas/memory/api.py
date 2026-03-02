@@ -210,8 +210,8 @@ class MemoryAPI:
                 query, requester_role=requester_role, requester_id=requester_id
             )
 
-        for hook in self._post_retrieve_hooks:
-            records = hook(ctx, records)
+        for post_hook in self._post_retrieve_hooks:
+            records = post_hook(ctx, records)
 
         self._notify_post_operation(ctx, HookResult(decision="allowed"))
         return records

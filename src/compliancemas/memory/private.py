@@ -79,7 +79,7 @@ class PrivateMemoryStore:
                 )
                 conn.commit()
         except sqlite3.IntegrityError:
-            raise DuplicateRecordError(record.record_id)
+            raise DuplicateRecordError(record.record_id) from None
 
         return record.record_id
 

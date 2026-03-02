@@ -2,8 +2,8 @@
 
 from datetime import datetime
 
-from pydantic_core import ValidationError
 import pytest
+from pydantic_core import ValidationError
 
 from compliancemas.audit.models import AuditEntry
 
