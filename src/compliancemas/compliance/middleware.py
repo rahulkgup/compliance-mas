@@ -69,7 +69,7 @@ class ComplianceMiddleware:
                             record_id=request.record_id,
                             decision="redacted",
                             reason=f"PII detected: {', '.join(pii_types)}",
-                            pii_found=pii_types
+                            pii_found=pii_types,
                         )
                     )
                     return None
@@ -160,6 +160,7 @@ class ComplianceMiddleware:
         # Bypass hooks to prevent infinite recursion
         if getattr(self, "memory_api", None):
             from datetime import UTC, datetime
+
             current_time = datetime.now(UTC)
 
             # To authorize, we need to inspect the target records. Since query.agent_id
@@ -167,6 +168,7 @@ class ComplianceMiddleware:
             # if we want to find the record and explicitly block it.
             # Instead, fetch directly from DB by record_id if provided.
             import sqlite3
+
             try:
                 with sqlite3.connect(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
@@ -175,30 +177,36 @@ class ComplianceMiddleware:
                         if scope == "private":
                             row = conn.execute(
                                 "SELECT * FROM private_memory WHERE record_id = ?",
-                                (query.record_id,)
+                                (query.record_id,),
                             ).fetchone()
                         else:
                             row = conn.execute(
                                 "SELECT * FROM shared_memory WHERE record_id = ?",
-                                (query.record_id,)
+                                (query.record_id,),
                             ).fetchone()
 
                         if row:
                             # 1. TTL Enforcement
-                            expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
+                            expires_at = (
+                                datetime.fromisoformat(row["expires_at"])
+                                if row["expires_at"]
+                                else None
+                            )
                             if expires_at and expires_at < current_time:
                                 reasons.append("Expired record requested")
 
                             # 2. RBAC Enforcement (shared scope)
                             if scope == "shared" and actor != row["agent_id"]:
-                                access_scope = json.loads(row["access_scope"]) if row["access_scope"] else {}
+                                access_scope = (
+                                    json.loads(row["access_scope"]) if row["access_scope"] else {}
+                                )
                                 allowed_agents = access_scope.get("agents", [])
                                 allowed_roles = access_scope.get("roles", [])
 
                                 if not allowed_agents and not allowed_roles:
-                                    pass # empty scope means unrestricted
+                                    pass  # empty scope means unrestricted
                                 elif allowed_agents and actor in allowed_agents:
-                                    pass # allowed explicitly
+                                    pass  # allowed explicitly
                                 else:
                                     # If not explicitly allowed by agent ID, we must block it.
                                     # Since hooks don't receive `requester_role`, we unfortunately
@@ -217,7 +225,7 @@ class ComplianceMiddleware:
                     scope=scope,
                     record_id=query.record_id,
                     decision="blocked",
-                    reason=", ".join(set(reasons))
+                    reason=", ".join(set(reasons)),
                 )
             )
             return None

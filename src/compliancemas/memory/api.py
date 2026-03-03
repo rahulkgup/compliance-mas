@@ -28,6 +28,7 @@ class MemoryAPI:
         self._pre_retrieve_hooks: list[Callable[[MemoryQuery, str], MemoryQuery | None]] = []
         self._pre_delete_hooks: list[Callable[[DeleteRequest], DeleteRequest | None]] = []
         self._pre_share_hooks: list[Callable[[ShareRequest], ShareRequest | None]] = []
+
     def close(self) -> None:
         """Close underlying store connections."""
         self._private.close()

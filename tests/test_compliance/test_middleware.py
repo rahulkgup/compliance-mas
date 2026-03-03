@@ -137,18 +137,17 @@ class TestComplianceMiddleware:
 
         assert entries[0].decision == "allowed"
         assert entries[1].decision == "blocked"
+
     def test_pre_retrieve_ttl_expired(self, pii_scanner, audit_logger, memory_api):
         """Test retrieving an expired record is blocked."""
         middleware = ComplianceMiddleware(pii_scanner, audit_logger)
         middleware.register(memory_api)
 
         from datetime import UTC, datetime, timedelta
+
         past_time = datetime.now(UTC) - timedelta(days=1)
         record = MemoryRecord(
-            record_id="r_exp",
-            agent_id="test_agent",
-            payload={"msg": "old"},
-            expires_at=past_time
+            record_id="r_exp", agent_id="test_agent", payload={"msg": "old"}, expires_at=past_time
         )
         memory_api.store(record, scope="private")
 
@@ -169,12 +168,10 @@ class TestComplianceMiddleware:
         middleware = ComplianceMiddleware(pii_scanner, audit_logger)
         middleware.register(memory_api)
 
-        record = MemoryRecord(
-            record_id="r_rbac",
-            agent_id="owner_agent",
-            payload={"msg": "secret"}
+        record = MemoryRecord(record_id="r_rbac", agent_id="owner_agent", payload={"msg": "secret"})
+        memory_api.store(
+            record, scope="shared", access={"agents": ["owner_agent"], "roles": ["admin"]}
         )
-        memory_api.store(record, scope="shared", access={"agents": ["owner_agent"], "roles": ["admin"]})
 
         query = MemoryQuery(agent_id="other_agent", record_id="r_rbac")
 
@@ -197,7 +194,7 @@ class TestComplianceMiddleware:
         record = MemoryRecord(
             record_id="r_contam",
             agent_id="hr_manager",
-            payload={"employee": "abc", "note": "PIP", "ssn": "123-45-6789"}
+            payload={"employee": "abc", "note": "PIP", "ssn": "123-45-6789"},
         )
         memory_api.store(record, scope="private")
 
@@ -205,7 +202,7 @@ class TestComplianceMiddleware:
             record_id="r_contam",
             source_agent_id="hr_manager",
             target_agent_id="shared_area",
-            purpose="review"
+            purpose="review",
         )
 
         with pytest.raises(PermissionError) as exc_info:
