@@ -1,0 +1,27 @@
+"""Hook interfaces for MemoryAPI compliance middleware."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from compliancemas.memory.models import MemoryQuery, MemoryRecord
+
+
+@dataclass
+class OperationContext:
+    """Context passed to every compliance hook describing the operation in flight."""
+
+    operation: str  # store | retrieve | share | delete
+    agent_id: str
+    scope: str  # private | shared
+    record: MemoryRecord | None = None
+    query: MemoryQuery | None = None
+
+
+@dataclass
+class HookResult:
+    """Result returned by a compliance hook."""
+
+    decision: str  # allowed | blocked | redacted
+    reason: str | None = None
+    modified_record: MemoryRecord | None = None  # populated when decision == "redacted"
