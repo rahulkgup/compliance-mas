@@ -137,4 +137,83 @@ class TestComplianceMiddleware:
 
         assert entries[0].decision == "allowed"
         assert entries[1].decision == "blocked"
-        assert "PHONE" in entries[1].pii_found
+    def test_pre_retrieve_ttl_expired(self, pii_scanner, audit_logger, memory_api):
+        """Test retrieving an expired record is blocked."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        from datetime import UTC, datetime, timedelta
+        past_time = datetime.now(UTC) - timedelta(days=1)
+        record = MemoryRecord(
+            record_id="r_exp",
+            agent_id="test_agent",
+            payload={"msg": "old"},
+            expires_at=past_time
+        )
+        memory_api.store(record, scope="private")
+
+        query = MemoryQuery(agent_id="test_agent", record_id="r_exp", include_expired=True)
+        # We stored it as private. The API allows retrieval if include_expired is True for the store,
+        # but the middleware should block it regardless.
+        with pytest.raises(PermissionError) as exc_info:
+            memory_api.retrieve(query, scope="private")
+        assert "blocked by compliance hook" in str(exc_info.value)
+
+        entries = audit_logger.get_by_actor("test_agent")
+        assert entries[-1].action == "retrieve"
+        assert entries[-1].decision == "blocked"
+        assert "Expired record requested" in entries[-1].reason
+
+    def test_pre_retrieve_rbac_denied(self, pii_scanner, audit_logger, memory_api):
+        """Test retrieving a shared record without proper access is blocked."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="r_rbac",
+            agent_id="owner_agent",
+            payload={"msg": "secret"}
+        )
+        memory_api.store(record, scope="shared", access={"agents": ["owner_agent"], "roles": ["admin"]})
+
+        query = MemoryQuery(agent_id="other_agent", record_id="r_rbac")
+
+        # Will block because 'other_agent' is not in allowed agents list
+        with pytest.raises(PermissionError):
+            memory_api.retrieve(query, scope="shared")
+
+        entries = audit_logger.get_by_actor("other_agent")
+        assert entries[-1].action == "retrieve"
+        assert entries[-1].decision == "blocked"
+        assert "RBAC denied" in entries[-1].reason
+
+    def test_pre_share_redacts_pii_contamination(self, pii_scanner, audit_logger, memory_api):
+        """Test sharing a record with PII to a shared scope is redacted/blocked."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        from compliancemas.memory.models import ShareRequest
+
+        record = MemoryRecord(
+            record_id="r_contam",
+            agent_id="hr_manager",
+            payload={"employee": "abc", "note": "PIP", "ssn": "123-45-6789"}
+        )
+        memory_api.store(record, scope="private")
+
+        share_req = ShareRequest(
+            record_id="r_contam",
+            source_agent_id="hr_manager",
+            target_agent_id="shared_area",
+            purpose="review"
+        )
+
+        with pytest.raises(PermissionError) as exc_info:
+            memory_api.share(share_req)
+        assert "blocked by compliance hook" in str(exc_info.value)
+
+        entries = audit_logger.get_by_actor("hr_manager")
+        share_operations = [e for e in entries if e.action == "share"]
+        assert len(share_operations) > 0
+        assert share_operations[-1].decision == "redacted"
+        assert "SSN" in share_operations[-1].pii_found

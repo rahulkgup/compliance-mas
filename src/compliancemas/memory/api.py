@@ -27,7 +27,7 @@ class MemoryAPI:
         self._post_store_hooks: list[Callable[[MemoryRecord, str], None]] = []
         self._pre_retrieve_hooks: list[Callable[[MemoryQuery, str], MemoryQuery | None]] = []
         self._pre_delete_hooks: list[Callable[[DeleteRequest], DeleteRequest | None]] = []
-
+        self._pre_share_hooks: list[Callable[[ShareRequest], ShareRequest | None]] = []
     def close(self) -> None:
         """Close underlying store connections."""
         self._private.close()
@@ -61,6 +61,13 @@ class MemoryAPI:
         Return None to block the deletion.
         """
         self._pre_delete_hooks.append(hook)
+
+    def add_pre_share_hook(self, hook: Callable[[ShareRequest], ShareRequest | None]) -> None:
+        """Register a hook called before sharing records.
+
+        Return None to block the sharing.
+        """
+        self._pre_share_hooks.append(hook)
 
     # ── Core operations ──────────────────────────────────────────────
 
@@ -148,6 +155,13 @@ class MemoryAPI:
         Returns:
             True if sharing was successful, False otherwise.
         """
+        # Run pre-share hooks
+        for hook in self._pre_share_hooks:
+            result = hook(request)
+            if result is None:
+                raise PermissionError("Share blocked by compliance hook.")
+            request = result
+
         return self._shared.share(request)
 
     def delete(self, request: DeleteRequest) -> bool:
