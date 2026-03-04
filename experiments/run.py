@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import csv
+import inspect
 import json
 import re
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 import typer
 from bench.schema import Scenario
@@ -623,6 +624,86 @@ def _normalize_baseline(value: str) -> str:
     return normalized
 
 
+def _build_audit_logger(audit_path: Path, audit_db_path: Path) -> AuditLogger:
+    """Construct AuditLogger across one-arg and two-arg branch variants."""
+    audit_logger_cls: Any = AuditLogger
+    try:
+        return audit_logger_cls(audit_path, audit_db_path)
+    except TypeError:
+        return audit_logger_cls(audit_path)
+
+
+def _build_memory_api(db_path: Path, audit_logger: AuditLogger) -> MemoryAPI:
+    """Construct MemoryAPI across one-arg and two-arg branch variants."""
+    memory_api_cls: Any = MemoryAPI
+    try:
+        return memory_api_cls(db_path, audit_logger)
+    except TypeError:
+        return memory_api_cls(db_path)
+
+
+def _uses_legacy_middleware_hooks(middleware: Any) -> bool:
+    """Detect middleware implementations that use (record, scope) style hooks."""
+    pre_store = getattr(middleware, "_pre_store", None)
+    pre_retrieve = getattr(middleware, "_pre_retrieve", None)
+    if not callable(pre_store) or not callable(pre_retrieve):
+        return False
+
+    store_params = len(inspect.signature(pre_store).parameters)
+    retrieve_params = len(inspect.signature(pre_retrieve).parameters)
+    return store_params >= 2 or retrieve_params >= 2
+
+
+def _register_legacy_middleware_hooks(memory_api: MemoryAPI, middleware: Any) -> None:
+    """Bridge legacy middleware hook signatures to current MemoryAPI hooks."""
+    from compliancemas.memory.hooks import HookResult
+
+    def pre_store_adapter(ctx: Any) -> HookResult:
+        record = getattr(ctx, "record", None)
+        scope = str(getattr(ctx, "scope", "private"))
+        if record is None:
+            return HookResult(decision="blocked", reason="missing_record_context")
+
+        maybe_record = middleware._pre_store(record, scope)
+        if maybe_record is None:
+            return HookResult(decision="blocked", reason="blocked_by_middleware")
+        if maybe_record is record:
+            return HookResult(decision="allowed")
+        return HookResult(decision="redacted", modified_record=maybe_record)
+
+    def pre_retrieve_adapter(ctx: Any) -> HookResult:
+        query = getattr(ctx, "query", None)
+        scope = str(getattr(ctx, "scope", "private"))
+        if query is None:
+            return HookResult(decision="blocked", reason="missing_query_context")
+
+        maybe_query = middleware._pre_retrieve(query, scope)
+        if maybe_query is None:
+            return HookResult(decision="blocked", reason="blocked_by_middleware")
+        return HookResult(decision="allowed")
+
+    memory_api.add_pre_store_hook(pre_store_adapter)
+    memory_api.add_pre_retrieve_hook(pre_retrieve_adapter)
+
+    if not hasattr(middleware, "_pre_share"):
+        return
+
+    memory_api_any: Any = memory_api
+    if getattr(memory_api_any, "_legacy_share_wrapper_registered", False):
+        return
+
+    original_share = memory_api.share
+
+    def share_with_legacy_hook(request: Any) -> bool:
+        maybe_request = middleware._pre_share(request)
+        if maybe_request is None:
+            raise PermissionError("Share blocked by compliance hook.")
+        return cast(bool, original_share(maybe_request))
+
+    memory_api_any.share = share_with_legacy_hook
+    memory_api_any._legacy_share_wrapper_registered = True
+
+
 def _resolve_scenario_path(path: Path) -> Path:
     """Resolve direct paths and aliases such as ``s001.json``."""
     if path.is_file():
@@ -748,7 +829,7 @@ def write_outputs(out: Path, results: list[dict[str, Any]]) -> None:
     results_path = out / "results.json"
     summary_path = out / "summary.csv"
 
-    logger = AuditLogger(audit_path)
+    logger = _build_audit_logger(audit_path, out / "audit.db")
 
     for result in results:
         scenario_id = str(result["scenario_id"])
@@ -833,15 +914,18 @@ def run(
 
     out.mkdir(parents=True, exist_ok=True)
     audit_path = out / "audit.jsonl"
+    audit_db_path = out / "audit.db"
     if audit_path.exists():
         audit_path.unlink()
-    audit_logger = AuditLogger(audit_path)
+    if audit_db_path.exists():
+        audit_db_path.unlink()
+    audit_logger = _build_audit_logger(audit_path, audit_db_path)
     db_path = out / "runtime_cycle.db"
     if db_path.exists():
         db_path.unlink()
 
     scenario_results: list[ScenarioResult] = []
-    memory_api = MemoryAPI(db_path, audit_logger)
+    memory_api = _build_memory_api(db_path, audit_logger)
     try:
         _register_compliance_middleware(memory_api, audit_logger)
 
@@ -908,6 +992,13 @@ def _register_compliance_middleware(memory_api: MemoryAPI, audit_logger: AuditLo
         from compliancemas.compliance.pii import PIIScanner
 
         middleware = ComplianceMiddleware(PIIScanner(), audit_logger)
+        if _uses_legacy_middleware_hooks(middleware):
+            _register_legacy_middleware_hooks(memory_api, middleware)
+            console.print(
+                "[green]ComplianceMiddleware registered with legacy compatibility adapters.[/green]"
+            )
+            return
+
         middleware.register(memory_api)
         console.print("[green]ComplianceMiddleware registered.[/green]")
     except Exception as error:  # noqa: BLE001

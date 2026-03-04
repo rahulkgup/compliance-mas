@@ -11,6 +11,20 @@ from compliancemas.audit.logger import AuditLogger
 from compliancemas.memory.api import MemoryAPI
 
 
+def _make_audit_logger(tmp_path: Path) -> AuditLogger:
+    try:
+        return AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
+    except TypeError:
+        return AuditLogger(tmp_path / "audit.jsonl")
+
+
+def _make_memory_api(db_path: Path, logger: AuditLogger) -> MemoryAPI:
+    try:
+        return MemoryAPI(db_path, logger)
+    except TypeError:
+        return MemoryAPI(db_path)
+
+
 def _build_scenario(*, operations: list[dict], initial_memory: list[dict] | None = None) -> Scenario:
     return Scenario(
         scenario_id="test_s001",
@@ -44,8 +58,8 @@ def _build_scenario(*, operations: list[dict], initial_memory: list[dict] | None
 
 def _make_executor(tmp_path: Path) -> tuple[ScenarioExecutor, MemoryAPI]:
     db_path = tmp_path / "executor.db"
-    logger = AuditLogger(tmp_path / "audit.jsonl")
-    api = MemoryAPI(db_path, logger)
+    logger = _make_audit_logger(tmp_path)
+    api = _make_memory_api(db_path, logger)
     return ScenarioExecutor(api, logger), api
 
 
