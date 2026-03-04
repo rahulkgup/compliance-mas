@@ -744,7 +744,7 @@ def write_outputs(out: Path, results: list[dict[str, Any]]) -> None:
     results_path = out / "results.json"
     summary_path = out / "summary.csv"
 
-    logger = AuditLogger(audit_path)
+    logger = AuditLogger(audit_path, out / "audit.db")
 
     for result in results:
         scenario_id = str(result["scenario_id"])

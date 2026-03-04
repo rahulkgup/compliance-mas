@@ -18,3 +18,4 @@ class AuditEntry(BaseModel):
     pii_found: list[str] = Field(default_factory=list)
     prev_hash: str = ""
     curr_hash: str = ""
+    line_number: int | None = None
