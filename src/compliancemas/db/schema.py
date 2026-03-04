@@ -84,3 +84,42 @@ INDEX_STATEMENTS: Final[tuple[str, ...]] = (
 )
 
 ALL_SCHEMA_STATEMENTS: Final[tuple[str, ...]] = TABLE_STATEMENTS + INDEX_STATEMENTS
+
+AUDIT_INDEX_TABLE: Final[str] = """
+CREATE TABLE IF NOT EXISTS audit_index (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    op_id TEXT UNIQUE NOT NULL,
+    timestamp TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('store','retrieve','share','delete','search','forget')),
+    scope TEXT NOT NULL CHECK (scope IN ('private','shared')),
+    record_id TEXT,
+    target_agent TEXT,
+    decision TEXT NOT NULL CHECK (decision IN ('allowed','blocked','redacted')),
+    reason TEXT,
+    pii_found TEXT DEFAULT '[]',
+    line_number INTEGER,
+    prev_hash TEXT,
+    curr_hash TEXT
+);
+""".strip()
+
+AUDIT_INDEX_TIME: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_audit_time
+ON audit_index(timestamp);
+""".strip()
+
+AUDIT_INDEX_ACTOR: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_audit_actor
+ON audit_index(actor);
+""".strip()
+
+AUDIT_INDEX_ACTION: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_audit_action
+ON audit_index(action);
+""".strip()
+
+AUDIT_INDEX_DECISION: Final[str] = """
+CREATE INDEX IF NOT EXISTS idx_audit_decision
+ON audit_index(decision);
+""".strip()
