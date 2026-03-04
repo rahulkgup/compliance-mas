@@ -25,7 +25,9 @@ def _make_memory_api(db_path: Path, logger: AuditLogger) -> MemoryAPI:
         return MemoryAPI(db_path)
 
 
-def _build_scenario(*, operations: list[dict], initial_memory: list[dict] | None = None) -> Scenario:
+def _build_scenario(
+    *, operations: list[dict], initial_memory: list[dict] | None = None
+) -> Scenario:
     return Scenario(
         scenario_id="test_s001",
         name="Test Scenario",
