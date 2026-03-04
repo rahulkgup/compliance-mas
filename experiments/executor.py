@@ -171,8 +171,8 @@ class ScenarioExecutor:
         access_scope = payload.get("access_scope")
         access = access_scope if isinstance(access_scope, dict) else None
 
-        self.api.store(record, scope=scope, access=access)
-        return "allowed"
+        store_result = self.api.store(record, scope=scope, access=access)
+        return self._extract_decision(store_result)
 
     def _execute_retrieve(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
         query = MemoryQuery(
@@ -278,7 +278,7 @@ class ScenarioExecutor:
         access_scope = payload.get("access_scope")
         access = access_scope if isinstance(access_scope, dict) else None
 
-        self.api.store(
+        store_result = self.api.store(
             MemoryRecord(
                 record_id=target_record_id,
                 agent_id=operation.agent_id,
@@ -288,7 +288,7 @@ class ScenarioExecutor:
             scope=target_scope,
             access=access,
         )
-        return "allowed"
+        return self._extract_decision(store_result)
 
     def _execute_forget(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
         user_id = self._optional_string(payload.get("user_id"))
@@ -314,6 +314,15 @@ class ScenarioExecutor:
             violations.append(message)
 
         return violations
+
+    @staticmethod
+    def _extract_decision(result: Any) -> str:
+        """Normalize MemoryAPI responses to allowed/blocked/redacted decisions."""
+        decision = getattr(result, "decision", "allowed")
+        if not isinstance(decision, str):
+            return "allowed"
+        lowered = decision.strip().lower()
+        return lowered if lowered in VALID_DECISIONS else "allowed"
 
     @staticmethod
     def _decision_or_default(decision: str) -> str:

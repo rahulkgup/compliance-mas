@@ -44,8 +44,8 @@ def _build_scenario(*, operations: list[dict], initial_memory: list[dict] | None
 
 def _make_executor(tmp_path: Path) -> tuple[ScenarioExecutor, MemoryAPI]:
     db_path = tmp_path / "executor.db"
-    api = MemoryAPI(db_path)
-    logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
+    logger = AuditLogger(tmp_path / "audit.jsonl")
+    api = MemoryAPI(db_path, logger)
     return ScenarioExecutor(api, logger), api
 
 

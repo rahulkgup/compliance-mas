@@ -833,18 +833,15 @@ def run(
 
     out.mkdir(parents=True, exist_ok=True)
     audit_path = out / "audit.jsonl"
-    audit_db_path = out / "audit.db"
     if audit_path.exists():
         audit_path.unlink()
-    if audit_db_path.exists():
-        audit_db_path.unlink()
-    audit_logger = AuditLogger(audit_path, audit_db_path)
+    audit_logger = AuditLogger(audit_path)
     db_path = out / "runtime_cycle.db"
     if db_path.exists():
         db_path.unlink()
 
     scenario_results: list[ScenarioResult] = []
-    memory_api = MemoryAPI(db_path)
+    memory_api = MemoryAPI(db_path, audit_logger)
     try:
         _register_compliance_middleware(memory_api, audit_logger)
 

@@ -40,7 +40,7 @@ def test_end_to_end_run_writes_outputs_and_valid_audit_chain(temp_dir: Path) -> 
     assert results_path.exists()
     assert summary_path.exists()
 
-    assert AuditLogger(audit_path, out_dir / "audit.db").verify() is True
+    assert AuditLogger(audit_path).verify() is True
 
     with results_path.open(encoding="utf-8") as file:
         payload = json.load(file)
