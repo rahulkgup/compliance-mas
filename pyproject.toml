@@ -98,7 +98,3 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
 ]
-
-[tool.pyright]
-include = ["src", "tests"]
-extraPaths = ["src"]
