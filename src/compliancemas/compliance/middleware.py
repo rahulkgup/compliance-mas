@@ -36,7 +36,7 @@ class ComplianceMiddleware:
         """Pre-share hook to prevent PII contamination into shared scopes."""
         actor = ctx.agent_id
 
-        if getattr(self, "memory_api", None):
+        if getattr(self, "memory_api", None) and ctx.record and ctx.record.record_id:
             # Fetch the original private record
             query = MemoryQuery(agent_id=actor, record_id=ctx.record.record_id)
             records = self.memory_api._private.retrieve(query)
@@ -112,7 +112,7 @@ class ComplianceMiddleware:
                 with sqlite3.connect(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
-                    if query.record_id:
+                    if query and query.record_id:
                         if scope == "private":
                             row = conn.execute(
                                 "SELECT * FROM private_memory WHERE record_id = ?",

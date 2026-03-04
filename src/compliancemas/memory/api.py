@@ -249,9 +249,9 @@ class MemoryAPI:
                 self._notify_post_operation(ctx, result)
                 raise PermissionError("Share blocked by compliance hook.")
 
-        result = self._shared.share(request)
+        success = self._shared.share(request)
         self._notify_post_operation(ctx, HookResult(decision="allowed"))
-        return result
+        return success
 
     def delete(self, request: DeleteRequest) -> bool:
         """Delete memory records from both stores.
