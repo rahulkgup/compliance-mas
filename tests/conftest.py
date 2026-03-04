@@ -4,11 +4,11 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from bench.schema import Agent, Category, Domain, ExpectedOutcome, MemoryOperation, Scenario
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.models import MemoryRecord
-from bench.schema import Agent, Category, Domain, ExpectedOutcome, MemoryOperation, Scenario
 
 
 @pytest.fixture

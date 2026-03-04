@@ -93,8 +93,7 @@ class MemoryAPI:
         self._pre_delete_hooks.append(hook)
 
     def add_pre_share_hook(self, hook: Callable[[OperationContext], HookResult]) -> None:
-        """Register a hook called before sharing records.
-        """
+        """Register a hook called before sharing records."""
         self._pre_share_hooks.append(hook)
 
     def add_post_retrieve_hook(
@@ -234,12 +233,16 @@ class MemoryAPI:
             PermissionError: If blocked by compliance hook.
         """
         ctx = OperationContext(
-            operation="share", 
-            agent_id=request.source_agent_id, 
-            scope="shared", 
-            record=MemoryRecord(agent_id=request.source_agent_id, record_id=request.record_id, payload={"_dummy": True})
+            operation="share",
+            agent_id=request.source_agent_id,
+            scope="shared",
+            record=MemoryRecord(
+                agent_id=request.source_agent_id,
+                record_id=request.record_id,
+                payload={"_dummy": True},
+            ),
         )
-        
+
         for hook in self._pre_share_hooks:
             result = hook(ctx)
             if result.decision == "blocked":

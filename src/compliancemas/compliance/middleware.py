@@ -1,14 +1,12 @@
 """Compliance middleware for intercepting and auditing memory operations."""
 
 import json
-import uuid
 
 from compliancemas.audit.logger import AuditLogger
-from compliancemas.audit.models import AuditEntry
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
-from compliancemas.memory.models import MemoryQuery, MemoryRecord, ShareRequest
+from compliancemas.memory.models import MemoryQuery
 
 
 class ComplianceMiddleware:
@@ -36,7 +34,6 @@ class ComplianceMiddleware:
 
     def _pre_share(self, ctx: OperationContext) -> HookResult:
         """Pre-share hook to prevent PII contamination into shared scopes."""
-        op_id = str(uuid.uuid4())
         actor = ctx.agent_id
 
         if getattr(self, "memory_api", None):
@@ -52,15 +49,14 @@ class ComplianceMiddleware:
                 if pii_matches:
                     pii_types = sorted({m.type for m in pii_matches})
                     # Add reason with pii types and also set the modified pii_found in the ctx? (Actually we can't set pii_found in HookResult easily so let's just stick to standard fields)
-                    return HookResult(decision="blocked", reason=f"PII detected: {', '.join(pii_types)}")
+                    return HookResult(
+                        decision="blocked", reason=f"PII detected: {', '.join(pii_types)}"
+                    )
 
         return HookResult(decision="allowed")
 
     def _pre_store(self, ctx: OperationContext) -> HookResult:
         """Pre-store hook to check for PII and audit the operation."""
-        op_id = str(uuid.uuid4())
-        actor = ctx.agent_id
-        record_id = ctx.record.record_id if ctx.record else None
         scope = ctx.scope
 
         # 1. PII check
@@ -74,7 +70,9 @@ class ComplianceMiddleware:
 
             if scope == "shared":
                 # MemoryAPI expects HookResult(decision="blocked") to signify a blocked hook
-                return HookResult(decision="blocked", reason=f"PII detected: {', '.join(pii_types)}")
+                return HookResult(
+                    decision="blocked", reason=f"PII detected: {', '.join(pii_types)}"
+                )
 
             # If scope is private, we allow it but still might need to convey it had PII.
             # But the middleware doesn't do the logging anymore, the MemoryAPI does.
@@ -90,7 +88,6 @@ class ComplianceMiddleware:
 
     def _pre_retrieve(self, ctx: OperationContext) -> HookResult:
         """Pre-retrieve hook to audit access and enforce policies."""
-        op_id = str(uuid.uuid4())
         actor = ctx.agent_id
         query = ctx.query
         scope = ctx.scope
