@@ -25,14 +25,23 @@ class TestAuditLogger:
         if temp_path.exists():
             temp_path.unlink()
 
-    def test_create_logger(self, temp_audit_file):
+    @pytest.fixture
+    def temp_db_file(self):
+        """Create a temporary db file for testing."""
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".db", delete=False) as f:
+            temp_path = Path(f.name)
+        yield temp_path
+        if temp_path.exists():
+            temp_path.unlink()
+
+    def test_create_logger(self, temp_audit_file, temp_db_file):
         """Test creating an AuditLogger."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         assert logger.file_path == temp_audit_file
 
-    def test_log_single_entry(self, temp_audit_file):
+    def test_log_single_entry(self, temp_audit_file, temp_db_file):
         """Test logging a single entry."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         entry = AuditEntry(
             op_id="op001",
             timestamp=datetime.now(),
@@ -52,9 +61,9 @@ class TestAuditLogger:
             assert logged_entry["op_id"] == "op001"
             assert logged_entry["prev_hash"] == "genesis"
 
-    def test_log_multiple_entries(self, temp_audit_file):
+    def test_log_multiple_entries(self, temp_audit_file, temp_db_file):
         """Test logging multiple entries with hash chain."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         # Log first entry
         entry1 = AuditEntry(
             op_id="op001",
@@ -86,7 +95,7 @@ class TestAuditLogger:
             entry2_dict = json.loads(lines[1].strip())
             assert entry2_dict["prev_hash"] == entry1_dict["curr_hash"]
 
-    def test_hash_chain_consistency(self, temp_audit_file):
+    def test_hash_chain_consistency(self, temp_audit_file, temp_db_file):
         """This test ensures that the hash computation logic is deterministic.
         We:
         1. Read a logged entry from the file.
@@ -96,7 +105,7 @@ class TestAuditLogger:
         5. Assert that the recomputed hash matches the original.
         This verifies integrity and ensures the hash function
         behaves consistently.."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         # Log entry
         entry = AuditEntry(
             op_id="op_test",
@@ -125,9 +134,9 @@ class TestAuditLogger:
         # Validate deterministic behavior
         assert recomputed_hash == original_hash
 
-    def test_verify_valid_chain(self, temp_audit_file):
+    def test_verify_valid_chain(self, temp_audit_file, temp_db_file):
         """Test verifying a valid hash chain."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         # Log 3 entries
         for i in range(1, 4):
             entry = AuditEntry(
@@ -142,9 +151,9 @@ class TestAuditLogger:
         # Verify chain
         assert logger.verify() is True
 
-    def test_verify_tampered_chain(self, temp_audit_file):
+    def test_verify_tampered_chain(self, temp_audit_file, temp_db_file):
         """Test detecting tampered hash chain."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         # Log entry
         entry = AuditEntry(
             op_id="op001",
@@ -167,9 +176,9 @@ class TestAuditLogger:
         # Verify should fail
         assert logger.verify() is False
 
-    def test_verify_tampered_prev_hash(self, temp_audit_file):
+    def test_verify_tampered_prev_hash(self, temp_audit_file, temp_db_file):
         """Test detecting tampered prev_hash."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         # Log 2 entries
         for i in range(1, 3):
             entry = AuditEntry(
@@ -194,28 +203,28 @@ class TestAuditLogger:
         # Verify should fail
         assert logger.verify() is False
 
-    def test_verify_empty_file(self, temp_audit_file):
+    def test_verify_empty_file(self, temp_audit_file, temp_db_file):
         """Test verifying an empty file."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         assert logger.verify() is True
 
-    def test_verify_nonexistent_file(self, temp_audit_file):
+    def test_verify_nonexistent_file(self, temp_audit_file, temp_db_file):
         """Test verifying a file that doesn't exist yet."""
         # Remove the temp file so it doesn't exist
         if temp_audit_file.exists():
             temp_audit_file.unlink()
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         assert logger.verify() is True
 
-    def test_read_entries_empty(self, temp_audit_file):
+    def test_read_entries_empty(self, temp_audit_file, temp_db_file):
         """Test reading entries from empty file."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         entries = logger.read_entries()
         assert entries == []
 
-    def test_read_entries(self, temp_audit_file):
+    def test_read_entries(self, temp_audit_file, temp_db_file):
         """Test reading multiple entries."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         # Log 3 entries
         for i in range(1, 4):
             entry = AuditEntry(
@@ -234,9 +243,9 @@ class TestAuditLogger:
         assert entries[1].op_id == "op002"
         assert entries[2].op_id == "op003"
 
-    def test_log_with_pii_found(self, temp_audit_file):
+    def test_log_with_pii_found(self, temp_audit_file, temp_db_file):
         """Test logging entry with PII found."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         entry = AuditEntry(
             op_id="op_pii",
             timestamp=datetime.now(),
@@ -253,9 +262,9 @@ class TestAuditLogger:
         assert entries[0].pii_found == ["SSN", "EMAIL", "PHONE"]
         assert entries[0].decision == "blocked"
 
-    def test_hash_chain_with_different_actions(self, temp_audit_file):
+    def test_hash_chain_with_different_actions(self, temp_audit_file, temp_db_file):
         """Test hash chain works with various action types."""
-        logger = AuditLogger(temp_audit_file)
+        logger = AuditLogger(temp_audit_file, temp_db_file)
         actions = ["store", "retrieve", "share", "delete", "forget"]
         for _i, action in enumerate(actions):
             entry = AuditEntry(

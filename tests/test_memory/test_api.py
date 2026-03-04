@@ -29,7 +29,7 @@ def temp_db():
 @pytest.fixture
 def api(temp_db, tmp_path):
     """Create a MemoryAPI instance with a temporary audit logger."""
-    audit_logger = AuditLogger(tmp_path / "audit.jsonl")
+    audit_logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
     instance = MemoryAPI(temp_db, audit_logger)
     yield instance
     instance.close()
@@ -280,7 +280,7 @@ def test_post_operation_hook_receives_blocked_store(api):
 def test_audit_logger_auto_wired_on_store(api, tmp_path):
     """AuditLogger passed to __init__ automatically logs every operation."""
     audit_path = tmp_path / "audit.jsonl"
-    logger = AuditLogger(audit_path)
+    logger = AuditLogger(audit_path, tmp_path / "audit.db")
     from compliancemas.memory.api import MemoryAPI as _MemoryAPI
 
     dedicated_api = _MemoryAPI(api.db_path, logger)
@@ -312,7 +312,7 @@ def test_private_store_is_agent_isolated(api):
 def test_blocked_store_is_logged_in_audit(tmp_path):
     """A pre-hook blocked store still produces a 'blocked' audit entry."""
     audit_path = tmp_path / "audit.jsonl"
-    logger = AuditLogger(audit_path)
+    logger = AuditLogger(audit_path, tmp_path / "audit.db")
     blocked_api = MemoryAPI(tmp_path / "test.db", logger)
 
     def block_all(ctx: OperationContext) -> HookResult:

@@ -41,6 +41,7 @@ class MemoryAPI:
         self._post_retrieve_hooks: list[
             Callable[[OperationContext, list[MemoryRecord]], list[MemoryRecord]]
         ] = []
+        self._pre_share_hooks: list[Callable[[OperationContext], HookResult]] = []
         self._post_operation_hooks: list[Callable[[OperationContext, HookResult], None]] = []
         self._wire_audit_logger(audit_logger)
 
@@ -90,6 +91,10 @@ class MemoryAPI:
         A decision of 'blocked' raises PermissionError.
         """
         self._pre_delete_hooks.append(hook)
+
+    def add_pre_share_hook(self, hook: Callable[[OperationContext], HookResult]) -> None:
+        """Register a hook called before sharing records."""
+        self._pre_share_hooks.append(hook)
 
     def add_post_retrieve_hook(
         self,
@@ -225,11 +230,28 @@ class MemoryAPI:
         Raises:
             RecordNotFoundError: If the source record does not exist.
             DuplicateRecordError: If a shared copy for the target agent already exists.
+            PermissionError: If blocked by compliance hook.
         """
-        result = self._shared.share(request)
-        ctx = OperationContext(operation="share", agent_id=request.source_agent_id, scope="shared")
+        ctx = OperationContext(
+            operation="share",
+            agent_id=request.source_agent_id,
+            scope="shared",
+            record=MemoryRecord(
+                agent_id=request.source_agent_id,
+                record_id=request.record_id,
+                payload={"_dummy": True},
+            ),
+        )
+
+        for hook in self._pre_share_hooks:
+            result = hook(ctx)
+            if result.decision == "blocked":
+                self._notify_post_operation(ctx, result)
+                raise PermissionError("Share blocked by compliance hook.")
+
+        success = self._shared.share(request)
         self._notify_post_operation(ctx, HookResult(decision="allowed"))
-        return result
+        return success
 
     def delete(self, request: DeleteRequest) -> bool:
         """Delete memory records from both stores.
