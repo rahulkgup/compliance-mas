@@ -99,7 +99,6 @@ exclude_lines = [
     "raise NotImplementedError",
 ]
 
-[dependency-groups]
-dev = [
-    "mypy>=1.19.1",
-]
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src"]
