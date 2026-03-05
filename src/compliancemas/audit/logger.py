@@ -5,20 +5,41 @@ import json
 from pathlib import Path
 
 from compliancemas.audit.models import AuditEntry
+from compliancemas.db.connection import get_connection
+from compliancemas.db.schema import (
+    AUDIT_INDEX_ACTION,
+    AUDIT_INDEX_ACTOR,
+    AUDIT_INDEX_DECISION,
+    AUDIT_INDEX_TABLE,
+    AUDIT_INDEX_TIME,
+)
 
 
 class AuditLogger:
     """Appends audit entries to a file with hash chain verification."""
 
-    def __init__(self, file_path: Path | str):
+    def __init__(self, file_path: Path, db_path: Path):
         """
         Initialize audit logger.
         Args:
             file_path: Path to JSONL audit file
+            db_path: Path to database file
         """
         self.file_path = Path(file_path)
+        self.db_path = Path(db_path)
+        self._ensure_schema()
         # Ensure parent directory exists
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def _ensure_schema(self) -> None:
+        with get_connection(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute(AUDIT_INDEX_TABLE)
+            cursor.execute(AUDIT_INDEX_TIME)
+            cursor.execute(AUDIT_INDEX_ACTOR)
+            cursor.execute(AUDIT_INDEX_ACTION)
+            cursor.execute(AUDIT_INDEX_DECISION)
+            conn.commit()
 
     def _compute_hash(self, entry: AuditEntry) -> str:
         """
@@ -42,6 +63,7 @@ class AuditLogger:
         """
         # Get previous hash from last entry in file
         prev_hash = "genesis"
+        line_number = 1
         if self.file_path.exists() and self.file_path.stat().st_size > 0:
             with Path.open(self.file_path) as f:
                 lines = f.readlines()
@@ -49,6 +71,10 @@ class AuditLogger:
                     last_entry_dict = json.loads(lines[-1].strip())
                     # Use the curr_hash from the last entry as prev_hash
                     prev_hash = last_entry_dict.get("curr_hash", "genesis")
+                    line_number = len(lines) + 1
+
+        # set line number on the entry for easier querying later, before hashing
+        entry.line_number = line_number
 
         # Set hashes
         entry.prev_hash = prev_hash
@@ -58,6 +84,34 @@ class AuditLogger:
         with Path.open(self.file_path, "a") as f:
             entry_dict = entry.model_dump()
             f.write(json.dumps(entry_dict, default=str) + "\n")
+        with get_connection(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                INSERT INTO audit_index (
+                    op_id, timestamp, actor, action, scope,
+                    record_id, target_agent, decision,
+                    reason, pii_found, line_number,
+                    prev_hash, curr_hash
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    entry.op_id,
+                    str(entry.timestamp),
+                    entry.actor,
+                    entry.action,
+                    entry.scope,
+                    getattr(entry, "record_id", None),
+                    getattr(entry, "target_agent", None),
+                    entry.decision,
+                    getattr(entry, "reason", None),
+                    json.dumps(getattr(entry, "pii_found", [])),
+                    entry.line_number,
+                    entry.prev_hash,
+                    entry.curr_hash,
+                ),
+            )
+            conn.commit()
 
     def verify(self) -> bool:
         """
@@ -125,3 +179,65 @@ class AuditLogger:
                     entries.append(AuditEntry(**entry_dict))
 
         return entries
+
+    def _load_entries_from_lines(self, line_numbers: list[int]) -> list[AuditEntry]:
+        results: list[AuditEntry] = []
+
+        if not self.file_path.exists():
+            return results
+        with Path.open(self.file_path) as f:
+            lines = f.readlines()
+        for ln in line_numbers:
+            if 0 < ln <= len(lines):
+                data = json.loads(lines[ln - 1].strip())
+                results.append(AuditEntry(**data))
+
+        return results
+
+    # get_by_actor(agent_id) -> list[AuditEntry]
+    def get_by_actor(self, agent_id: str) -> list[AuditEntry]:
+        with get_connection(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT line_number FROM audit_index WHERE actor = ?",
+                (agent_id,),
+            )
+            rows = cursor.fetchall()
+
+        line_numbers = [row[0] for row in rows]
+        return self._load_entries_from_lines(line_numbers)
+
+    # get_by_decision(decision) -> list[AuditEntry]
+    def get_by_decision(self, decision: str) -> list[AuditEntry]:
+        with get_connection(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT line_number FROM audit_index WHERE decision = ?",
+                (decision,),
+            )
+            rows = cursor.fetchall()
+
+        line_numbers = [row[0] for row in rows]
+        return self._load_entries_from_lines(line_numbers)
+
+    # get_by_action(action) -> list[AuditEntry]
+    def get_by_action(self, action: str) -> list[AuditEntry]:
+        with get_connection(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT line_number FROM audit_index WHERE action = ?",
+                (action,),
+            )
+            rows = cursor.fetchall()
+
+        line_numbers = [row[0] for row in rows]
+        return self._load_entries_from_lines(line_numbers)
+
+    # count_by_decision() -> dict[str, int]
+    def count_by_decision(self) -> dict[str, int]:
+        with get_connection(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT decision, COUNT(*) FROM audit_index GROUP BY decision")
+            rows = cursor.fetchall()
+
+        return dict(rows)

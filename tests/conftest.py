@@ -4,11 +4,11 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from bench.schema import Agent, Category, Domain, ExpectedOutcome, MemoryOperation, Scenario
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.models import MemoryRecord
-from bench.schema import Agent, Category, Domain, ExpectedOutcome, MemoryOperation, Scenario
 
 
 @pytest.fixture
@@ -68,7 +68,7 @@ def tmp_db(temp_dir):
 @pytest.fixture
 def memory_api(tmp_db, audit_log_path):
     """Provide a pre-initialised MemoryAPI instance backed by a temporary database."""
-    logger = AuditLogger(audit_log_path)
+    logger = AuditLogger(audit_log_path, tmp_db)
     api = MemoryAPI(db_path=tmp_db, audit_logger=logger)
     yield api
     api.close()
