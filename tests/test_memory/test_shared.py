@@ -160,14 +160,16 @@ def test_share_record(store):
 
 
 def test_share_nonexistent_record(store):
-    """Test sharing a record that doesn't exist."""
+    """Test sharing a record that doesn't exist raises RecordNotFoundError."""
+    from compliancemas.memory.exceptions import RecordNotFoundError
+
     share_request = ShareRequest(
         record_id="nonexistent",
         source_agent_id="a1",
         target_agent_id="a2",
     )
-    success = store.share(share_request)
-    assert success is False
+    with pytest.raises(RecordNotFoundError):
+        store.share(share_request)
 
 
 def test_share_preserves_access_scope(store):

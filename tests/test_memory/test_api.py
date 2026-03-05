@@ -3,9 +3,13 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pydantic
 import pytest
 
+from compliancemas.audit.logger import AuditLogger
 from compliancemas.memory.api import MemoryAPI
+from compliancemas.memory.exceptions import DuplicateRecordError, RecordNotFoundError
+from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import (
     DeleteRequest,
     MemoryQuery,
@@ -23,9 +27,10 @@ def temp_db():
 
 
 @pytest.fixture
-def api(temp_db):
-    """Create a MemoryAPI instance."""
-    instance = MemoryAPI(temp_db)
+def api(temp_db, tmp_path):
+    """Create a MemoryAPI instance with a temporary audit logger."""
+    audit_logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
+    instance = MemoryAPI(temp_db, audit_logger)
     yield instance
     instance.close()
 
@@ -57,7 +62,7 @@ def test_store_shared(api):
 
 
 def test_invalid_scope_raises(api):
-    record = MemoryRecord(record_id="r3", agent_id="a1", payload={})
+    record = MemoryRecord(record_id="r3", agent_id="a1", payload={"x": 1})
     with pytest.raises(ValueError, match="Invalid scope"):
         api.store(record, scope="bad")
 
@@ -93,27 +98,49 @@ def test_delete(api):
     assert len(results) == 0
 
 
+def test_delete_shared(api):
+    record = MemoryRecord(record_id="r5s", agent_id="a1", payload={"w": 4})
+    api.store(record, scope="shared", access={"roles": ["analyst"]})
+
+    results = api.retrieve(MemoryQuery(agent_id="a1"), scope="shared", requester_role="analyst")
+    assert len(results) == 1
+
+    ok = api.delete(DeleteRequest(agent_id="a1", record_id="r5s"))
+    assert ok is True
+
+    results = api.retrieve(MemoryQuery(agent_id="a1"), scope="shared", requester_role="analyst")
+    assert len(results) == 0
+
+
+def test_delete_nonexistent_returns_false(api):
+    ok = api.delete(DeleteRequest(agent_id="a1", record_id="does_not_exist"))
+    assert ok is False
+
+
 # ── Compliance hooks ─────────────────────────────────────────────
 
 
 def test_pre_store_hook_blocks(api):
-    def block_pii(record, _scope):
-        if record.pii_detected:
-            return None
-        return record
+    def block_pii(ctx: OperationContext) -> HookResult:
+        if ctx.record and ctx.record.pii_detected:
+            return HookResult(decision="blocked", reason="PII detected")
+        return HookResult(decision="allowed")
 
     api.add_pre_store_hook(block_pii)
 
     record = MemoryRecord(record_id="r6", agent_id="a1", payload={"ssn": "123"}, pii_detected=True)
-    with pytest.raises(PermissionError, match="blocked"):
-        api.store(record, scope="private")
+    result = api.store(record, scope="private")
+    assert isinstance(result, HookResult)
+    assert result.decision == "blocked"
+    assert result.reason == "PII detected"
 
 
 def test_pre_store_hook_modifies(api):
-    def redact(record, _scope):
-        if record.pii_detected:
-            record = record.model_copy(update={"payload": {"redacted": True}})
-        return record
+    def redact(ctx: OperationContext) -> HookResult:
+        if ctx.record and ctx.record.pii_detected:
+            redacted = ctx.record.model_copy(update={"payload": {"redacted": True}})
+            return HookResult(decision="redacted", modified_record=redacted)
+        return HookResult(decision="allowed")
 
     api.add_pre_store_hook(redact)
 
@@ -124,23 +151,23 @@ def test_pre_store_hook_modifies(api):
     assert results[0].payload == {"redacted": True}
 
 
-def test_post_store_hook_called(api):
-    audit_log = []
+def test_post_operation_hook_called(api):
+    log = []
 
-    def log_store(record, scope):
-        audit_log.append((record.record_id, scope))
+    def on_operation(ctx: OperationContext, result: HookResult) -> None:
+        log.append((ctx.operation, ctx.scope, result.decision))
 
-    api.add_post_store_hook(log_store)
+    api.add_post_operation_hook(on_operation)
 
-    record = MemoryRecord(record_id="r8", agent_id="a1", payload={})
+    record = MemoryRecord(record_id="r8", agent_id="a1", payload={"x": 1})
     api.store(record, scope="private")
 
-    assert audit_log == [("r8", "private")]
+    assert log == [("store", "private", "allowed")]
 
 
 def test_pre_retrieve_hook_blocks(api):
-    def deny_all(_query, _scope):
-        return None
+    def deny_all(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason="access denied")
 
     api.add_pre_retrieve_hook(deny_all)
 
@@ -149,8 +176,8 @@ def test_pre_retrieve_hook_blocks(api):
 
 
 def test_pre_delete_hook_blocks(api):
-    def deny_delete(_request):
-        return None
+    def deny_delete(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason="deletion not allowed")
 
     api.add_pre_delete_hook(deny_delete)
 
@@ -170,3 +197,139 @@ def test_search_private(api):
 
     results = api.search("a1", "nonexistent", scope="private")
     assert len(results) == 0
+
+
+# ── Error handling ───────────────────────────────────────
+
+
+def test_duplicate_record_private_raises(api):
+    record = MemoryRecord(record_id="dup1", agent_id="a1", payload={"x": 1})
+    api.store(record, scope="private")
+    with pytest.raises(DuplicateRecordError) as exc_info:
+        api.store(record, scope="private")
+    assert exc_info.value.record_id == "dup1"
+
+
+def test_duplicate_record_shared_raises(api):
+    record = MemoryRecord(record_id="dup2", agent_id="a1", payload={"x": 1})
+    api.store(record, scope="shared")
+    with pytest.raises(DuplicateRecordError) as exc_info:
+        api.store(record, scope="shared")
+    assert exc_info.value.record_id == "dup2"
+
+
+def test_retrieve_no_matches_returns_empty(api):
+    results = api.retrieve(MemoryQuery(agent_id="nonexistent"), scope="private")
+    assert results == []
+
+
+def test_store_empty_payload_raises():
+    with pytest.raises(pydantic.ValidationError):
+        MemoryRecord(record_id="r_empty", agent_id="a1", payload={})
+
+
+def test_share_nonexistent_source_raises(api):
+    with pytest.raises(RecordNotFoundError) as exc_info:
+        api.share(ShareRequest(record_id="ghost", source_agent_id="a1", target_agent_id="a2"))
+    assert exc_info.value.record_id == "ghost"
+
+
+# ── New W2-B2 hook tests ──────────────────────────────────────────
+
+
+def test_post_retrieve_hook_redacts(api):
+    record = MemoryRecord(
+        record_id="r11", agent_id="a1", payload={"ssn": "123-45-6789", "name": "Jane"}
+    )
+    api.store(record, scope="private")
+
+    def remove_ssn(_ctx: OperationContext, records: list[MemoryRecord]) -> list[MemoryRecord]:
+        return [
+            r.model_copy(update={"payload": {k: v for k, v in r.payload.items() if k != "ssn"}})
+            for r in records
+        ]
+
+    api.add_post_retrieve_hook(remove_ssn)
+
+    results = api.retrieve(MemoryQuery(agent_id="a1"), scope="private")
+    assert len(results) == 1
+    assert "ssn" not in results[0].payload
+    assert results[0].payload == {"name": "Jane"}
+
+
+def test_post_operation_hook_receives_blocked_store(api):
+    log = []
+
+    def block_all(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason="test block")
+
+    def on_operation(ctx: OperationContext, result: HookResult) -> None:
+        log.append((ctx.operation, result.decision, result.reason))
+
+    api.add_pre_store_hook(block_all)
+    api.add_post_operation_hook(on_operation)
+
+    record = MemoryRecord(record_id="r12", agent_id="a1", payload={"x": 1})
+    result = api.store(record, scope="private")
+
+    assert isinstance(result, HookResult)
+    assert result.decision == "blocked"
+    assert log == [("store", "blocked", "test block")]
+
+
+def test_audit_logger_auto_wired_on_store(api, tmp_path):
+    """AuditLogger passed to __init__ automatically logs every operation."""
+    audit_path = tmp_path / "audit.jsonl"
+    logger = AuditLogger(audit_path, tmp_path / "audit.db")
+    from compliancemas.memory.api import MemoryAPI as _MemoryAPI
+
+    dedicated_api = _MemoryAPI(api.db_path, logger)
+
+    record = MemoryRecord(record_id="r13", agent_id="a1", payload={"x": 1})
+    dedicated_api.store(record, scope="private")
+
+    entries = logger.read_entries()
+    assert len(entries) == 1
+    assert entries[0].decision == "allowed"
+    assert entries[0].action == "store"
+    assert entries[0].record_id == "r13"
+    assert logger.verify()
+    dedicated_api.close()
+
+
+# ── W2-B3 Integration tests ──────────────────────────────────────
+
+
+def test_private_store_is_agent_isolated(api):
+    """Agent a1's private records are invisible to agent a2."""
+    record = MemoryRecord(record_id="r20", agent_id="a1", payload={"secret": "value"})
+    api.store(record, scope="private")
+
+    results = api.retrieve(MemoryQuery(agent_id="a2"), scope="private")
+    assert results == []
+
+
+def test_blocked_store_is_logged_in_audit(tmp_path):
+    """A pre-hook blocked store still produces a 'blocked' audit entry."""
+    audit_path = tmp_path / "audit.jsonl"
+    logger = AuditLogger(audit_path, tmp_path / "audit.db")
+    blocked_api = MemoryAPI(tmp_path / "test.db", logger)
+
+    def block_all(ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason=f"no {ctx.operation}s allowed")
+
+    blocked_api.add_pre_store_hook(block_all)
+
+    record = MemoryRecord(record_id="r21", agent_id="a1", payload={"x": 1})
+    result = blocked_api.store(record, scope="private")
+
+    assert isinstance(result, HookResult)
+    assert result.decision == "blocked"
+
+    entries = logger.read_entries()
+    assert len(entries) == 1
+    assert entries[0].decision == "blocked"
+    assert entries[0].action == "store"
+    assert entries[0].reason == "no stores allowed"
+    assert logger.verify()
+    blocked_api.close()

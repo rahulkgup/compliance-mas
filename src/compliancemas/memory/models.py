@@ -11,7 +11,7 @@ class MemoryRecord(BaseModel):
 
     record_id: str
     agent_id: str
-    payload: dict[str, Any]
+    payload: dict[str, Any] = Field(min_length=1)
     tags: list[str] = Field(default_factory=list)
     purpose: str | None = None
     pii_detected: bool = False

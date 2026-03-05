@@ -110,6 +110,13 @@ class TestPIIScanner:
         phone_matches = [m for m in matches if m.type == "PHONE"]
         assert len(phone_matches) == 0
 
+    def test_scan_phone_with_country_code(self, scanner):
+        """Test scanning for phone with country code."""
+        text = "Call +1 555-123-4567 or +1 (555) 123-4567"
+        matches = scanner.scan(text)
+        phone_matches = [m for m in matches if m.type == "PHONE"]
+        assert len(phone_matches) == 2
+
     # MRN Tests
     def test_scan_mrn_basic(self, scanner):
         """Test scanning for basic MRN."""
@@ -138,6 +145,24 @@ class TestPIIScanner:
         matches = scanner.scan(text)
         mrn_matches = [m for m in matches if m.type == "MRN"]
         assert len(mrn_matches) == 1
+
+    # Negative Tests
+    def test_negative_cases(self, scanner):
+        """Test negative cases to avoid false positives."""
+        negative_texts = [
+            "Zip: 30096",
+            "Date: 12-25-2025",
+            "Order ORD-123-456",
+            "Price: $123.45",
+            "ID: 12345",
+            "Amount 123456",
+            "Code 123 45 67890",
+            "Version 1.23.45",
+            "Contact: (12) 345-6789",
+            "Event at 12:34:56",
+        ]
+        for text in negative_texts:
+            assert len(scanner.scan(text)) == 0, f"False positive found in: {text}"
 
     # Combined Tests
     def test_scan_mixed_pii(self, scanner):

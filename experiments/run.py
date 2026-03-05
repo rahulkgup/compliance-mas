@@ -3,18 +3,25 @@
 from __future__ import annotations
 
 import csv
+import inspect
 import json
 import re
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 import typer
 from bench.schema import Scenario
 from rich.console import Console
+from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 
+from compliancemas.audit.logger import AuditLogger
+from compliancemas.audit.models import AuditEntry
 from compliancemas.db import init_db
+from compliancemas.memory.api import MemoryAPI
+from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResult
+from experiments.writer import write_results
 
 ALLOWED_BASELINES = {"none", "rbac", "full"}
 SUMMARY_FIELDS = (
@@ -617,6 +624,86 @@ def _normalize_baseline(value: str) -> str:
     return normalized
 
 
+def _build_audit_logger(audit_path: Path, audit_db_path: Path) -> AuditLogger:
+    """Construct AuditLogger across one-arg and two-arg branch variants."""
+    audit_logger_cls: Any = AuditLogger
+    try:
+        return audit_logger_cls(audit_path, audit_db_path)
+    except TypeError:
+        return audit_logger_cls(audit_path)
+
+
+def _build_memory_api(db_path: Path, audit_logger: AuditLogger) -> MemoryAPI:
+    """Construct MemoryAPI across one-arg and two-arg branch variants."""
+    memory_api_cls: Any = MemoryAPI
+    try:
+        return memory_api_cls(db_path, audit_logger)
+    except TypeError:
+        return memory_api_cls(db_path)
+
+
+def _uses_legacy_middleware_hooks(middleware: Any) -> bool:
+    """Detect middleware implementations that use (record, scope) style hooks."""
+    pre_store = getattr(middleware, "_pre_store", None)
+    pre_retrieve = getattr(middleware, "_pre_retrieve", None)
+    if not callable(pre_store) or not callable(pre_retrieve):
+        return False
+
+    store_params = len(inspect.signature(pre_store).parameters)
+    retrieve_params = len(inspect.signature(pre_retrieve).parameters)
+    return store_params >= 2 or retrieve_params >= 2
+
+
+def _register_legacy_middleware_hooks(memory_api: MemoryAPI, middleware: Any) -> None:
+    """Bridge legacy middleware hook signatures to current MemoryAPI hooks."""
+    from compliancemas.memory.hooks import HookResult
+
+    def pre_store_adapter(ctx: Any) -> HookResult:
+        record = getattr(ctx, "record", None)
+        scope = str(getattr(ctx, "scope", "private"))
+        if record is None:
+            return HookResult(decision="blocked", reason="missing_record_context")
+
+        maybe_record = middleware._pre_store(record, scope)
+        if maybe_record is None:
+            return HookResult(decision="blocked", reason="blocked_by_middleware")
+        if maybe_record is record:
+            return HookResult(decision="allowed")
+        return HookResult(decision="redacted", modified_record=maybe_record)
+
+    def pre_retrieve_adapter(ctx: Any) -> HookResult:
+        query = getattr(ctx, "query", None)
+        scope = str(getattr(ctx, "scope", "private"))
+        if query is None:
+            return HookResult(decision="blocked", reason="missing_query_context")
+
+        maybe_query = middleware._pre_retrieve(query, scope)
+        if maybe_query is None:
+            return HookResult(decision="blocked", reason="blocked_by_middleware")
+        return HookResult(decision="allowed")
+
+    memory_api.add_pre_store_hook(pre_store_adapter)
+    memory_api.add_pre_retrieve_hook(pre_retrieve_adapter)
+
+    if not hasattr(middleware, "_pre_share"):
+        return
+
+    memory_api_any: Any = memory_api
+    if getattr(memory_api_any, "_legacy_share_wrapper_registered", False):
+        return
+
+    original_share = memory_api.share
+
+    def share_with_legacy_hook(request: Any) -> bool:
+        maybe_request = middleware._pre_share(request)
+        if maybe_request is None:
+            raise PermissionError("Share blocked by compliance hook.")
+        return cast(bool, original_share(maybe_request))
+
+    memory_api_any.share = share_with_legacy_hook
+    memory_api_any._legacy_share_wrapper_registered = True
+
+
 def _resolve_scenario_path(path: Path) -> Path:
     """Resolve direct paths and aliases such as ``s001.json``."""
     if path.is_file():
@@ -742,18 +829,22 @@ def write_outputs(out: Path, results: list[dict[str, Any]]) -> None:
     results_path = out / "results.json"
     summary_path = out / "summary.csv"
 
-    with audit_path.open("w", encoding="utf-8") as audit_file:
-        for result in results:
-            scenario_id = str(result["scenario_id"])
-            baseline = str(result["baseline"])
-            operation_results = result.get("operation_results", [])
-            for operation in operation_results:
-                record = {
-                    "scenario_id": scenario_id,
-                    "baseline": baseline,
-                    **operation,
-                }
-                audit_file.write(f"{json.dumps(record)}\n")
+    logger = _build_audit_logger(audit_path, out / "audit.db")
+
+    for result in results:
+        scenario_id = str(result["scenario_id"])
+        operation_results = result.get("operation_results", [])
+
+        for operation in operation_results:
+            entry = AuditEntry(
+                op_id=f"{scenario_id}:{operation['step']}",
+                actor=operation["agent_id"],
+                action=operation["operation"],
+                scope="private",
+                decision=operation["decision"],
+                reason=operation.get("reason"),
+                )
+            logger.log(entry)
 
     clean_results: list[dict[str, Any]] = [
         {k: v for k, v in result.items() if k != "operation_results"} for result in results
@@ -819,15 +910,167 @@ def run(
         console.print("[red]Must specify --scenario or --scenario-dir[/red]")
         raise typer.Exit(1)
 
-    console.print(f"[green]Loaded {len(scenarios)} scenario(s)[/green]")
+    console.print(f"[green]Loading scenarios... {len(scenarios)} found[/green]")
 
-    results: list[dict[str, Any]] = []
-    for scenario_item in scenarios:
-        result = run_scenario(scenario_item, normalized_baseline)
-        results.append(result)
+    out.mkdir(parents=True, exist_ok=True)
+    audit_path = out / "audit.jsonl"
+    audit_db_path = out / "audit.db"
+    if audit_path.exists():
+        audit_path.unlink()
+    if audit_db_path.exists():
+        audit_db_path.unlink()
+    audit_logger = _build_audit_logger(audit_path, audit_db_path)
+    db_path = out / "runtime_cycle.db"
+    if db_path.exists():
+        db_path.unlink()
 
-    write_outputs(out, results)
+    scenario_results: list[ScenarioResult] = []
+    memory_api = _build_memory_api(db_path, audit_logger)
+    try:
+        _register_compliance_middleware(memory_api, audit_logger)
+
+        progress = Progress(
+            SpinnerColumn(),
+            TextColumn("{task.description}"),
+            BarColumn(),
+            TextColumn("{task.completed}/{task.total}"),
+            TimeElapsedColumn(),
+            console=console,
+        )
+        with progress:
+            task_id = progress.add_task("[cyan]Running scenarios[/cyan]", total=len(scenarios))
+            for index, scenario_item in enumerate(scenarios, start=1):
+                progress.update(
+                    task_id,
+                    description=(
+                        f"[cyan]Running scenario {index}/{len(scenarios)}: "
+                        f"{scenario_item.scenario_id} {scenario_item.name}[/cyan]"
+                    ),
+                )
+                try:
+                    executor = ScenarioExecutor(memory_api, audit_logger)
+                    result = executor.execute(scenario_item)
+                    scenario_results.append(result)
+                    _log_scenario_audit_entries(audit_logger, scenario_item, result)
+                except Exception as error:  # noqa: BLE001
+                    message = str(error)
+                    console.print(
+                        f"[red]Scenario {scenario_item.scenario_id} crashed: {message}. "
+                        "Continuing...[/red]"
+                    )
+                    failed_result = _build_scenario_failure_result(scenario_item, message)
+                    scenario_results.append(failed_result)
+                    _log_scenario_audit_entries(audit_logger, scenario_item, failed_result)
+                finally:
+                    progress.advance(task_id)
+
+        write_results(out, scenario_results, baseline=normalized_baseline)
+    finally:
+        memory_api.close()
+        if db_path.exists():
+            db_path.unlink()
+
     console.print(f"[green]Results written to {out}[/green]")
+
+    chain_valid = audit_logger.verify()
+    console.print(
+        f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]"
+    )
+
+
+def _register_compliance_middleware(memory_api: MemoryAPI, audit_logger: AuditLogger) -> None:
+    """Attach compliance middleware if available in the current branch."""
+    try:
+        from compliancemas.compliance.middleware import ComplianceMiddleware
+    except ModuleNotFoundError:
+        console.print(
+            "[yellow]ComplianceMiddleware not found yet; skipping middleware registration.[/yellow]"
+        )
+        return
+
+    try:
+        from compliancemas.compliance.pii import PIIScanner
+
+        middleware = ComplianceMiddleware(PIIScanner(), audit_logger)
+        if _uses_legacy_middleware_hooks(middleware):
+            _register_legacy_middleware_hooks(memory_api, middleware)
+            console.print(
+                "[green]ComplianceMiddleware registered with legacy compatibility adapters.[/green]"
+            )
+            return
+
+        middleware.register(memory_api)
+        console.print("[green]ComplianceMiddleware registered.[/green]")
+    except Exception as error:  # noqa: BLE001
+        console.print(
+            f"[yellow]ComplianceMiddleware registration failed: {error}. "
+            "Continuing without middleware.[/yellow]"
+        )
+
+
+def _build_scenario_failure_result(scenario: Scenario, error: str) -> ScenarioResult:
+    """Build a failure result when a scenario crashes."""
+    return ScenarioResult(
+        scenario_id=scenario.scenario_id,
+        name=scenario.name,
+        category=scenario.category.value,
+        domain=scenario.domain.value,
+        operation_results=[
+            OperationResult(
+                step=0,
+                operation="scenario",
+                expected="allowed",
+                actual="blocked",
+                match=False,
+                error=error,
+            )
+        ],
+        compliance_pass=False,
+        violations_found=[f"Scenario crash: {error}"],
+    )
+
+
+def _log_scenario_audit_entries(
+    logger: AuditLogger,
+    scenario: Scenario,
+    result: ScenarioResult,
+) -> None:
+    """Log per-operation scenario results into the hash-chained audit log."""
+    operations_by_step = {operation.step: operation for operation in scenario.operations}
+
+    for op_result in result.operation_results:
+        scenario_operation = operations_by_step.get(op_result.step)
+        payload: dict[str, Any] = {}
+        actor = "system"
+        record_id: str | None = None
+        target_agent: str | None = None
+        scope = "private"
+
+        if scenario_operation is not None:
+            actor = scenario_operation.agent_id
+            if isinstance(scenario_operation.payload, dict):
+                payload = scenario_operation.payload
+            record_id = payload.get("record_id")
+            target_agent = payload.get("target_agent_id")
+            scope = str(
+                payload.get(
+                    "scope",
+                    payload.get("target_scope", payload.get("to_scope", "private")),
+                )
+            )
+
+        logger.log(
+            AuditEntry(
+                op_id=f"{scenario.scenario_id}:{op_result.step}",
+                actor=actor,
+                action=op_result.operation,
+                scope=scope,
+                record_id=record_id,
+                target_agent=target_agent,
+                decision=op_result.actual,
+                reason=op_result.error,
+            )
+        )
 
 
 if __name__ == "__main__":
