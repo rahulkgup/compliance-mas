@@ -374,9 +374,7 @@ def test_shared_delete_by_user_id(api):
     record1 = MemoryRecord(
         record_id="s1", agent_id="a1", payload={"user_id": "u1", "data": "alpha"}
     )
-    record2 = MemoryRecord(
-        record_id="s2", agent_id="a1", payload={"user_id": "u2", "data": "beta"}
-    )
+    record2 = MemoryRecord(record_id="s2", agent_id="a1", payload={"user_id": "u2", "data": "beta"})
     api.store(record1, scope="shared")
     api.store(record2, scope="shared")
 
@@ -393,9 +391,7 @@ def test_shared_delete_by_user_id(api):
 
 def test_shared_search_with_access_control(api):
     """Shared search respects requester_role when provided."""
-    record = MemoryRecord(
-        record_id="s3", agent_id="a1", payload={"report": "quarterly earnings"}
-    )
+    record = MemoryRecord(record_id="s3", agent_id="a1", payload={"report": "quarterly earnings"})
     api.store(record, scope="shared", access={"roles": ["analyst"]})
 
     results = api.search("a1", "quarterly", scope="shared", requester_role="analyst")
@@ -407,9 +403,7 @@ def test_shared_search_with_access_control(api):
 
 def test_shared_search_owner_always_sees_own_records(api):
     """The owning agent can retrieve their shared records regardless of role restriction."""
-    record = MemoryRecord(
-        record_id="s4", agent_id="a1", payload={"note": "restricted note"}
-    )
+    record = MemoryRecord(record_id="s4", agent_id="a1", payload={"note": "restricted note"})
     api.store(record, scope="shared", access={"roles": ["admin"]})
 
     results = api.search(
