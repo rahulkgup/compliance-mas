@@ -68,6 +68,14 @@ def test_retrieve_with_access_control(store):
     )
     assert len(results) == 0
 
+    # Filtering by specific record_id returns only that record
+    results = store.retrieve(
+        MemoryQuery(agent_id="a1", record_id="r1"),
+        requester_role="triage_agent",
+    )
+    assert len(results) == 1
+    assert results[0].record_id == "r1"
+
 
 def test_retrieve_without_access_control(store):
     """Test retrieval without access control (None role)."""
@@ -93,7 +101,7 @@ def test_unrestricted_access(store):
         payload={"data": "public"},
     )
 
-    # Store without access restrictions
+    # Store without access restrictions (empty dict)
     store.store(record, access_scope={})
 
     # Any role should have access
@@ -101,6 +109,13 @@ def test_unrestricted_access(store):
         MemoryQuery(agent_id="a1"),
         requester_role="any_role",
     )
+    assert len(results) == 1
+
+    # Explicit empty lists for roles and agents also grants access
+    record2 = MemoryRecord(record_id="r2", agent_id="a1", payload={"data": "also public"})
+    store.store(record2, access_scope={"roles": [], "agents": []})
+
+    results = store.retrieve(MemoryQuery(agent_id="a1", record_id="r2"), requester_role="any_role")
     assert len(results) == 1
 
 
@@ -302,3 +317,137 @@ def test_pii_metadata(store):
     assert len(results) == 1
     assert results[0].pii_detected is True
     assert results[0].pii_types == ["SSN"]
+
+
+# ── Delete by user_id — GDPR forget path ─────────────────────────
+
+
+def test_delete_by_user_id_removes_matching_records(store):
+    """delete() with user_id removes all shared records whose payload contains that user_id."""
+    from compliancemas.memory.models import DeleteRequest
+
+    record1 = MemoryRecord(record_id="r1", agent_id="a1", payload={"user_id": "u1", "data": "x"})
+    record2 = MemoryRecord(record_id="r2", agent_id="a1", payload={"user_id": "u1", "data": "y"})
+    record3 = MemoryRecord(record_id="r3", agent_id="a1", payload={"user_id": "u2", "data": "z"})
+    store.store(record1)
+    store.store(record2)
+    store.store(record3)
+
+    ok = store.delete(DeleteRequest(agent_id="a1", user_id="u1"))
+    assert ok is True
+
+    remaining = store.retrieve(MemoryQuery(agent_id="a1"))
+    assert len(remaining) == 1
+    assert remaining[0].record_id == "r3"
+
+
+def test_delete_by_user_id_no_match_returns_false(store):
+    """delete() with user_id returns False when no shared records contain that user_id."""
+    from compliancemas.memory.models import DeleteRequest
+
+    record = MemoryRecord(record_id="r1", agent_id="a1", payload={"user_id": "u2", "data": "x"})
+    store.store(record)
+
+    ok = store.delete(DeleteRequest(agent_id="a1", user_id="u_nonexistent"))
+    assert ok is False
+
+
+def test_delete_all_records_for_agent(store):
+    """delete() with only agent_id removes all shared records for that agent."""
+    from compliancemas.memory.models import DeleteRequest
+
+    record1 = MemoryRecord(record_id="r1", agent_id="a1", payload={"data": "x"})
+    record2 = MemoryRecord(record_id="r2", agent_id="a1", payload={"data": "y"})
+    record3 = MemoryRecord(record_id="r3", agent_id="a2", payload={"data": "z"})
+    store.store(record1)
+    store.store(record2)
+    store.store(record3)
+
+    ok = store.delete(DeleteRequest(agent_id="a1"))
+    assert ok is True
+
+    assert store.retrieve(MemoryQuery(agent_id="a1")) == []
+    assert len(store.retrieve(MemoryQuery(agent_id="a2"))) == 1
+
+
+# ── Search ────────────────────────────────────────────────────────
+
+
+def test_search_matches_payload(store):
+    """search() returns records whose payload matches the query string."""
+    record1 = MemoryRecord(record_id="r1", agent_id="a1", payload={"note": "patient discharge"})
+    record2 = MemoryRecord(record_id="r2", agent_id="a1", payload={"note": "billing update"})
+    store.store(record1)
+    store.store(record2)
+
+    results = store.search("a1", "discharge")
+    assert len(results) == 1
+    assert results[0].record_id == "r1"
+
+
+def test_search_no_match_returns_empty(store):
+    """search() returns empty list when nothing matches."""
+    record = MemoryRecord(record_id="r1", agent_id="a1", payload={"note": "billing update"})
+    store.store(record)
+
+    results = store.search("a1", "nonexistent_term")
+    assert results == []
+
+
+def test_search_filters_expired_records(store):
+    """search() excludes records whose TTL has elapsed."""
+    active = MemoryRecord(
+        record_id="r1",
+        agent_id="a1",
+        payload={"note": "active note"},
+        expires_at=datetime.now(UTC) + timedelta(hours=1),
+    )
+    expired = MemoryRecord(
+        record_id="r2",
+        agent_id="a1",
+        payload={"note": "expired note"},
+        expires_at=datetime.now(UTC) - timedelta(hours=1),
+    )
+    store.store(active)
+    store.store(expired)
+
+    results = store.search("a1", "note")
+    assert len(results) == 1
+    assert results[0].record_id == "r1"
+
+
+def test_search_respects_requester_role(store):
+    """search() with requester_role blocks records whose scope excludes that role."""
+    record = MemoryRecord(record_id="r1", agent_id="a1", payload={"note": "sensitive"})
+    store.store(record, access_scope={"roles": ["doctor"]})
+
+    results = store.search("a1", "sensitive", requester_role="doctor")
+    assert len(results) == 1
+
+    results = store.search("a1", "sensitive", requester_role="billing")
+    assert len(results) == 0
+
+
+def test_search_owner_bypasses_role_restriction(store):
+    """search() grants access to the record owner regardless of role restrictions."""
+    record = MemoryRecord(record_id="r1", agent_id="a1", payload={"note": "private note"})
+    store.store(record, access_scope={"roles": ["admin"]})
+
+    results = store.search("a1", "private", requester_role="nurse", requester_id="a1")
+    assert len(results) == 1
+
+
+# ── _check_access: agent-based allow ─────────────────────────────
+
+
+def test_check_access_agent_in_allowed_agents(store):
+    """Access is granted when the requester's agent_id is in the allowed agents list."""
+    record = MemoryRecord(record_id="r1", agent_id="a1", payload={"x": 1})
+    store.store(record, access_scope={"agents": ["agent_b"]})
+
+    results = store.retrieve(
+        MemoryQuery(agent_id="a1"),
+        requester_role="unknown_role",
+        requester_id="agent_b",
+    )
+    assert len(results) == 1

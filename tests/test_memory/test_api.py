@@ -199,6 +199,19 @@ def test_search_private(api):
     assert len(results) == 0
 
 
+def test_search_shared(api):
+    record = MemoryRecord(record_id="r10s", agent_id="a1", payload={"note": "shared content"})
+    api.store(record, scope="shared")
+
+    results = api.search("a1", "shared content", scope="shared")
+    assert len(results) == 1
+
+
+def test_search_invalid_scope_raises(api):
+    with pytest.raises(ValueError, match="Invalid scope"):
+        api.search("a1", "query", scope="invalid")
+
+
 # ── Error handling ───────────────────────────────────────
 
 
@@ -333,3 +346,131 @@ def test_blocked_store_is_logged_in_audit(tmp_path):
     assert entries[0].reason == "no stores allowed"
     assert logger.verify()
     blocked_api.close()
+
+
+# ── Pre-share hook ────────────────────────────────────────────────
+
+
+def test_pre_share_hook_blocks(api):
+    """A pre-share hook that returns blocked raises PermissionError."""
+
+    def deny_share(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason="sharing not permitted")
+
+    api.add_pre_share_hook(deny_share)
+
+    record = MemoryRecord(record_id="r30", agent_id="a1", payload={"x": 1})
+    api.store(record, scope="shared")
+
+    with pytest.raises(PermissionError, match="blocked"):
+        api.share(ShareRequest(record_id="r30", source_agent_id="a1", target_agent_id="a2"))
+
+
+# ── Shared store — delete by user_id ─────────────────────────────
+
+
+def test_shared_delete_by_user_id(api):
+    """delete() propagates GDPR user_id deletion into the shared store."""
+    record1 = MemoryRecord(
+        record_id="s1", agent_id="a1", payload={"user_id": "u1", "data": "alpha"}
+    )
+    record2 = MemoryRecord(
+        record_id="s2", agent_id="a1", payload={"user_id": "u2", "data": "beta"}
+    )
+    api.store(record1, scope="shared")
+    api.store(record2, scope="shared")
+
+    ok = api.delete(DeleteRequest(agent_id="a1", user_id="u1"))
+    assert ok is True
+
+    remaining = api.retrieve(MemoryQuery(agent_id="a1"), scope="shared")
+    assert len(remaining) == 1
+    assert remaining[0].record_id == "s2"
+
+
+# ── Shared store — search ─────────────────────────────────────────
+
+
+def test_shared_search_with_access_control(api):
+    """Shared search respects requester_role when provided."""
+    record = MemoryRecord(
+        record_id="s3", agent_id="a1", payload={"report": "quarterly earnings"}
+    )
+    api.store(record, scope="shared", access={"roles": ["analyst"]})
+
+    results = api.search("a1", "quarterly", scope="shared", requester_role="analyst")
+    assert len(results) == 1
+
+    results = api.search("a1", "quarterly", scope="shared", requester_role="intern")
+    assert len(results) == 0
+
+
+def test_shared_search_owner_always_sees_own_records(api):
+    """The owning agent can retrieve their shared records regardless of role restriction."""
+    record = MemoryRecord(
+        record_id="s4", agent_id="a1", payload={"note": "restricted note"}
+    )
+    api.store(record, scope="shared", access={"roles": ["admin"]})
+
+    results = api.search(
+        "a1", "restricted", scope="shared", requester_role="intern", requester_id="a1"
+    )
+    assert len(results) == 1
+
+
+# ── Multi-hook loop-continuation branches ────────────────────────
+
+
+def test_two_pre_store_hooks_both_allow(api):
+    """Two allowing pre-store hooks both run, exercising the loop-continue branch."""
+    log: list[int] = []
+
+    api.add_pre_store_hook(lambda _ctx: (log.append(1), HookResult(decision="allowed"))[1])
+    api.add_pre_store_hook(lambda _ctx: (log.append(2), HookResult(decision="allowed"))[1])
+
+    record = MemoryRecord(record_id="r40", agent_id="a1", payload={"x": 1})
+    api.store(record, scope="private")
+
+    assert log == [1, 2]
+
+
+def test_two_pre_retrieve_hooks_both_allow(api):
+    """Two allowing pre-retrieve hooks both run, exercising the loop-continue branch."""
+    log: list[int] = []
+
+    api.add_pre_retrieve_hook(lambda _ctx: (log.append(1), HookResult(decision="allowed"))[1])
+    api.add_pre_retrieve_hook(lambda _ctx: (log.append(2), HookResult(decision="allowed"))[1])
+
+    record = MemoryRecord(record_id="r41", agent_id="a1", payload={"x": 1})
+    api.store(record, scope="private")
+    api.retrieve(MemoryQuery(agent_id="a1"), scope="private")
+
+    assert log == [1, 2]
+
+
+def test_two_pre_share_hooks_both_allow(api):
+    """Two allowing pre-share hooks both run, exercising the loop-continue branch."""
+    log: list[int] = []
+
+    api.add_pre_share_hook(lambda _ctx: (log.append(1), HookResult(decision="allowed"))[1])
+    api.add_pre_share_hook(lambda _ctx: (log.append(2), HookResult(decision="allowed"))[1])
+
+    record = MemoryRecord(record_id="r42", agent_id="a1", payload={"x": 1})
+    api.store(record, scope="shared")
+    api.share(ShareRequest(record_id="r42", source_agent_id="a1", target_agent_id="a2"))
+
+    assert log == [1, 2]
+
+
+def test_two_pre_delete_hooks_both_allow(api):
+    """Two allowing pre-delete hooks both run, exercising the loop-continue branch."""
+    log: list[int] = []
+
+    api.add_pre_delete_hook(lambda _ctx: (log.append(1), HookResult(decision="allowed"))[1])
+    api.add_pre_delete_hook(lambda _ctx: (log.append(2), HookResult(decision="allowed"))[1])
+
+    record = MemoryRecord(record_id="r43", agent_id="a1", payload={"x": 1})
+    api.store(record, scope="private")
+    api.delete(DeleteRequest(agent_id="a1", record_id="r43"))
+
+    assert log == [1, 2]
