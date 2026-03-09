@@ -126,7 +126,7 @@ def test_ttl_filtering(store):
     expired_record = MemoryRecord(
         record_id="r1",
         agent_id="a1",
-        payload={"x": 1},
+        payload={"data": "stale"},
         expires_at=datetime.now(UTC) - timedelta(hours=1),
     )
     store.store(expired_record)
@@ -135,7 +135,7 @@ def test_ttl_filtering(store):
     active_record = MemoryRecord(
         record_id="r2",
         agent_id="a1",
-        payload={"x": 2},
+        payload={"data": "fresh"},
         expires_at=datetime.now(UTC) + timedelta(hours=1),
     )
     store.store(active_record)
@@ -148,6 +148,11 @@ def test_ttl_filtering(store):
     # Include expired records
     results = store.retrieve(MemoryQuery(agent_id="a1", include_expired=True))
     assert len(results) == 2
+
+    # search() also excludes expired records
+    results = store.search("a1", "data")
+    assert len(results) == 1
+    assert results[0].record_id == "r2"
 
 
 def test_delete_specific_record(store):
