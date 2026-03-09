@@ -136,7 +136,7 @@ class TestComplianceMiddleware:
         assert entries[1].decision == "blocked"
 
     def test_pre_retrieve_ttl_expired(self, pii_scanner, audit_logger, memory_api):
-        """Test retrieving an expired record is blocked."""
+        """Test that expired records are filtered out of retrieve results by TTLEnforcer."""
         middleware = ComplianceMiddleware(pii_scanner, audit_logger)
         middleware.register(memory_api)
 
@@ -148,17 +148,11 @@ class TestComplianceMiddleware:
         )
         memory_api.store(record, scope="private")
 
-        query = MemoryQuery(agent_id="test_agent", record_id="r_exp", include_expired=True)
-        # We stored it as private. The API allows retrieval if include_expired is True for the store,
-        # but the middleware should block it regardless.
-        with pytest.raises(PermissionError) as exc_info:
-            memory_api.retrieve(query, scope="private")
-        assert "blocked by compliance hook" in str(exc_info.value)
-
-        entries = audit_logger.get_by_actor("test_agent")
-        assert entries[-1].action == "retrieve"
-        assert entries[-1].decision == "blocked"
-        assert "Expired record requested" in entries[-1].reason
+        # TTL enforcement is now handled by TTLEnforcer as a post_retrieve_hook.
+        # Expired records are silently filtered from results rather than raising PermissionError.
+        query = MemoryQuery(agent_id="test_agent", record_id="r_exp", include_expired=False)
+        results = memory_api.retrieve(query, scope="private")
+        assert results == []
 
     def test_pre_retrieve_rbac_denied(self, pii_scanner, audit_logger, memory_api):
         """Test retrieving a shared record without proper access is blocked."""

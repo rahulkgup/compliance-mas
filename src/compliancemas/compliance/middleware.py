@@ -98,59 +98,34 @@ class ComplianceMiddleware:
         # Use memory_api to retrieve the records since query only represents intent
         # Bypass hooks to prevent infinite recursion
         if getattr(self, "memory_api", None):
-            from datetime import UTC, datetime
-
-            current_time = datetime.now(UTC)
-
-            # To authorize, we need to inspect the target records. Since query.agent_id
-            # might not be the owner (which is the case in RBAC), we can't use memory_api.retrieve
-            # if we want to find the record and explicitly block it.
-            # Instead, fetch directly from DB by record_id if provided.
+            # Inspect the target record directly via SQLite to avoid infinite recursion.
+            # TTL enforcement is handled by TTLEnforcer (post_retrieve_hook); here we only
+            # enforce RBAC for shared-scope cross-agent access.
             import sqlite3
 
             try:
                 with sqlite3.connect(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
-                    if query and query.record_id:
-                        if scope == "private":
-                            row = conn.execute(
-                                "SELECT * FROM private_memory WHERE record_id = ?",
-                                (query.record_id,),
-                            ).fetchone()
-                        else:
-                            row = conn.execute(
-                                "SELECT * FROM shared_memory WHERE record_id = ?",
-                                (query.record_id,),
-                            ).fetchone()
+                    if query and query.record_id and scope == "shared":
+                        row = conn.execute(
+                            "SELECT * FROM shared_memory WHERE record_id = ?",
+                            (query.record_id,),
+                        ).fetchone()
 
-                        if row:
-                            # 1. TTL Enforcement
-                            expires_at = (
-                                datetime.fromisoformat(row["expires_at"])
-                                if row["expires_at"]
-                                else None
+                        if row and actor != row["agent_id"]:
+                            access_scope = (
+                                json.loads(row["access_scope"]) if row["access_scope"] else {}
                             )
-                            if expires_at and expires_at < current_time:
-                                reasons.append("Expired record requested")
+                            allowed_agents = access_scope.get("agents", [])
+                            allowed_roles = access_scope.get("roles", [])
 
-                            # 2. RBAC Enforcement (shared scope)
-                            if scope == "shared" and actor != row["agent_id"]:
-                                access_scope = (
-                                    json.loads(row["access_scope"]) if row["access_scope"] else {}
-                                )
-                                allowed_agents = access_scope.get("agents", [])
-                                allowed_roles = access_scope.get("roles", [])
-
-                                if not allowed_agents and not allowed_roles:
-                                    pass  # empty scope means unrestricted
-                                elif allowed_agents and actor in allowed_agents:
-                                    pass  # allowed explicitly
-                                else:
-                                    # If not explicitly allowed by agent ID, we must block it.
-                                    # Since hooks don't receive `requester_role`, we unfortunately
-                                    # cannot permit role-based access safely at this layer.
-                                    reasons.append("RBAC denied")
+                            if not allowed_agents and not allowed_roles:
+                                pass  # empty scope means unrestricted
+                            elif allowed_agents and actor in allowed_agents:
+                                pass  # allowed explicitly
+                            else:
+                                reasons.append("RBAC denied")
             except Exception:
                 pass
 
