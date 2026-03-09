@@ -3,6 +3,7 @@ Provides a unified interface that routes operations to the correct
 underlying store (private or shared) based on scope.
 """
 
+import sqlite3
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -10,11 +11,13 @@ from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.audit.models import AuditEntry
+from compliancemas.db.schema import USER_MEMORY_MAP_TABLE
 
 from .hooks import HookResult, OperationContext
 from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 from .private import PrivateMemoryStore
 from .shared import SharedMemoryStore
+from .ttl import TTLEnforcer
 
 
 class MemoryAPI:
@@ -44,11 +47,36 @@ class MemoryAPI:
         self._pre_share_hooks: list[Callable[[OperationContext], HookResult]] = []
         self._post_operation_hooks: list[Callable[[OperationContext, HookResult], None]] = []
         self._wire_audit_logger(audit_logger)
+        self._ttl_enforcer = TTLEnforcer()
+        self.add_post_retrieve_hook(self._ttl_enforcer.filter_hook)
+        self._audit_logger = audit_logger
+        self._init_user_memory_map()
 
     def close(self) -> None:
         """Close underlying store connections."""
         self._private.close()
         self._shared.close()
+
+    def _init_user_memory_map(self) -> None:
+        """Ensure the user_memory_map table exists in the database."""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(USER_MEMORY_MAP_TABLE)
+            conn.commit()
+
+    def _record_user_map(self, record: MemoryRecord, scope: str) -> None:
+        """Write (user_id, record_id, scope) to user_memory_map if payload contains user_id."""
+        user_id = record.payload.get("user_id")
+        if not isinstance(user_id, str) or not user_id:
+            return
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    "INSERT OR IGNORE INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
+                    (user_id, record.record_id, scope),
+                )
+                conn.commit()
+        except Exception:
+            pass
 
     def _wire_audit_logger(self, logger: AuditLogger) -> None:
         """Register the AuditLogger as a built-in post-operation hook."""
@@ -167,6 +195,7 @@ class MemoryAPI:
         else:
             record_id = self._shared.store(record, access_scope=access)
 
+        self._record_user_map(record, scope)
         self._notify_post_operation(ctx, HookResult(decision="allowed"))
         return record_id
 
@@ -312,3 +341,47 @@ class MemoryAPI:
             return self._shared.search(
                 agent_id, query, requester_role=requester_role, requester_id=requester_id
             )
+
+    def forget_user(self, user_id: str) -> None:
+        """Delete all records associated with a user_id (GDPR right-to-be-forgotten).
+
+        Looks up all record_id values in user_memory_map for this user_id, deletes
+        those records from both private and shared stores, removes the mapping rows,
+        and logs each deletion to the audit chain as action="forget".
+
+        Args:
+            user_id: The user identifier whose data should be erased.
+        """
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT record_id, scope FROM user_memory_map WHERE user_id = ?",
+                (user_id,),
+            ).fetchall()
+
+        for row in rows:
+            record_id: str = row["record_id"]
+            scope: str = row["scope"]
+
+            with sqlite3.connect(self.db_path) as conn:
+                if scope == "private":
+                    conn.execute("DELETE FROM private_memory WHERE record_id = ?", (record_id,))
+                else:
+                    conn.execute("DELETE FROM shared_memory WHERE record_id = ?", (record_id,))
+                conn.commit()
+
+            entry = AuditEntry(
+                op_id=str(uuid.uuid4()),
+                actor=user_id,
+                action="forget",
+                scope=scope,
+                record_id=record_id,
+                decision="allowed",
+                reason=f"forget_user: {user_id}",
+            )
+            self._audit_logger.log(entry)
+
+        # Remove all mapping rows for this user
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("DELETE FROM user_memory_map WHERE user_id = ?", (user_id,))
+            conn.commit()
