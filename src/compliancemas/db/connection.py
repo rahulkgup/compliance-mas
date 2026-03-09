@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from .schema import ALL_SCHEMA_STATEMENTS
@@ -34,8 +36,14 @@ def init_db(db_path: str | Path = "memory.db") -> sqlite3.Connection:
     return connection
 
 
-def get_connection(db_path: Path) -> sqlite3.Connection:
+@contextmanager
+def get_connection(db_path: Path) -> Iterator[sqlite3.Connection]:
     """
     Create and return a SQLite connection for the given database path.
+    The connection is closed when exiting the context manager.
     """
-    return sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path)
+    try:
+        yield conn
+    finally:
+        conn.close()
