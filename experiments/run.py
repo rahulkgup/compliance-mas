@@ -253,50 +253,50 @@ def run(
     scenario_results: list[ScenarioResult] = []
 
     progress = Progress(
-            SpinnerColumn(),
-            TextColumn("{task.description}"),
-            BarColumn(),
-            TextColumn("{task.completed}/{task.total}"),
-            TimeElapsedColumn(),
-            console=console,
-        )
-        with progress:
-            task_id = progress.add_task("[cyan]Running scenarios[/cyan]", total=len(scenarios))
-            for index, scenario_item in enumerate(scenarios, start=1):
-                progress.update(
-                    task_id,
-                    description=(
-                        f"[cyan]Running scenario {index}/{len(scenarios)}: "
-                        f"{scenario_item.scenario_id} {scenario_item.name}[/cyan]"
-                    ),
+        SpinnerColumn(),
+        TextColumn("{task.description}"),
+        BarColumn(),
+        TextColumn("{task.completed}/{task.total}"),
+        TimeElapsedColumn(),
+        console=console,
+    )
+    with progress:
+        task_id = progress.add_task("[cyan]Running scenarios[/cyan]", total=len(scenarios))
+        for index, scenario_item in enumerate(scenarios, start=1):
+            progress.update(
+                task_id,
+                description=(
+                    f"[cyan]Running scenario {index}/{len(scenarios)}: "
+                    f"{scenario_item.scenario_id} {scenario_item.name}[/cyan]"
+                ),
+            )
+
+            db_path = out / f"runtime_{scenario_item.scenario_id}.db"
+            if db_path.exists():
+                db_path.unlink()
+
+            memory_api = _build_memory_api(db_path, audit_logger)
+            try:
+                _register_compliance_middleware(memory_api, audit_logger)
+
+                executor = ScenarioExecutor(memory_api, audit_logger)
+                result = executor.execute(scenario_item)
+                scenario_results.append(result)
+            except Exception as error:  # noqa: BLE001
+                message = str(error)
+                console.print(
+                    f"[red]Scenario {scenario_item.scenario_id} crashed: {message}. "
+                    "Continuing...[/red]"
                 )
-                
-                db_path = out / f"runtime_{scenario_item.scenario_id}.db"
+                failed_result = _build_scenario_failure_result(scenario_item, message)
+                scenario_results.append(failed_result)
+            finally:
+                memory_api.close()
                 if db_path.exists():
                     db_path.unlink()
-                
-                memory_api = _build_memory_api(db_path, audit_logger)
-                try:
-                    _register_compliance_middleware(memory_api, audit_logger)
-                    
-                    executor = ScenarioExecutor(memory_api, audit_logger)
-                    result = executor.execute(scenario_item)
-                    scenario_results.append(result)
-                except Exception as error:  # noqa: BLE001
-                    message = str(error)
-                    console.print(
-                        f"[red]Scenario {scenario_item.scenario_id} crashed: {message}. "
-                        "Continuing...[/red]"
-                    )
-                    failed_result = _build_scenario_failure_result(scenario_item, message)
-                    scenario_results.append(failed_result)
-                finally:
-                    memory_api.close()
-                    if db_path.exists():
-                        db_path.unlink()
-                    progress.advance(task_id)
+                progress.advance(task_id)
 
-        write_results(out, scenario_results, baseline=normalized_baseline)
+    write_results(out, scenario_results, baseline=normalized_baseline)
 
     console.print(f"[green]Results written to {out}[/green]")
 
