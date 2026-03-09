@@ -72,4 +72,3 @@ def test_load_scenario_parses_valid_file() -> None:
     assert scenario.scenario_id == "s006"
     assert scenario.name
     assert len(scenario.operations) > 0
-
