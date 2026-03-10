@@ -20,10 +20,11 @@ class ComplianceMiddleware:
     All operations are logged to the audit system.
     """
 
-    def __init__(self, pii_scanner: PIIScanner, audit_logger: AuditLogger):
+    def __init__(self, pii_scanner: PIIScanner, audit_logger: AuditLogger, baseline_config=None):
         """Initialize with required compliance tools."""
         self.pii_scanner = pii_scanner
         self.audit_logger = audit_logger
+        self.config = baseline_config
 
     def register(self, memory_api: MemoryAPI) -> None:
         """Register middleware hooks with the memory API."""
@@ -48,7 +49,9 @@ class ComplianceMiddleware:
 
                 if pii_matches:
                     pii_types = sorted({m.type for m in pii_matches})
-                    # Add reason with pii types and also set the modified pii_found in the ctx? (Actually we can't set pii_found in HookResult easily so let's just stick to standard fields)
+                    # Check if PII detection is enabled in baseline config
+                    if self.config and hasattr(self.config, 'enable_pii_check') and not self.config.enable_pii_check:
+                        return HookResult(decision="allowed")
                     return HookResult(
                         decision="blocked", reason=f"PII detected: {', '.join(pii_types)}"
                     )
@@ -67,6 +70,10 @@ class ComplianceMiddleware:
         if pii_matches:
             # Extract unique PII types
             pii_types = sorted({m.type for m in pii_matches})
+
+            # Check if PII detection is enabled in baseline config
+            if self.config and hasattr(self.config, 'enable_pii_check') and not self.config.enable_pii_check:
+                return HookResult(decision="allowed")
 
             if scope == "shared":
                 # MemoryAPI expects HookResult(decision="blocked") to signify a blocked hook
@@ -113,7 +120,8 @@ class ComplianceMiddleware:
                             (query.record_id,),
                         ).fetchone()
 
-                        if row and actor != row["agent_id"]:
+                        if row and actor != row["agent_id"] and self.config and hasattr(self.config, 'enable_rbac') and self.config.enable_rbac:
+                            # RBAC Enforcement (shared scope)
                             access_scope = (
                                 json.loads(row["access_scope"]) if row["access_scope"] else {}
                             )
