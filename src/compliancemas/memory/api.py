@@ -468,9 +468,13 @@ class MemoryAPI:
                     continue
 
                 if scope == "private":
-                    cursor = conn.execute("DELETE FROM private_memory WHERE record_id = ?", (record_id,))
+                    cursor = conn.execute(
+                        "DELETE FROM private_memory WHERE record_id = ?", (record_id,)
+                    )
                 else:
-                    cursor = conn.execute("DELETE FROM shared_memory WHERE record_id = ?", (record_id,))
+                    cursor = conn.execute(
+                        "DELETE FROM shared_memory WHERE record_id = ?", (record_id,)
+                    )
                 deleted = cursor.rowcount > 0
                 conn.commit()
             if not deleted:
