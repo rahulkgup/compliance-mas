@@ -1,5 +1,6 @@
 """Tests for TTL enforcement and forget_user."""
 
+import sqlite3
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
@@ -184,6 +185,35 @@ def test_delete_clears_both_stores(api):
     assert instance.retrieve(MemoryQuery(agent_id="a1"), scope="shared") == []
 
 
+@pytest.mark.parametrize("scope", ["private", "shared"])
+def test_delete_removes_user_memory_map_rows(api, scope):
+    instance, _ = api
+    record_id = f"del_map_{scope}"
+    record = MemoryRecord(
+        record_id=record_id,
+        agent_id="a1",
+        payload={"user_id": "u_map", "data": "cleanup check"},
+    )
+    instance.store(record, scope=scope)
+
+    with sqlite3.connect(instance.db_path) as conn:
+        before = conn.execute(
+            "SELECT COUNT(*) FROM user_memory_map WHERE record_id = ? AND scope = ?",
+            (record_id, scope),
+        ).fetchone()[0]
+    assert before == 1
+
+    ok = instance.delete(DeleteRequest(agent_id="a1", record_id=record_id))
+    assert ok is True
+
+    with sqlite3.connect(instance.db_path) as conn:
+        after = conn.execute(
+            "SELECT COUNT(*) FROM user_memory_map WHERE record_id = ? AND scope = ?",
+            (record_id, scope),
+        ).fetchone()[0]
+    assert after == 0
+
+
 # ── forget_user lifecycle ─────────────────────────────────────────
 
 
@@ -267,6 +297,43 @@ def test_forget_user_no_records_is_noop(api):
     instance.forget_user("nobody")
     entries = audit_logger.get_by_action("forget")
     assert entries == []
+
+
+def test_forget_user_does_not_delete_reused_record_from_stale_mapping(api):
+    instance, _ = api
+    stale_user = "u_stale"
+    new_user = "u_new"
+    reused_record_id = "fu_reused_1"
+
+    with sqlite3.connect(instance.db_path) as conn:
+        conn.execute(
+            "INSERT INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
+            (stale_user, reused_record_id, "private"),
+        )
+        conn.commit()
+
+    record = MemoryRecord(
+        record_id=reused_record_id,
+        agent_id="a1",
+        payload={"user_id": new_user, "data": "must survive stale mapping"},
+    )
+    instance.store(record, scope="private")
+
+    instance.forget_user(stale_user)
+
+    results = instance.retrieve(
+        MemoryQuery(agent_id="a1", record_id=reused_record_id),
+        scope="private",
+    )
+    assert len(results) == 1
+    assert results[0].payload["user_id"] == new_user
+
+    with sqlite3.connect(instance.db_path) as conn:
+        stale_rows = conn.execute(
+            "SELECT COUNT(*) FROM user_memory_map WHERE user_id = ?",
+            (stale_user,),
+        ).fetchone()[0]
+    assert stale_rows == 0
 
 
 # ── Stress test ───────────────────────────────────────────────────

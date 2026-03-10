@@ -3,6 +3,7 @@ Provides a unified interface that routes operations to the correct
 underlying store (private or shared) based on scope.
 """
 
+import json
 import sqlite3
 import uuid
 from collections.abc import Callable
@@ -77,6 +78,101 @@ class MemoryAPI:
                 conn.commit()
         except Exception:
             pass
+
+    def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
+        """Return candidate (record_id, scope) rows that delete() may remove."""
+        candidates: set[tuple[str, str]] = set()
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            if request.record_id:
+                private_row = conn.execute(
+                    "SELECT record_id FROM private_memory WHERE agent_id = ? AND record_id = ?",
+                    (request.agent_id, request.record_id),
+                ).fetchone()
+                if private_row is not None:
+                    candidates.add((private_row["record_id"], "private"))
+
+                shared_row = conn.execute(
+                    "SELECT record_id FROM shared_memory WHERE agent_id = ? AND record_id = ?",
+                    (request.agent_id, request.record_id),
+                ).fetchone()
+                if shared_row is not None:
+                    candidates.add((shared_row["record_id"], "shared"))
+            elif request.user_id:
+                private_rows = conn.execute(
+                    "SELECT record_id, payload FROM private_memory WHERE agent_id = ?",
+                    (request.agent_id,),
+                ).fetchall()
+                for row in private_rows:
+                    if request.user_id in row["payload"]:
+                        candidates.add((row["record_id"], "private"))
+
+                shared_rows = conn.execute(
+                    "SELECT record_id, payload FROM shared_memory WHERE agent_id = ?",
+                    (request.agent_id,),
+                ).fetchall()
+                for row in shared_rows:
+                    if request.user_id in row["payload"]:
+                        candidates.add((row["record_id"], "shared"))
+            else:
+                private_rows = conn.execute(
+                    "SELECT record_id FROM private_memory WHERE agent_id = ?",
+                    (request.agent_id,),
+                ).fetchall()
+                for row in private_rows:
+                    candidates.add((row["record_id"], "private"))
+
+                shared_rows = conn.execute(
+                    "SELECT record_id FROM shared_memory WHERE agent_id = ?",
+                    (request.agent_id,),
+                ).fetchall()
+                for row in shared_rows:
+                    candidates.add((row["record_id"], "shared"))
+
+        return candidates
+
+    def _cleanup_user_map_for_deleted_records(self, candidates: set[tuple[str, str]]) -> None:
+        """Remove user_memory_map rows for candidates that no longer exist."""
+        if not candidates:
+            return
+
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                for record_id, scope in candidates:
+                    table_name = "private_memory" if scope == "private" else "shared_memory"
+                    still_exists = conn.execute(
+                        f"SELECT 1 FROM {table_name} WHERE record_id = ?",
+                        (record_id,),
+                    ).fetchone()
+                    if still_exists is None:
+                        conn.execute(
+                            "DELETE FROM user_memory_map WHERE record_id = ? AND scope = ?",
+                            (record_id, scope),
+                        )
+                conn.commit()
+        except Exception:
+            pass
+
+    def _record_belongs_to_user(
+        self, conn: sqlite3.Connection, table_name: str, record_id: str, user_id: str
+    ) -> bool:
+        """Check whether an existing record currently belongs to user_id."""
+        payload_row = conn.execute(
+            f"SELECT payload FROM {table_name} WHERE record_id = ?",
+            (record_id,),
+        ).fetchone()
+        if payload_row is None:
+            return False
+
+        try:
+            payload = json.loads(payload_row[0])
+        except (json.JSONDecodeError, TypeError):
+            return False
+
+        if not isinstance(payload, dict):
+            return False
+
+        return payload.get("user_id") == user_id
 
     def _wire_audit_logger(self, logger: AuditLogger) -> None:
         """Register the AuditLogger as a built-in post-operation hook."""
@@ -303,8 +399,10 @@ class MemoryAPI:
                 self._notify_post_operation(ctx, result)
                 raise PermissionError("Delete blocked by compliance hook.")
 
+        candidates = self._collect_delete_candidates(request)
         private_ok = self._private.delete(request)
         shared_ok = self._shared.delete(request)
+        self._cleanup_user_map_for_deleted_records(candidates)
         ok = private_ok or shared_ok
         self._notify_post_operation(ctx, HookResult(decision="allowed" if ok else "blocked"))
         return ok
@@ -362,13 +460,25 @@ class MemoryAPI:
         for row in rows:
             record_id: str = row["record_id"]
             scope: str = row["scope"]
+            deleted = False
 
             with sqlite3.connect(self.db_path) as conn:
+                table_name = "private_memory" if scope == "private" else "shared_memory"
+                if not self._record_belongs_to_user(conn, table_name, record_id, user_id):
+                    continue
+
                 if scope == "private":
-                    conn.execute("DELETE FROM private_memory WHERE record_id = ?", (record_id,))
+                    cursor = conn.execute(
+                        "DELETE FROM private_memory WHERE record_id = ?", (record_id,)
+                    )
                 else:
-                    conn.execute("DELETE FROM shared_memory WHERE record_id = ?", (record_id,))
+                    cursor = conn.execute(
+                        "DELETE FROM shared_memory WHERE record_id = ?", (record_id,)
+                    )
+                deleted = cursor.rowcount > 0
                 conn.commit()
+            if not deleted:
+                continue
 
             entry = AuditEntry(
                 op_id=str(uuid.uuid4()),
