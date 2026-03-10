@@ -2,6 +2,8 @@
 
 import json
 
+from typing import Any
+
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.memory.api import MemoryAPI
@@ -20,7 +22,7 @@ class ComplianceMiddleware:
     All operations are logged to the audit system.
     """
 
-    def __init__(self, pii_scanner: PIIScanner, audit_logger: AuditLogger, baseline_config=None):
+    def __init__(self, pii_scanner: PIIScanner, audit_logger: AuditLogger, baseline_config: Any = None) -> None:
         """Initialize with required compliance tools."""
         self.pii_scanner = pii_scanner
         self.audit_logger = audit_logger
