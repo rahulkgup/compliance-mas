@@ -49,7 +49,7 @@ class ComplianceMiddleware:
 
                 if pii_matches:
                     pii_types = sorted({m.type for m in pii_matches})
-                    # Check if PII detection is enabled in baseline config
+                    # Check if PII detection is enabled (default: enabled if no config)
                     if self.config and hasattr(self.config, 'enable_pii_check') and not self.config.enable_pii_check:
                         return HookResult(decision="allowed")
                     return HookResult(
@@ -71,7 +71,7 @@ class ComplianceMiddleware:
             # Extract unique PII types
             pii_types = sorted({m.type for m in pii_matches})
 
-            # Check if PII detection is enabled in baseline config
+            # Check if PII detection is enabled (default: enabled if no config)
             if self.config and hasattr(self.config, 'enable_pii_check') and not self.config.enable_pii_check:
                 return HookResult(decision="allowed")
 
@@ -120,20 +120,21 @@ class ComplianceMiddleware:
                             (query.record_id,),
                         ).fetchone()
 
-                        if row and actor != row["agent_id"] and self.config and hasattr(self.config, 'enable_rbac') and self.config.enable_rbac:
-                            # RBAC Enforcement (shared scope)
-                            access_scope = (
-                                json.loads(row["access_scope"]) if row["access_scope"] else {}
-                            )
-                            allowed_agents = access_scope.get("agents", [])
-                            allowed_roles = access_scope.get("roles", [])
+                        if row and actor != row["agent_id"]:
+                            # RBAC Enforcement (shared scope) - enforce if no config or if config enables it
+                            if not self.config or (hasattr(self.config, 'enable_rbac') and self.config.enable_rbac):
+                                access_scope = (
+                                    json.loads(row["access_scope"]) if row["access_scope"] else {}
+                                )
+                                allowed_agents = access_scope.get("agents", [])
+                                allowed_roles = access_scope.get("roles", [])
 
-                            if not allowed_agents and not allowed_roles:
-                                pass  # empty scope means unrestricted
-                            elif allowed_agents and actor in allowed_agents:
-                                pass  # allowed explicitly
-                            else:
-                                reasons.append("RBAC denied")
+                                if not allowed_agents and not allowed_roles:
+                                    pass  # empty scope means unrestricted
+                                elif allowed_agents and actor in allowed_agents:
+                                    pass  # allowed explicitly
+                                else:
+                                    reasons.append("RBAC denied")
             except Exception:
                 pass
 
