@@ -98,7 +98,7 @@ def test_scenario_isolation_no_duplicate_errors(temp_dir: Path) -> None:
 def test_baseline_none_vs_full_different_results(temp_dir: Path) -> None:
     """Test that different baselines produce different compliance results."""
     scenario_dir = Path("bench/scenarios")
-    
+
     results = {}
     for baseline in ["none", "full"]:
         out_dir = temp_dir / f"baseline_{baseline}"
@@ -114,13 +114,13 @@ def test_baseline_none_vs_full_different_results(temp_dir: Path) -> None:
             ],
         )
         assert result.exit_code == 0, f"Baseline {baseline} failed: {result.stdout}"
-        
+
         # Count compliance passes
         summary_path = out_dir / "summary.csv"
         with summary_path.open(encoding="utf-8", newline="") as file:
             rows = list(csv.DictReader(file))
             pass_count = sum(1 for row in rows if row["compliance_pass"] == "true")
             results[baseline] = pass_count
-    
+
     # Full baseline should enforce more checks than none baseline
     assert results["full"] >= results["none"], f"Full baseline ({results['full']}) should have >= passes than none baseline ({results['none']})"

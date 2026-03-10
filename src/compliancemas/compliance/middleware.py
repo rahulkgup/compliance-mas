@@ -120,9 +120,7 @@ class ComplianceMiddleware:
                             (query.record_id,),
                         ).fetchone()
 
-                        if row and actor != row["agent_id"]:
-                            # RBAC Enforcement (shared scope) - enforce if no config or if config enables it
-                            if not self.config or (hasattr(self.config, 'enable_rbac') and self.config.enable_rbac):
+                        if row and actor != row["agent_id"] and (not self.config or (hasattr(self.config, 'enable_rbac') and self.config.enable_rbac)):
                                 access_scope = (
                                     json.loads(row["access_scope"]) if row["access_scope"] else {}
                                 )
