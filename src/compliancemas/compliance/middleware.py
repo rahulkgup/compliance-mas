@@ -1,7 +1,6 @@
 """Compliance middleware for intercepting and auditing memory operations."""
 
 import json
-
 from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
