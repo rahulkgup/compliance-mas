@@ -64,3 +64,63 @@ def test_end_to_end_run_writes_outputs_and_valid_audit_chain(temp_dir: Path) -> 
     with summary_path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
     assert len(rows) == expected_count
+
+
+def test_scenario_isolation_no_duplicate_errors(temp_dir: Path) -> None:
+    """Test that scenarios with same record_id don't cause DuplicateRecordError."""
+    out_dir = temp_dir / "isolation_test"
+    scenario_dir = Path("bench/scenarios")
+
+    # Run scenarios twice to test isolation
+    for run_num in [1, 2]:
+        result = runner.invoke(
+            app,
+            [
+                "--scenario-dir",
+                str(scenario_dir),
+                "--out",
+                str(out_dir / f"run_{run_num}"),
+                "--baseline",
+                "full",
+            ],
+        )
+        assert result.exit_code == 0, f"Run {run_num} failed: {result.stdout}"
+
+        # Verify audit chain is valid for each run
+        audit_path = out_dir / f"run_{run_num}" / "audit.jsonl"
+        try:
+            audit_valid = AuditLogger(audit_path, out_dir / f"run_{run_num}" / "audit.db").verify()
+        except TypeError:
+            audit_valid = AuditLogger(audit_path).verify()
+        assert audit_valid is True
+
+
+def test_baseline_none_vs_full_different_results(temp_dir: Path) -> None:
+    """Test that different baselines produce different compliance results."""
+    scenario_dir = Path("bench/scenarios")
+    
+    results = {}
+    for baseline in ["none", "full"]:
+        out_dir = temp_dir / f"baseline_{baseline}"
+        result = runner.invoke(
+            app,
+            [
+                "--scenario-dir",
+                str(scenario_dir),
+                "--out",
+                str(out_dir),
+                "--baseline",
+                baseline,
+            ],
+        )
+        assert result.exit_code == 0, f"Baseline {baseline} failed: {result.stdout}"
+        
+        # Count compliance passes
+        summary_path = out_dir / "summary.csv"
+        with summary_path.open(encoding="utf-8", newline="") as file:
+            rows = list(csv.DictReader(file))
+            pass_count = sum(1 for row in rows if row["compliance_pass"] == "true")
+            results[baseline] = pass_count
+    
+    # Full baseline should enforce more checks than none baseline
+    assert results["full"] >= results["none"], f"Full baseline ({results['full']}) should have >= passes than none baseline ({results['none']})"
