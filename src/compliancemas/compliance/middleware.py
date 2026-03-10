@@ -21,7 +21,9 @@ class ComplianceMiddleware:
     All operations are logged to the audit system.
     """
 
-    def __init__(self, pii_scanner: PIIScanner, audit_logger: AuditLogger, baseline_config: Any = None) -> None:
+    def __init__(
+        self, pii_scanner: PIIScanner, audit_logger: AuditLogger, baseline_config: Any = None
+    ) -> None:
         """Initialize with required compliance tools."""
         self.pii_scanner = pii_scanner
         self.audit_logger = audit_logger
@@ -51,7 +53,11 @@ class ComplianceMiddleware:
                 if pii_matches:
                     pii_types = sorted({m.type for m in pii_matches})
                     # Check if PII detection is enabled (default: enabled if no config)
-                    if self.config and hasattr(self.config, 'enable_pii_check') and not self.config.enable_pii_check:
+                    if (
+                        self.config
+                        and hasattr(self.config, "enable_pii_check")
+                        and not self.config.enable_pii_check
+                    ):
                         return HookResult(decision="allowed")
                     return HookResult(
                         decision="blocked", reason=f"PII detected: {', '.join(pii_types)}"
@@ -73,7 +79,11 @@ class ComplianceMiddleware:
             pii_types = sorted({m.type for m in pii_matches})
 
             # Check if PII detection is enabled (default: enabled if no config)
-            if self.config and hasattr(self.config, 'enable_pii_check') and not self.config.enable_pii_check:
+            if (
+                self.config
+                and hasattr(self.config, "enable_pii_check")
+                and not self.config.enable_pii_check
+            ):
                 return HookResult(decision="allowed")
 
             if scope == "shared":
@@ -121,19 +131,26 @@ class ComplianceMiddleware:
                             (query.record_id,),
                         ).fetchone()
 
-                        if row and actor != row["agent_id"] and (not self.config or (hasattr(self.config, 'enable_rbac') and self.config.enable_rbac)):
-                                access_scope = (
-                                    json.loads(row["access_scope"]) if row["access_scope"] else {}
-                                )
-                                allowed_agents = access_scope.get("agents", [])
-                                allowed_roles = access_scope.get("roles", [])
+                        if (
+                            row
+                            and actor != row["agent_id"]
+                            and (
+                                not self.config
+                                or (hasattr(self.config, "enable_rbac") and self.config.enable_rbac)
+                            )
+                        ):
+                            access_scope = (
+                                json.loads(row["access_scope"]) if row["access_scope"] else {}
+                            )
+                            allowed_agents = access_scope.get("agents", [])
+                            allowed_roles = access_scope.get("roles", [])
 
-                                if not allowed_agents and not allowed_roles:
-                                    pass  # empty scope means unrestricted
-                                elif allowed_agents and actor in allowed_agents:
-                                    pass  # allowed explicitly
-                                else:
-                                    reasons.append("RBAC denied")
+                            if not allowed_agents and not allowed_roles:
+                                pass  # empty scope means unrestricted
+                            elif allowed_agents and actor in allowed_agents:
+                                pass  # allowed explicitly
+                            else:
+                                reasons.append("RBAC denied")
             except Exception:
                 pass
 
