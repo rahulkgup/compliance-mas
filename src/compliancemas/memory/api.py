@@ -76,8 +76,18 @@ class MemoryAPI:
                     (user_id, record.record_id, scope),
                 )
                 conn.commit()
-        except Exception:
-            pass
+        except Exception as exc:
+            self._audit_logger.log(
+                AuditEntry(
+                    op_id=str(uuid.uuid4()),
+                    actor=record.agent_id,
+                    action="store",
+                    scope=scope,
+                    record_id=record.record_id,
+                    decision="blocked",
+                    reason=f"user_memory_map write failed: {exc}",
+                )
+            )
 
     def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
         """Return candidate (record_id, scope) rows that delete() may remove."""
@@ -104,7 +114,11 @@ class MemoryAPI:
                     (request.agent_id,),
                 ).fetchall()
                 for row in private_rows:
-                    if request.user_id in row["payload"]:
+                    try:
+                        payload = json.loads(row["payload"])
+                    except (json.JSONDecodeError, TypeError):
+                        continue
+                    if isinstance(payload, dict) and payload.get("user_id") == request.user_id:
                         candidates.add((row["record_id"], "private"))
 
                 shared_rows = conn.execute(
@@ -112,7 +126,11 @@ class MemoryAPI:
                     (request.agent_id,),
                 ).fetchall()
                 for row in shared_rows:
-                    if request.user_id in row["payload"]:
+                    try:
+                        payload = json.loads(row["payload"])
+                    except (json.JSONDecodeError, TypeError):
+                        continue
+                    if isinstance(payload, dict) and payload.get("user_id") == request.user_id:
                         candidates.add((row["record_id"], "shared"))
             else:
                 private_rows = conn.execute(
@@ -150,8 +168,18 @@ class MemoryAPI:
                             (record_id, scope),
                         )
                 conn.commit()
-        except Exception:
-            pass
+        except Exception as exc:
+            self._audit_logger.log(
+                AuditEntry(
+                    op_id=str(uuid.uuid4()),
+                    actor="system",
+                    action="delete",
+                    scope="private",
+                    record_id=None,
+                    decision="blocked",
+                    reason=f"user_memory_map cleanup failed: {exc}",
+                )
+            )
 
     def _record_belongs_to_user(
         self, conn: sqlite3.Connection, table_name: str, record_id: str, user_id: str
@@ -404,7 +432,25 @@ class MemoryAPI:
         shared_ok = self._shared.delete(request)
         self._cleanup_user_map_for_deleted_records(candidates)
         ok = private_ok or shared_ok
-        self._notify_post_operation(ctx, HookResult(decision="allowed" if ok else "blocked"))
+
+        if not ok:
+            self._notify_post_operation(
+                ctx, HookResult(decision="allowed", reason="no matching records found")
+            )
+        else:
+            if private_ok:
+                self._notify_post_operation(
+                    OperationContext(
+                        operation="delete", agent_id=request.agent_id, scope="private"
+                    ),
+                    HookResult(decision="allowed"),
+                )
+            if shared_ok:
+                self._notify_post_operation(
+                    OperationContext(operation="delete", agent_id=request.agent_id, scope="shared"),
+                    HookResult(decision="allowed"),
+                )
+
         return ok
 
     def search(
@@ -450,6 +496,8 @@ class MemoryAPI:
         Args:
             user_id: The user identifier whose data should be erased.
         """
+        audit_entries: list[AuditEntry] = []
+
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -457,13 +505,11 @@ class MemoryAPI:
                 (user_id,),
             ).fetchall()
 
-        for row in rows:
-            record_id: str = row["record_id"]
-            scope: str = row["scope"]
-            deleted = False
-
-            with sqlite3.connect(self.db_path) as conn:
+            for row in rows:
+                record_id: str = row["record_id"]
+                scope: str = row["scope"]
                 table_name = "private_memory" if scope == "private" else "shared_memory"
+
                 if not self._record_belongs_to_user(conn, table_name, record_id, user_id):
                     continue
 
@@ -475,23 +521,22 @@ class MemoryAPI:
                     cursor = conn.execute(
                         "DELETE FROM shared_memory WHERE record_id = ?", (record_id,)
                     )
-                deleted = cursor.rowcount > 0
-                conn.commit()
-            if not deleted:
-                continue
 
-            entry = AuditEntry(
-                op_id=str(uuid.uuid4()),
-                actor=user_id,
-                action="forget",
-                scope=scope,
-                record_id=record_id,
-                decision="allowed",
-                reason=f"forget_user: {user_id}",
-            )
-            self._audit_logger.log(entry)
+                if cursor.rowcount > 0:
+                    audit_entries.append(
+                        AuditEntry(
+                            op_id=str(uuid.uuid4()),
+                            actor=user_id,
+                            action="forget",
+                            scope=scope,
+                            record_id=record_id,
+                            decision="allowed",
+                            reason=f"forget_user: {user_id}",
+                        )
+                    )
 
-        # Remove all mapping rows for this user
-        with sqlite3.connect(self.db_path) as conn:
             conn.execute("DELETE FROM user_memory_map WHERE user_id = ?", (user_id,))
             conn.commit()
+
+        for entry in audit_entries:
+            self._audit_logger.log(entry)

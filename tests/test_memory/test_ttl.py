@@ -359,13 +359,22 @@ def test_stress_100_records(api):
     assert results == []
 
 
-def test_record_user_map_exception_swallowed(api):
-    """api.py 78-79: sqlite error inside _record_user_map is silently swallowed."""
-    instance, _ = api
+def test_record_user_map_exception_logs_to_audit(api):
+    """_record_user_map logs a blocked audit entry when sqlite write fails instead of silently swallowing."""
+    instance, audit_logger = api
     record = MemoryRecord(record_id="ex1", agent_id="a1", payload={"user_id": "u1", "data": "x"})
-    with patch("compliancemas.memory.api.sqlite3.connect", side_effect=Exception("db error")):
+    with (
+        patch("compliancemas.memory.api.sqlite3.connect", side_effect=Exception("db error")),
+        patch.object(audit_logger, "log") as mock_log,
+    ):
         result = instance._record_user_map(record, "private")
     assert result is None  # no exception propagated
+    mock_log.assert_called_once()
+    entry = mock_log.call_args[0][0]
+    assert entry.action == "store"
+    assert entry.decision == "blocked"
+    assert entry.record_id == "ex1"
+    assert "user_memory_map write failed" in (entry.reason or "")
 
 
 @pytest.fixture
@@ -431,3 +440,187 @@ def test_pre_retrieve_sqlite_exception_swallowed():
     )
     result = middleware._pre_retrieve(ctx)
     assert result.decision == "allowed"
+
+
+# ── _collect_delete_candidates coverage ──────────────────────────────────────
+
+
+def test_collect_delete_candidates_user_id_matches_private(api):
+    """Lines 117-122: user_id branch collects matching private records."""
+    instance, _ = api
+    record = MemoryRecord(
+        record_id="cdc_priv_1",
+        agent_id="a1",
+        payload={"user_id": "u_cdc", "data": "private data"},
+    )
+    instance.store(record, scope="private")
+
+    candidates = instance._collect_delete_candidates(DeleteRequest(agent_id="a1", user_id="u_cdc"))
+    assert ("cdc_priv_1", "private") in candidates
+
+
+def test_collect_delete_candidates_user_id_no_match_private(api):
+    """Lines 117-122: user_id branch skips private records belonging to a different user."""
+    instance, _ = api
+    record = MemoryRecord(
+        record_id="cdc_priv_2",
+        agent_id="a1",
+        payload={"user_id": "u_other", "data": "other user data"},
+    )
+    instance.store(record, scope="private")
+
+    candidates = instance._collect_delete_candidates(DeleteRequest(agent_id="a1", user_id="u_cdc"))
+    assert ("cdc_priv_2", "private") not in candidates
+
+
+def test_collect_delete_candidates_user_id_malformed_json_in_shared(api):
+    """Lines 131-132: malformed JSON payload in shared_memory is skipped without error."""
+    instance, _ = api
+    with sqlite3.connect(instance.db_path) as conn:
+        conn.execute(
+            "INSERT INTO shared_memory (record_id, agent_id, payload, access_scope) VALUES (?, ?, ?, ?)",
+            ("cdc_bad_json", "a1", "not-valid-json{{{", "{}"),
+        )
+        conn.execute(
+            "INSERT INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
+            ("u_bad", "cdc_bad_json", "shared"),
+        )
+        conn.commit()
+
+    # Should not raise despite malformed JSON; malformed record is skipped
+    candidates = instance._collect_delete_candidates(DeleteRequest(agent_id="a1", user_id="u_bad"))
+    assert ("cdc_bad_json", "shared") not in candidates
+
+
+def test_collect_delete_candidates_bulk_delete_both_stores(api):
+    """Lines 136-148: else branch (no record_id, no user_id) collects all records for agent."""
+    instance, _ = api
+    r_priv = MemoryRecord(record_id="bulk_priv", agent_id="a1", payload={"x": 1})
+    r_shared = MemoryRecord(record_id="bulk_shared", agent_id="a1", payload={"x": 2})
+    instance.store(r_priv, scope="private")
+    instance.store(r_shared, scope="shared")
+
+    candidates = instance._collect_delete_candidates(DeleteRequest(agent_id="a1"))
+
+    assert ("bulk_priv", "private") in candidates
+    assert ("bulk_shared", "shared") in candidates
+
+
+# ── _cleanup_user_map_for_deleted_records coverage ───────────────────────────
+
+
+def test_cleanup_user_map_skips_record_still_existing(api):
+    """Line 165->159: candidate still present in DB → its map row is NOT removed."""
+    instance, _ = api
+    record = MemoryRecord(
+        record_id="still_here",
+        agent_id="a1",
+        payload={"user_id": "u_still", "data": "alive"},
+    )
+    instance.store(record, scope="private")
+
+    # Pass record as a candidate but do NOT delete it first
+    instance._cleanup_user_map_for_deleted_records({("still_here", "private")})
+
+    with sqlite3.connect(instance.db_path) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*) FROM user_memory_map WHERE record_id = ? AND scope = ?",
+            ("still_here", "private"),
+        ).fetchone()[0]
+    assert row == 1  # map row untouched because record still exists
+
+
+def test_cleanup_user_map_exception_logs_to_audit(api):
+    """Lines 171-172: exception in cleanup is logged to audit rather than silently swallowed."""
+    instance, audit_logger = api
+    with (
+        patch("compliancemas.memory.api.sqlite3.connect", side_effect=Exception("cleanup fail")),
+        patch.object(audit_logger, "log") as mock_log,
+    ):
+        instance._cleanup_user_map_for_deleted_records({("ghost_r", "private")})
+    mock_log.assert_called_once()
+    entry = mock_log.call_args[0][0]
+    assert entry.action == "delete"
+    assert entry.decision == "blocked"
+    assert "user_memory_map cleanup failed" in (entry.reason or "")
+
+
+# ── _record_belongs_to_user coverage ─────────────────────────────────────────
+
+
+def test_record_belongs_to_user_record_not_found(api):
+    """Line 193: returns False when the record doesn't exist in the table."""
+    instance, _ = api
+    # Insert a stale map row pointing to a non-existent record
+    with sqlite3.connect(instance.db_path) as conn:
+        conn.execute(
+            "INSERT INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
+            ("u_ghost", "nonexistent_r", "private"),
+        )
+        conn.commit()
+
+    # forget_user should silently skip the ghost record and clean up the map row
+    instance.forget_user("u_ghost")
+
+    with sqlite3.connect(instance.db_path) as conn:
+        remaining = conn.execute(
+            "SELECT COUNT(*) FROM user_memory_map WHERE user_id = ?", ("u_ghost",)
+        ).fetchone()[0]
+    assert remaining == 0
+
+
+def test_record_belongs_to_user_invalid_json_payload(api):
+    """Lines 197-198: returns False when the payload column contains invalid JSON."""
+    instance, _ = api
+    with sqlite3.connect(instance.db_path) as conn:
+        conn.execute(
+            "INSERT INTO private_memory (record_id, agent_id, payload) VALUES (?, ?, ?)",
+            ("bad_json_r", "a1", "NOT_JSON"),
+        )
+        conn.execute(
+            "INSERT INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
+            ("u_badjson", "bad_json_r", "private"),
+        )
+        conn.commit()
+
+    # forget_user should skip the record (can't parse payload) and clean up the map
+    instance.forget_user("u_badjson")
+
+    with sqlite3.connect(instance.db_path) as conn:
+        record_gone = conn.execute(
+            "SELECT COUNT(*) FROM private_memory WHERE record_id = ?", ("bad_json_r",)
+        ).fetchone()[0]
+        map_gone = conn.execute(
+            "SELECT COUNT(*) FROM user_memory_map WHERE user_id = ?", ("u_badjson",)
+        ).fetchone()[0]
+    # Record is NOT deleted (can't verify ownership), map row IS cleaned up
+    assert record_gone == 1
+    assert map_gone == 0
+
+
+def test_record_belongs_to_user_non_dict_payload(api):
+    """Line 201: returns False when payload is valid JSON but not a dict (e.g. a list)."""
+    instance, _ = api
+    with sqlite3.connect(instance.db_path) as conn:
+        conn.execute(
+            "INSERT INTO private_memory (record_id, agent_id, payload) VALUES (?, ?, ?)",
+            ("list_payload_r", "a1", "[1, 2, 3]"),
+        )
+        conn.execute(
+            "INSERT INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
+            ("u_list", "list_payload_r", "private"),
+        )
+        conn.commit()
+
+    instance.forget_user("u_list")
+
+    with sqlite3.connect(instance.db_path) as conn:
+        record_gone = conn.execute(
+            "SELECT COUNT(*) FROM private_memory WHERE record_id = ?", ("list_payload_r",)
+        ).fetchone()[0]
+        map_gone = conn.execute(
+            "SELECT COUNT(*) FROM user_memory_map WHERE user_id = ?", ("u_list",)
+        ).fetchone()[0]
+    # Record is NOT deleted (non-dict payload can't be owned), map row IS cleaned up
+    assert record_gone == 1
+    assert map_gone == 0
