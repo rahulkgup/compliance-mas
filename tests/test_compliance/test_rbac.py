@@ -8,13 +8,7 @@ from compliancemas.compliance.rbac import RBACPolicy, check_access, load_policy
 
 # ── Fixtures ─────────────────────────────────────────────────────────────────
 
-POLICIES_DIR = (
-    Path(__file__).parent.parent.parent
-    / "src"
-    / "compliancemas"
-    / "config"
-    / "policies"
-)
+POLICIES_DIR = Path(__file__).parent.parent.parent / "src" / "compliancemas" / "config" / "policies"
 
 
 @pytest.fixture
