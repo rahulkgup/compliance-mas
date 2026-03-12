@@ -10,7 +10,7 @@ from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.middleware import ComplianceMiddleware
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.memory.api import MemoryAPI
-from compliancemas.memory.hooks import OperationContext
+from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import DeleteRequest, MemoryQuery, MemoryRecord
 from compliancemas.memory.ttl import TTLEnforcer
 
@@ -624,3 +624,95 @@ def test_record_belongs_to_user_non_dict_payload(api):
     # Record is NOT deleted (non-dict payload can't be owned), map row IS cleaned up
     assert record_gone == 1
     assert map_gone == 0
+
+
+# ── W4-B1: forget_user() pre-delete hook enforcement ─────────────────────────
+
+
+def test_forget_user_respects_pre_delete_hook_block(api):
+    """Pre-delete hook blocking should prevent forget_user from deleting the record (G10)."""
+    instance, audit_logger = api
+    record = MemoryRecord(
+        record_id="hook_block_1", agent_id="a1", payload={"user_id": "u_block", "data": "secret"}
+    )
+    instance.store(record, scope="private")
+
+    # Register a hook that blocks all deletes
+    def block_all_deletes(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason="compliance: deletion denied")
+
+    instance.add_pre_delete_hook(block_all_deletes)
+    instance.forget_user("u_block")
+
+    # Record must still exist — hook blocked it
+    results = instance.retrieve(MemoryQuery(agent_id="a1"), scope="private")
+    assert len(results) == 1
+    assert results[0].record_id == "hook_block_1"
+
+
+def test_forget_user_hook_block_logs_audit_entry(api):
+    """A blocked forget_user deletion is logged via post-operation hooks."""
+    instance, audit_logger = api
+    record = MemoryRecord(
+        record_id="hook_block_2", agent_id="a1", payload={"user_id": "u_block2", "data": "x"}
+    )
+    instance.store(record, scope="private")
+
+    def block_all_deletes(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason="test block")
+
+    instance.add_pre_delete_hook(block_all_deletes)
+    instance.forget_user("u_block2")
+
+    # The blocked operation should have been logged with decision="blocked"
+    blocked_entries = audit_logger.get_by_decision("blocked")
+    assert any(e.reason == "test block" for e in blocked_entries)
+
+
+def test_forget_user_partial_block_respects_per_record_hooks(api):
+    """When one record is blocked and another allowed, only the allowed one is deleted."""
+    instance, audit_logger = api
+    record_a = MemoryRecord(
+        record_id="partial_a", agent_id="a1", payload={"user_id": "u_partial", "data": "alpha"}
+    )
+    record_b = MemoryRecord(
+        record_id="partial_b", agent_id="a1", payload={"user_id": "u_partial", "data": "beta"}
+    )
+    instance.store(record_a, scope="private")
+    instance.store(record_b, scope="private")
+
+    calls: list[str] = []
+
+    def block_first_only(_ctx: OperationContext) -> HookResult:
+        if not calls:
+            calls.append("blocked")
+            return HookResult(decision="blocked", reason="first blocked")
+        return HookResult(decision="allowed")
+
+    instance.add_pre_delete_hook(block_first_only)
+    instance.forget_user("u_partial")
+
+    # One record deleted, one surviving (which one depends on iteration order)
+    results = instance.retrieve(MemoryQuery(agent_id="a1"), scope="private")
+    assert len(results) == 1
+
+
+def test_forget_user_allowed_hook_still_deletes(api):
+    """When pre-delete hook returns allowed, forget_user proceeds with deletion."""
+    instance, audit_logger = api
+    record = MemoryRecord(
+        record_id="hook_allow_1", agent_id="a1", payload={"user_id": "u_allow", "data": "y"}
+    )
+    instance.store(record, scope="private")
+
+    def allow_all(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="allowed")
+
+    instance.add_pre_delete_hook(allow_all)
+    instance.forget_user("u_allow")
+
+    results = instance.retrieve(MemoryQuery(agent_id="a1"), scope="private")
+    assert results == []
+
+    forget_entries = audit_logger.get_by_action("forget")
+    assert any(e.record_id == "hook_allow_1" for e in forget_entries)

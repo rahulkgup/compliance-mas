@@ -349,7 +349,11 @@ class MemoryAPI:
             raise ValueError(f"Invalid scope: {scope!r}. Must be 'private' or 'shared'.")
 
         ctx = OperationContext(
-            operation="retrieve", agent_id=query.agent_id, scope=scope, query=query
+            operation="retrieve",
+            agent_id=query.agent_id,
+            scope=scope,
+            query=query,
+            requester_role=requester_role,
         )
 
         for hook in self._pre_retrieve_hooks:
@@ -475,28 +479,49 @@ class MemoryAPI:
 
         Raises:
             ValueError: If scope is not 'private' or 'shared'.
+            PermissionError: If a pre-retrieve hook blocks the operation.
         """
         if scope not in ("private", "shared"):
             raise ValueError(f"Invalid scope: {scope!r}. Must be 'private' or 'shared'.")
 
+        ctx = OperationContext(
+            operation="search",
+            agent_id=agent_id,
+            scope=scope,
+            requester_role=requester_role,
+        )
+
+        for hook in self._pre_retrieve_hooks:
+            result = hook(ctx)
+            if result.decision == "blocked":
+                self._notify_post_operation(ctx, result)
+                raise PermissionError("Search blocked by compliance hook.")
+
         if scope == "private":
-            return self._private.search(agent_id, query)
+            records = self._private.search(agent_id, query)
         else:
-            return self._shared.search(
+            records = self._shared.search(
                 agent_id, query, requester_role=requester_role, requester_id=requester_id
             )
+
+        for post_hook in self._post_retrieve_hooks:
+            records = post_hook(ctx, records)
+
+        self._notify_post_operation(ctx, HookResult(decision="allowed"))
+        return records
 
     def forget_user(self, user_id: str) -> None:
         """Delete all records associated with a user_id (GDPR right-to-be-forgotten).
 
-        Looks up all record_id values in user_memory_map for this user_id, deletes
-        those records from both private and shared stores, removes the mapping rows,
-        and logs each deletion to the audit chain as action="forget".
+        Looks up all record_id values in user_memory_map for this user_id, fires
+        pre-delete hooks for each candidate (skipping blocked ones), deletes allowed
+        records from both private and shared stores, removes the mapping rows, and
+        logs each deletion to the audit chain as action="forget".
 
         Args:
             user_id: The user identifier whose data should be erased.
         """
-        audit_entries: list[AuditEntry] = []
+        pending_notifications: list[tuple[OperationContext, HookResult]] = []
 
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
@@ -513,6 +538,31 @@ class MemoryAPI:
                 if not self._record_belongs_to_user(conn, table_name, record_id, user_id):
                     continue
 
+                # Build a context carrying operation="forget" so that post-operation hooks
+                # (including the audit logger) record the correct action and record_id.
+                ctx = OperationContext(
+                    operation="forget",
+                    agent_id=user_id,
+                    scope=scope,
+                    record=MemoryRecord(
+                        record_id=record_id,
+                        agent_id=user_id,
+                        payload={"_gdpr_erasure": True},
+                    ),
+                )
+
+                # Fire pre-delete hooks so compliance middleware can block GDPR erasure.
+                hook_blocked = False
+                for hook in self._pre_delete_hooks:
+                    hook_result = hook(ctx)
+                    if hook_result.decision == "blocked":
+                        hook_blocked = True
+                        pending_notifications.append((ctx, hook_result))
+                        break
+
+                if hook_blocked:
+                    continue
+
                 if scope == "private":
                     cursor = conn.execute(
                         "DELETE FROM private_memory WHERE record_id = ?", (record_id,)
@@ -523,20 +573,14 @@ class MemoryAPI:
                     )
 
                 if cursor.rowcount > 0:
-                    audit_entries.append(
-                        AuditEntry(
-                            op_id=str(uuid.uuid4()),
-                            actor=user_id,
-                            action="forget",
-                            scope=scope,
-                            record_id=record_id,
-                            decision="allowed",
-                            reason=f"forget_user: {user_id}",
-                        )
+                    pending_notifications.append(
+                        (ctx, HookResult(decision="allowed", reason=f"forget_user: {user_id}"))
                     )
 
             conn.execute("DELETE FROM user_memory_map WHERE user_id = ?", (user_id,))
             conn.commit()
 
-        for entry in audit_entries:
-            self._audit_logger.log(entry)
+        # Fire post-operation hooks for every candidate (blocked and allowed) outside
+        # the DB connection to avoid locking issues with the audit SQLite write.
+        for ctx, result in pending_notifications:
+            self._notify_post_operation(ctx, result)

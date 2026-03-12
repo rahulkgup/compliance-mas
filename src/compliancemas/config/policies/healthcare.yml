@@ -1,0 +1,22 @@
+domain: healthcare
+roles:
+  intake_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private]
+  triage_agent:
+    can_read: [private, shared]
+    can_write: [private]
+    can_share: []
+    can_delete: [private]
+  scheduling_agent:
+    can_read: [private, shared]
+    can_write: [private]
+    can_share: []
+    can_delete: [private]
+  physician_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private, shared]
