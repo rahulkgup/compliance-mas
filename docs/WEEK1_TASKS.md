@@ -33,8 +33,8 @@ Produces:
 ## Epic A: Infrastructure (Students A & E)
 
 ### A1: Repository Setup (Student A)
-**Priority:** P0 (Blocker)  
-**Estimate:** 2h  
+**Priority:** P0 (Blocker)
+**Estimate:** 2h
 **Dependencies:** None
 
 **Tasks:**
@@ -155,7 +155,7 @@ def run(
 ):
     """Run compliance benchmark scenarios."""
     out.mkdir(parents=True, exist_ok=True)
-    
+
     # Load scenarios
     scenarios = []
     if scenario:
@@ -165,15 +165,15 @@ def run(
     else:
         console.print("[red]Must specify --scenario or --scenario-dir[/red]")
         raise typer.Exit(1)
-    
+
     console.print(f"[green]Loaded {len(scenarios)} scenarios[/green]")
-    
+
     # Run each scenario
     results = []
     for s in scenarios:
         result = run_scenario(s, baseline)
         results.append(result)
-    
+
     # Write outputs
     write_outputs(out, results)
     console.print(f"[green]Results written to {out}[/green]")
@@ -187,8 +187,8 @@ if __name__ == "__main__":
 ## Epic B: Memory API (Student B)
 
 ### B1: Memory Models
-**Priority:** P0 (Blocker)  
-**Estimate:** 2h  
+**Priority:** P0 (Blocker)
+**Estimate:** 2h
 **Dependencies:** A2
 
 **Tasks:**
@@ -251,8 +251,8 @@ class DeleteRequest(BaseModel):
 ---
 
 ### B2: Private Memory Operations
-**Priority:** P0 (Blocker)  
-**Estimate:** 4h  
+**Priority:** P0 (Blocker)
+**Estimate:** 4h
 **Dependencies:** A4, B1
 
 **Tasks:**
@@ -291,8 +291,8 @@ assert len(results) == 0
 ---
 
 ### B3: Shared Memory Operations
-**Priority:** P1  
-**Estimate:** 4h  
+**Priority:** P1
+**Estimate:** 4h
 **Dependencies:** B2
 
 **Tasks:**
@@ -322,8 +322,8 @@ assert len(results) == 0  # Blocked
 ---
 
 ### B4: Memory API Facade
-**Priority:** P1  
-**Estimate:** 2h  
+**Priority:** P1
+**Estimate:** 2h
 **Dependencies:** B2, B3
 
 **Tasks:**
@@ -349,8 +349,8 @@ api.delete(request)
 ## Epic C: Benchmark (Student C)
 
 ### C1: Scenario Schema
-**Priority:** P0 (Blocker)  
-**Estimate:** 3h  
+**Priority:** P0 (Blocker)
+**Estimate:** 3h
 **Dependencies:** A2
 
 **Tasks:**
@@ -427,8 +427,8 @@ class Scenario(BaseModel):
 ---
 
 ### C2: Scenario Validator
-**Priority:** P0 (Blocker)  
-**Estimate:** 2h  
+**Priority:** P0 (Blocker)
+**Estimate:** 2h
 **Dependencies:** C1
 
 **Tasks:**
@@ -449,8 +449,8 @@ uv run python -m bench.validator bench/scenarios/
 ---
 
 ### C3: First 5 Scenarios
-**Priority:** P1  
-**Estimate:** 4h  
+**Priority:** P1
+**Estimate:** 4h
 **Dependencies:** C1
 
 **Tasks:**
@@ -522,8 +522,8 @@ uv run python -m bench.validator bench/scenarios/
 ## Epic D: Audit + Compliance (Students D & E)
 
 ### D1: Audit Entry Model (Student D)
-**Priority:** P0 (Blocker)  
-**Estimate:** 1h  
+**Priority:** P0 (Blocker)
+**Estimate:** 1h
 **Dependencies:** A2
 
 **Tasks:**
@@ -599,29 +599,29 @@ class AuditLogger:
     def __init__(self, path: Path):
         self.path = path
         self.prev_hash = "genesis"
-        
+
         # Resume from existing file
         if path.exists():
             with open(path) as f:
                 for line in f:
                     entry = json.loads(line)
                     self.prev_hash = entry["curr_hash"]
-    
+
     def log(self, entry: AuditEntry) -> str:
         entry.prev_hash = self.prev_hash
-        
+
         # Compute hash of entry (excluding curr_hash)
         entry_dict = entry.model_dump(exclude={"curr_hash"})
         entry_json = json.dumps(entry_dict, sort_keys=True, default=str)
         entry.curr_hash = hashlib.sha256(entry_json.encode()).hexdigest()[:16]
-        
+
         # Append to file
         with open(self.path, "a") as f:
             f.write(entry.model_dump_json() + "\n")
-        
+
         self.prev_hash = entry.curr_hash
         return entry.curr_hash
-    
+
     def verify(self) -> bool:
         """Verify hash chain integrity."""
         prev = "genesis"
@@ -695,7 +695,7 @@ class PIIScanner:
         "PHONE": r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b",
         "MRN": r"\bMRN[:\s]?\d{6,10}\b",
     }
-    
+
     def scan(self, text: str) -> list[PIIMatch]:
         matches = []
         for pii_type, pattern in self.PATTERNS.items():
@@ -729,8 +729,8 @@ class PIIScanner:
 ## Epic I: Integration (All Students)
 
 ### I1: End-to-End Wiring
-**Priority:** P0 (Blocker)  
-**Estimate:** 4h  
+**Priority:** P0 (Blocker)
+**Estimate:** 4h
 **Dependencies:** A5, B4, C2, D2
 
 **Tasks:**
@@ -791,7 +791,7 @@ A5 (CLI Runner) ◄───────────────────┘
 
 ## Daily Standup Schedule
 
-**Time:** 15 minutes daily  
+**Time:** 15 minutes daily
 **Format:** Async (Slack/Discord) or sync call
 
 Questions:

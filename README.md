@@ -2,6 +2,7 @@
 
 **Compliance-Aware Memory for Multi-Agent LLM Systems**
 
+[![codecov](https://codecov.io/gh/rahulkgup/compliance-mas/branch/main/graph/badge.svg)](https://codecov.io/gh/rahulkgup/compliance-mas)
 [![CI](https://github.com/rahulkgup/compliance-mas/actions/workflows/ci.yml/badge.svg)](https://github.com/rahulkgup/compliance-mas/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 

@@ -298,9 +298,7 @@ def run(
     console.print(f"[green]Results written to {out}[/green]")
 
     chain_valid = audit_logger.verify()
-    console.print(
-        f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]"
-    )
+    console.print(f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]")
 
 
 def _register_compliance_middleware(

@@ -925,7 +925,7 @@ W2-C1 (Loader)                             │
        └── W2-C4 (Scenario Docs)           │
                                            │
 W2-E1 (Executor) ◄────────────────────────┘
-  └── W2-E2 (Results Writer)               
+  └── W2-E2 (Results Writer)
        └── W2-E3 (E2E Integration) ◄── ALL
             └── W2-I1 (Regression Test)
 

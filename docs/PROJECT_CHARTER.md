@@ -2,10 +2,10 @@
 
 ## Executive Summary
 
-**Project Name:** ComplianceMAS  
-**Target Venue:** NeurIPS 2026 Datasets and Benchmarks Track  
-**Submission Deadline:** ~May-June 2026    
-**Timeline:** 16 weeks  
+**Project Name:** ComplianceMAS
+**Target Venue:** NeurIPS 2026 Datasets and Benchmarks Track
+**Submission Deadline:** ~May-June 2026
+**Timeline:** 16 weeks
 
 **One-liner:** The first compliance-aware memory system and benchmark for multi-agent LLM systems in regulated industries.
 
