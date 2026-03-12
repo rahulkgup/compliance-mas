@@ -123,6 +123,6 @@ def test_baseline_none_vs_full_different_results(temp_dir: Path) -> None:
             results[baseline] = pass_count
 
     # Full baseline should enforce more checks than none baseline
-    assert results["full"] >= results["none"], (
-        f"Full baseline ({results['full']}) should have >= passes than none baseline ({results['none']})"
-    )
+    assert (
+        results["full"] >= results["none"]
+    ), f"Full baseline ({results['full']}) should have >= passes than none baseline ({results['none']})"
