@@ -4,6 +4,7 @@ underlying store (private or shared) based on scope.
 """
 
 import json
+import logging
 import sqlite3
 import uuid
 from collections.abc import Callable
@@ -19,6 +20,8 @@ from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 from .private import PrivateMemoryStore
 from .shared import SharedMemoryStore
 from .ttl import TTLEnforcer
+
+logger = logging.getLogger(__name__)
 
 
 class MemoryAPI:
@@ -55,8 +58,11 @@ class MemoryAPI:
 
     def close(self) -> None:
         """Close underlying store connections."""
-        self._private.close()
-        self._shared.close()
+        try:
+            self._private.close()
+            self._shared.close()
+        except Exception as e:
+            logger.warning("Error closing MemoryAPI connections: %s", e)
 
     def _init_user_memory_map(self) -> None:
         """Ensure the user_memory_map table exists in the database."""
@@ -76,8 +82,8 @@ class MemoryAPI:
                     (user_id, record.record_id, scope),
                 )
                 conn.commit()
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Database error in _record_user_map: %s", e)
 
     def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
         """Return candidate (record_id, scope) rows that delete() may remove."""
@@ -150,8 +156,8 @@ class MemoryAPI:
                             (record_id, scope),
                         )
                 conn.commit()
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Database error in _cleanup_user_map_for_deleted_records: %s", e)
 
     def _record_belongs_to_user(
         self, conn: sqlite3.Connection, table_name: str, record_id: str, user_id: str
