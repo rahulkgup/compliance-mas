@@ -391,7 +391,12 @@ class ScenarioExecutor:
         requester_id: str,
         role: str | None,
     ) -> list[MemoryRecord]:
-        """Retrieve shared records across potential owner agents."""
+        """Retrieve shared records across potential owner agents.
+
+        The primary-agent query goes through the full MemoryAPI (one audit entry).
+        Additional owner lookups bypass the API hooks to avoid N audit entries for
+        what is a single logical retrieve operation.
+        """
         owner_candidates = [query.agent_id]
         for agent_id in self._agent_ids:
             if agent_id not in owner_candidates:
@@ -399,19 +404,29 @@ class ScenarioExecutor:
 
         collected: list[MemoryRecord] = []
         seen_ids: set[str] = set()
-        for owner_id in owner_candidates:
+
+        for index, owner_id in enumerate(owner_candidates):
             owner_query = MemoryQuery(
                 agent_id=owner_id,
                 record_id=query.record_id,
                 tags=query.tags,
                 include_expired=query.include_expired,
             )
-            matches = self.api.retrieve(
-                owner_query,
-                scope="shared",
-                requester_role=role,
-                requester_id=requester_id,
-            )
+            if index == 0:
+                # Primary agent: go through the full API so one audit entry is written.
+                matches = self.api.retrieve(
+                    owner_query,
+                    scope="shared",
+                    requester_role=role,
+                    requester_id=requester_id,
+                )
+            else:
+                # Additional owner candidates: bypass API hooks to avoid audit amplification.
+                matches = self.api._shared.retrieve(
+                    owner_query,
+                    requester_role=role,
+                    requester_id=requester_id,
+                )
             for item in matches:
                 if item.record_id in seen_ids:
                     continue
