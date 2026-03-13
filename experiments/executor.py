@@ -186,7 +186,9 @@ class ScenarioExecutor:
         role = requester_role or self._agent_roles.get(operation.agent_id)
 
         if scope == "shared":
-            results = self._retrieve_shared_candidates(query, requester_id=operation.agent_id, role=role)
+            results = self._retrieve_shared_candidates(
+                query, requester_id=operation.agent_id, role=role
+            )
         else:
             results = self.api.retrieve(
                 query,

@@ -10,7 +10,7 @@ This document defines the 5-student role assignments and ownership areas across 
 
 | Role | Focus Area | Owned Components |
 |------|-----------|------------------|
-| **Gowtham Siddegowda** | Infrastructure & DevOps | Repo, CI/CD, Python env, config, release packaging, regulatory mapping validation | 
+| **Gowtham Siddegowda** | Infrastructure & DevOps | Repo, CI/CD, Python env, config, release packaging, regulatory mapping validation |
 | **Mohamadh Harrish Abdul Ajees** | Memory System | Memory API, private/shared stores, TTL, compliance middleware |
 | **Nimitha Siddaraju** | Benchmark & Scenarios | Scenario schema, validator, generator, all 200 scenarios |
 | **Jagannatha Shah Arsid** | Audit & Compliance | Audit logger, hash chain, PII detection, RBAC, retention policies |

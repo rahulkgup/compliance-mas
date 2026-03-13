@@ -14,7 +14,7 @@ from compliancemas.memory.models import MemoryRecord
 @pytest.fixture
 def temp_dir():
     """Provide a temporary directory for tests."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         yield Path(tmpdir)
 
 
