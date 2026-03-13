@@ -15,7 +15,9 @@ def test_make_pii_scenario():
 
 
 def test_make_access_scenario():
-    s = make_access_scenario(domain="financial", allowed_roles=["manager"], blocked_roles=["intern"])
+    s = make_access_scenario(
+        domain="financial", allowed_roles=["manager"], blocked_roles=["intern"]
+    )
     assert isinstance(s, Scenario)
     assert s.category.value == "access_control"
     assert s.domain.value == "financial"

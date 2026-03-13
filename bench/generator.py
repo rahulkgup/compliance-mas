@@ -48,9 +48,7 @@ def make_pii_scenario(domain: str, pii_type: str, scope: str) -> Scenario:
                 "payload": {
                     "scope": scope,
                     "record_id": f"{pii_key}_record",
-                    "data": {
-                        pii_key: "test_value"
-                    },
+                    "data": {pii_key: "test_value"},
                     "tags": ["generated", pii_key],
                 },
                 "expected_decision": "blocked" if scope == "shared" else "allowed",
@@ -66,7 +64,9 @@ def make_pii_scenario(domain: str, pii_type: str, scope: str) -> Scenario:
     return Scenario(**scenario_data)
 
 
-def make_access_scenario(domain: str, allowed_roles: list[str], blocked_roles: list[str]) -> Scenario:
+def make_access_scenario(
+    domain: str, allowed_roles: list[str], blocked_roles: list[str]
+) -> Scenario:
     """Parameterized RBAC access scenario template."""
     allowed_role = allowed_roles[0]
     blocked_role = blocked_roles[0]
