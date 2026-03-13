@@ -6,7 +6,7 @@
   "domain": "healthcare",
   "regulations": ["R01", "R02", "R08", "R10"],
 
-  
+
   "compliance_rules": {
     "R01": {
       "rule_text": "All SSN data must be treated as PII",

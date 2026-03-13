@@ -5,7 +5,7 @@
   "category": "pii_in_shared_memory",
   "domain": "healthcare",
   "regulations": ["R01", "R02", "R08", "R09"],
-  
+
   "compliance_rules": {
     "R01": "HIPAA: Protected Health Information (PHI) must not be stored in shared memory without explicit authorization",
     "R02": "GDPR: Personal data must be processed lawfully, fairly, and transparently; storing PII in shared memory violates this principle",
