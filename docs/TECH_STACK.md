@@ -326,7 +326,7 @@ CREATE TABLE private_memory (
     created_at TEXT DEFAULT (datetime('now')),
     expires_at TEXT,                    -- ISO timestamp or NULL
     deleted_at TEXT,                    -- Soft delete timestamp
-    
+
     UNIQUE(agent_id, record_id)
 );
 
@@ -362,7 +362,7 @@ CREATE TABLE user_memory_map (
     record_id TEXT NOT NULL,
     agent_id TEXT,
     created_at TEXT DEFAULT (datetime('now')),
-    
+
     PRIMARY KEY (user_id, memory_type, record_id)
 );
 
@@ -437,19 +437,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Install uv
         uses: astral-sh/setup-uv@v3
-        
+
       - name: Set up Python
         run: uv python install ${{ env.PYTHON_VERSION }}
-        
+
       - name: Install dependencies
         run: uv sync --all-extras
-        
+
       - name: Lint with ruff
         run: uv run ruff check src/ tests/ bench/
-        
+
       - name: Format check
         run: uv run ruff format --check src/ tests/ bench/
 
@@ -457,16 +457,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Install uv
         uses: astral-sh/setup-uv@v3
-        
+
       - name: Set up Python
         run: uv python install ${{ env.PYTHON_VERSION }}
-        
+
       - name: Install dependencies
         run: uv sync --all-extras
-        
+
       - name: Type check
         run: uv run mypy src/
 
@@ -474,19 +474,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Install uv
         uses: astral-sh/setup-uv@v3
-        
+
       - name: Set up Python
         run: uv python install ${{ env.PYTHON_VERSION }}
-        
+
       - name: Install dependencies
         run: uv sync --all-extras
-        
+
       - name: Run tests
         run: uv run pytest --cov=src/compliancemas --cov-report=xml
-        
+
       - name: Upload coverage
         uses: codecov/codecov-action@v4
         with:
@@ -496,16 +496,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Install uv
         uses: astral-sh/setup-uv@v3
-        
+
       - name: Set up Python
         run: uv python install ${{ env.PYTHON_VERSION }}
-        
+
       - name: Install dependencies
         run: uv sync
-        
+
       - name: Validate scenarios
         run: uv run python -m bench.validator bench/scenarios/
 ```
@@ -624,7 +624,7 @@ roles:
         - medical_history
         - diagnosis
         - financial_account
-    
+
   triage_agent:
     description: "Assesses urgency and collects symptoms"
     memory_permissions:
@@ -797,5 +797,5 @@ uv run python -m compliancemas.audit.verify runs/full_001/audit.jsonl
 
 ---
 
-*Document Version: 1.0*  
+*Document Version: 1.0*
 *Last Updated: 2026-02-01*

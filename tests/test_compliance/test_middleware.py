@@ -156,7 +156,9 @@ class TestComplianceMiddleware:
 
     def test_pre_retrieve_rbac_denied(self, pii_scanner, audit_logger, memory_api):
         """Test retrieving a shared record without proper access is blocked."""
-        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        from experiments.baselines import BASELINE_FULL
+
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger, BASELINE_FULL)
         middleware.register(memory_api)
 
         record = MemoryRecord(record_id="r_rbac", agent_id="owner_agent", payload={"msg": "secret"})

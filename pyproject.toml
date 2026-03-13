@@ -80,7 +80,7 @@ known-first-party = ["compliancemas"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-addopts = "-v --tb=short"
+addopts = "-v --tb=short --cov=src/compliancemas --cov-report=term-missing --cov-fail-under=70"
 
 [tool.mypy]
 python_version = "3.11"
