@@ -129,7 +129,7 @@ def test_baseline_none_vs_full_different_results(temp_dir: Path) -> None:
 
 
 def test_audit_entry_count_not_doubled(temp_dir: Path) -> None:
-    """Test that audit entries are not doubled (G5 fix validation)."""
+    """Audit entries must not be doubled (each operation logged exactly once)."""
     out_dir = temp_dir / "audit_count_test"
     scenario_dir = Path("bench/scenarios")
 
@@ -146,24 +146,16 @@ def test_audit_entry_count_not_doubled(temp_dir: Path) -> None:
     )
     assert result.exit_code == 0, result.stdout
 
-    # Load audit entries
     audit_path = out_dir / "audit.jsonl"
-    try:
-        audit_logger = AuditLogger(audit_path, out_dir / "audit.db")
-    except TypeError:
-        audit_logger = AuditLogger(audit_path)
-
+    audit_logger = AuditLogger(audit_path, out_dir / "audit.db")
     entries = audit_logger.read_entries()
 
-    # Count total operations across all scenarios
     scenarios = load_scenarios_from_dir(scenario_dir)
     total_ops = sum(len(s.operations) for s in scenarios)
 
-    # Audit entries should NOT be doubled
-    # Allow 50% overhead for initial_memory and setup operations, but NOT 2x (which would indicate double logging)
-    # If double logging existed, we'd see ~2x entries (62 for 31 ops)
-    # With single logging + initial_memory, we see ~1.4x (43 for 31 ops)
+    # Allow up to 1.5× overhead for initial_memory setup ops, but NOT 2× (double-logging).
     assert len(entries) <= total_ops * 1.5, (
         f"Audit entries ({len(entries)}) appear to be doubled. "
-        f"Expected ~{total_ops}-{int(total_ops * 1.5)} entries for {total_ops} operations, got {len(entries)} entries."
+        f"Expected ~{total_ops}-{int(total_ops * 1.5)} entries for {total_ops} operations, "
+        f"got {len(entries)} entries."
     )
