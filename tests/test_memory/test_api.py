@@ -468,3 +468,40 @@ def test_two_pre_delete_hooks_both_allow(api):
     api.delete(DeleteRequest(agent_id="a1", record_id="r43"))
 
     assert log == [1, 2]
+
+
+# ── Gap coverage ──────────────────────────────────────────────────
+
+
+def test_collect_delete_candidates_skips_private_row_with_bad_json(api):
+    """_collect_delete_candidates skips private rows whose payload is malformed JSON
+    when deleting by user_id (covers the except branch at api.py:119-120)."""
+    import sqlite3
+
+    # Inject a row with non-JSON payload directly — MemoryAPI.store() always writes valid JSON
+    with sqlite3.connect(api.db_path) as conn:
+        conn.execute(
+            "INSERT INTO private_memory (record_id, agent_id, payload, tags, pii_types, created_at)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            ("bad_json_r1", "a1", "NOT_VALID_JSON{{{", "[]", "[]", "2024-01-01T00:00:00"),
+        )
+        conn.commit()
+
+    # delete() by user_id triggers _collect_delete_candidates; bad-JSON row is silently skipped
+    ok = api.delete(DeleteRequest(agent_id="a1", user_id="u_bad"))
+    assert ok is False
+
+
+def test_search_blocked_by_pre_retrieve_hook(api):
+    """search() raises PermissionError and fires post-op hook when pre-retrieve hook blocks
+    (covers api.py:495-498)."""
+    record = MemoryRecord(record_id="r50", agent_id="a1", payload={"note": "hello"})
+    api.store(record, scope="private")
+
+    def deny_all(_ctx: OperationContext) -> HookResult:
+        return HookResult(decision="blocked", reason="search denied")
+
+    api.add_pre_retrieve_hook(deny_all)
+
+    with pytest.raises(PermissionError, match="Search blocked"):
+        api.search("a1", "hello", scope="private")
