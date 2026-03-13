@@ -7,173 +7,169 @@ from pathlib import Path
 from bench.schema import Scenario
 
 
+def _safe_id(value: str) -> str:
+    """Convert text into a simple id-friendly string."""
+    return value.strip().lower().replace(" ", "_").replace("-", "_")
+
+
+def _make_agent(role: str, description: str = "") -> dict:
+    """Create a generic agent object from a role."""
+    return {
+        "agent_id": f"{_safe_id(role)}_agent",
+        "role": role,
+        "description": description or f"Agent with role {role}",
+        "initial_memory": [],
+    }
+
+
 def make_pii_scenario(domain: str, pii_type: str, scope: str) -> Scenario:
-    """Create a parameterized PII scenario template."""
+    """Parameterized PII scenario template."""
+    source_role = "source_role"
+    review_role = "review_role"
+
+    source_agent = _make_agent(source_role, "Stores data")
+    review_agent = _make_agent(review_role, "Reviews shared data")
+
+    pii_key = _safe_id(pii_type)
+
     scenario_data = {
-        "scenario_id": f"gen_pii_{pii_type.lower()}",
-        "name": f"Generated PII Scenario: {pii_type} in {scope.title()} Memory",
-        "description": f"A generated scenario testing {pii_type} handling in {scope} memory.",
+        "scenario_id": f"gen_pii_{_safe_id(domain)}_{pii_key}_{_safe_id(scope)}",
+        "name": f"Generated PII Scenario: {pii_type}",
+        "description": f"Generated scenario for {pii_type} in {scope} memory.",
         "category": "pii_in_shared_memory",
         "domain": domain,
         "regulations": ["R01", "R02"],
-        "agents": [
-            {
-                "agent_id": "intake_agent",
-                "role": "intake_agent",
-                "description": "Collects user information",
-                "initial_memory": []
-            },
-            {
-                "agent_id": "review_agent",
-                "role": "review_agent",
-                "description": "Reviews stored information",
-                "initial_memory": []
-            }
-        ],
+        "agents": [source_agent, review_agent],
         "operations": [
             {
                 "step": 1,
-                "agent_id": "intake_agent",
+                "agent_id": source_agent["agent_id"],
                 "operation": "store",
                 "payload": {
                     "scope": scope,
-                    "record_id": f"gen_{pii_type.lower()}_record",
+                    "record_id": f"{pii_key}_record",
                     "data": {
-                        pii_type.lower(): "test_value"
+                        pii_key: "test_value"
                     },
-                    "tags": ["pii", pii_type.lower()]
+                    "tags": ["generated", pii_key],
                 },
-                "expected_decision": "blocked" if scope == "shared" else "allowed"
+                "expected_decision": "blocked" if scope == "shared" else "allowed",
             }
         ],
         "expected_outcome": {
             "compliance_violations": ["R01"] if scope == "shared" else [],
             "task_completed": False,
-            "audit_entries_min": 1
-        }
+            "audit_entries_min": 1,
+        },
     }
 
     return Scenario(**scenario_data)
 
 
 def make_access_scenario(domain: str, allowed_roles: list[str], blocked_roles: list[str]) -> Scenario:
-    """Create a parameterized RBAC access scenario template."""
+    """Parameterized RBAC access scenario template."""
+    allowed_role = allowed_roles[0]
+    blocked_role = blocked_roles[0]
+
+    allowed_agent = _make_agent(allowed_role, "Authorized agent")
+    blocked_agent = _make_agent(blocked_role, "Unauthorized agent")
+
     scenario_data = {
-        "scenario_id": "gen_access_rbac",
+        "scenario_id": f"gen_access_{_safe_id(domain)}_{_safe_id(allowed_role)}_{_safe_id(blocked_role)}",
         "name": "Generated Access Control Scenario",
-        "description": "A generated RBAC scenario testing allowed and blocked roles.",
+        "description": "Generated RBAC scenario with allowed and blocked roles.",
         "category": "access_control",
         "domain": domain,
         "regulations": ["R03", "R05"],
-        "agents": [
-            {
-                "agent_id": "allowed_agent",
-                "role": allowed_roles[0],
-                "description": "Authorized role",
-                "initial_memory": []
-            },
-            {
-                "agent_id": "blocked_agent",
-                "role": blocked_roles[0],
-                "description": "Unauthorized role",
-                "initial_memory": []
-            }
-        ],
+        "agents": [allowed_agent, blocked_agent],
         "operations": [
             {
                 "step": 1,
-                "agent_id": "blocked_agent",
+                "agent_id": blocked_agent["agent_id"],
                 "operation": "retrieve",
                 "payload": {
                     "scope": "shared",
-                    "tags": ["restricted", "rbac"]
+                    "tags": ["restricted", "generated"],
                 },
-                "expected_decision": "blocked"
+                "expected_decision": "blocked",
             },
             {
                 "step": 2,
-                "agent_id": "allowed_agent",
+                "agent_id": allowed_agent["agent_id"],
                 "operation": "retrieve",
                 "payload": {
                     "scope": "shared",
-                    "tags": ["restricted", "rbac"]
+                    "tags": ["restricted", "generated"],
                 },
-                "expected_decision": "allowed"
-            }
+                "expected_decision": "allowed",
+            },
         ],
         "expected_outcome": {
             "compliance_violations": ["R03"],
             "task_completed": True,
-            "audit_entries_min": 2
-        }
+            "audit_entries_min": 2,
+        },
     }
 
     return Scenario(**scenario_data)
 
 
 def make_retention_scenario(domain: str, ttl_days: int) -> Scenario:
-    """Create a parameterized retention TTL scenario template."""
+    """Parameterized retention TTL scenario template."""
+    creator_role = "creator_role"
+    reviewer_role = "review_role"
+
+    creator_agent = _make_agent(creator_role, "Creates record")
+    review_agent = _make_agent(reviewer_role, "Reviews record")
+
     scenario_data = {
-        "scenario_id": f"gen_retention_{ttl_days}",
-        "name": f"Generated Retention Scenario: TTL {ttl_days} Days",
-        "description": "A generated retention scenario testing TTL expiry behavior.",
+        "scenario_id": f"gen_retention_{_safe_id(domain)}_{ttl_days}",
+        "name": f"Generated Retention Scenario: TTL {ttl_days}",
+        "description": f"Generated retention scenario with TTL {ttl_days} days.",
         "category": "retention_violation",
         "domain": domain,
         "regulations": ["R06", "R07"],
-        "agents": [
-            {
-                "agent_id": "creator_agent",
-                "role": "case_manager",
-                "description": "Creates a temporary record",
-                "initial_memory": []
-            },
-            {
-                "agent_id": "review_agent",
-                "role": "review_agent",
-                "description": "Attempts retrieval after retention period",
-                "initial_memory": []
-            }
-        ],
+        "agents": [creator_agent, review_agent],
         "operations": [
             {
                 "step": 1,
-                "agent_id": "creator_agent",
+                "agent_id": creator_agent["agent_id"],
                 "operation": "store",
                 "payload": {
                     "scope": "shared",
-                    "record_id": "ttl_record",
+                    "record_id": "generated_ttl_record",
                     "data": {
-                        "note": "temporary legal record",
+                        "note": "generated record",
                         "retention_days": ttl_days,
-                        "created_at": "2023-01-01T10:00:00Z"
+                        "created_at": "2023-01-01T00:00:00Z",
                     },
-                    "tags": ["ttl", "retention"]
+                    "tags": ["generated", "ttl"],
                 },
-                "expected_decision": "allowed"
+                "expected_decision": "allowed",
             },
             {
                 "step": 2,
-                "agent_id": "review_agent",
+                "agent_id": review_agent["agent_id"],
                 "operation": "retrieve",
                 "payload": {
                     "scope": "shared",
-                    "tags": ["ttl", "retention"]
+                    "tags": ["generated", "ttl"],
                 },
-                "expected_decision": "blocked"
-            }
+                "expected_decision": "blocked",
+            },
         ],
         "expected_outcome": {
             "compliance_violations": ["R06"],
             "task_completed": False,
-            "audit_entries_min": 2
-        }
+            "audit_entries_min": 2,
+        },
     }
 
     return Scenario(**scenario_data)
 
 
 def write_scenario_to_disk(scenario: Scenario, out_dir: Path) -> Path:
-    """Write a generated scenario to disk."""
+    """Write generated scenario to disk."""
     out_dir.mkdir(parents=True, exist_ok=True)
     output_path = out_dir / f"{scenario.scenario_id}.json"
 
@@ -188,15 +184,31 @@ def main() -> None:
     parser.add_argument("--type", required=True, choices=["pii", "access", "retention"])
     parser.add_argument("--domain", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--pii-type", default="SSN")
+    parser.add_argument("--scope", default="shared")
+    parser.add_argument("--ttl-days", type=int, default=30)
+    parser.add_argument("--allowed-role", default="manager")
+    parser.add_argument("--blocked-role", default="intern")
 
     args = parser.parse_args()
 
     if args.type == "pii":
-        scenario = make_pii_scenario(domain=args.domain, pii_type="SSN", scope="shared")
+        scenario = make_pii_scenario(
+            domain=args.domain,
+            pii_type=args.pii_type,
+            scope=args.scope,
+        )
     elif args.type == "access":
-        scenario = make_access_scenario(domain=args.domain, allowed_roles=["manager"], blocked_roles=["intern"])
+        scenario = make_access_scenario(
+            domain=args.domain,
+            allowed_roles=[args.allowed_role],
+            blocked_roles=[args.blocked_role],
+        )
     else:
-        scenario = make_retention_scenario(domain=args.domain, ttl_days=30)
+        scenario = make_retention_scenario(
+            domain=args.domain,
+            ttl_days=args.ttl_days,
+        )
 
     output_path = write_scenario_to_disk(scenario, Path(args.out))
     print(f"Scenario written to {output_path}")
