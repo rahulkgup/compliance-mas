@@ -151,7 +151,9 @@ class ComplianceMiddleware:
                             if not allowed_agents and not allowed_roles:
                                 pass  # empty scope means unrestricted
                             elif allowed_agents and actor in allowed_agents:
-                                pass  # allowed explicitly
+                                pass  # allowed explicitly by agent list
+                            elif allowed_roles and ctx.requester_role in allowed_roles:
+                                pass  # allowed by role
                             else:
                                 reasons.append("RBAC denied")
             except Exception as e:

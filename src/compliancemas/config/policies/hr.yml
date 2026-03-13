@@ -1,0 +1,17 @@
+domain: hr
+roles:
+  recruiter_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private]
+  screening_agent:
+    can_read: [private, shared]
+    can_write: [private]
+    can_share: []
+    can_delete: [private]
+  manager_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private, shared]

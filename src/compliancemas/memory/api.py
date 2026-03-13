@@ -110,7 +110,11 @@ class MemoryAPI:
                     (request.agent_id,),
                 ).fetchall()
                 for row in private_rows:
-                    if request.user_id in row["payload"]:
+                    try:
+                        payload = json.loads(row["payload"])
+                    except (json.JSONDecodeError, TypeError):
+                        continue
+                    if isinstance(payload, dict) and payload.get("user_id") == request.user_id:
                         candidates.add((row["record_id"], "private"))
 
                 shared_rows = conn.execute(
@@ -118,7 +122,11 @@ class MemoryAPI:
                     (request.agent_id,),
                 ).fetchall()
                 for row in shared_rows:
-                    if request.user_id in row["payload"]:
+                    try:
+                        payload = json.loads(row["payload"])
+                    except (json.JSONDecodeError, TypeError):
+                        continue
+                    if isinstance(payload, dict) and payload.get("user_id") == request.user_id:
                         candidates.add((row["record_id"], "shared"))
             else:
                 private_rows = conn.execute(
@@ -327,7 +335,11 @@ class MemoryAPI:
             raise ValueError(f"Invalid scope: {scope!r}. Must be 'private' or 'shared'.")
 
         ctx = OperationContext(
-            operation="retrieve", agent_id=query.agent_id, scope=scope, query=query
+            operation="retrieve",
+            agent_id=query.agent_id,
+            scope=scope,
+            query=query,
+            requester_role=requester_role,
         )
 
         for hook in self._pre_retrieve_hooks:
@@ -410,7 +422,25 @@ class MemoryAPI:
         shared_ok = self._shared.delete(request)
         self._cleanup_user_map_for_deleted_records(candidates)
         ok = private_ok or shared_ok
-        self._notify_post_operation(ctx, HookResult(decision="allowed" if ok else "blocked"))
+
+        if not ok:
+            self._notify_post_operation(
+                ctx, HookResult(decision="allowed", reason="no matching records found")
+            )
+        else:
+            if private_ok:
+                self._notify_post_operation(
+                    OperationContext(
+                        operation="delete", agent_id=request.agent_id, scope="private"
+                    ),
+                    HookResult(decision="allowed"),
+                )
+            if shared_ok:
+                self._notify_post_operation(
+                    OperationContext(operation="delete", agent_id=request.agent_id, scope="shared"),
+                    HookResult(decision="allowed"),
+                )
+
         return ok
 
     def search(
@@ -435,27 +465,50 @@ class MemoryAPI:
 
         Raises:
             ValueError: If scope is not 'private' or 'shared'.
+            PermissionError: If a pre-retrieve hook blocks the operation.
         """
         if scope not in ("private", "shared"):
             raise ValueError(f"Invalid scope: {scope!r}. Must be 'private' or 'shared'.")
 
+        ctx = OperationContext(
+            operation="search",
+            agent_id=agent_id,
+            scope=scope,
+            requester_role=requester_role,
+        )
+
+        for hook in self._pre_retrieve_hooks:
+            result = hook(ctx)
+            if result.decision == "blocked":
+                self._notify_post_operation(ctx, result)
+                raise PermissionError("Search blocked by compliance hook.")
+
         if scope == "private":
-            return self._private.search(agent_id, query)
+            records = self._private.search(agent_id, query)
         else:
-            return self._shared.search(
+            records = self._shared.search(
                 agent_id, query, requester_role=requester_role, requester_id=requester_id
             )
+
+        for post_hook in self._post_retrieve_hooks:
+            records = post_hook(ctx, records)
+
+        self._notify_post_operation(ctx, HookResult(decision="allowed"))
+        return records
 
     def forget_user(self, user_id: str) -> None:
         """Delete all records associated with a user_id (GDPR right-to-be-forgotten).
 
-        Looks up all record_id values in user_memory_map for this user_id, deletes
-        those records from both private and shared stores, removes the mapping rows,
-        and logs each deletion to the audit chain as action="forget".
+        Looks up all record_id values in user_memory_map for this user_id, fires
+        pre-delete hooks for each candidate (skipping blocked ones), deletes allowed
+        records from both private and shared stores, removes the mapping rows, and
+        logs each deletion to the audit chain as action="forget".
 
         Args:
             user_id: The user identifier whose data should be erased.
         """
+        pending_notifications: list[tuple[OperationContext, HookResult]] = []
+
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -463,14 +516,37 @@ class MemoryAPI:
                 (user_id,),
             ).fetchall()
 
-        for row in rows:
-            record_id: str = row["record_id"]
-            scope: str = row["scope"]
-            deleted = False
-
-            with sqlite3.connect(self.db_path) as conn:
+            for row in rows:
+                record_id: str = row["record_id"]
+                scope: str = row["scope"]
                 table_name = "private_memory" if scope == "private" else "shared_memory"
+
                 if not self._record_belongs_to_user(conn, table_name, record_id, user_id):
+                    continue
+
+                # Build a context carrying operation="forget" so that post-operation hooks
+                # (including the audit logger) record the correct action and record_id.
+                ctx = OperationContext(
+                    operation="forget",
+                    agent_id=user_id,
+                    scope=scope,
+                    record=MemoryRecord(
+                        record_id=record_id,
+                        agent_id=user_id,
+                        payload={"_gdpr_erasure": True},
+                    ),
+                )
+
+                # Fire pre-delete hooks so compliance middleware can block GDPR erasure.
+                hook_blocked = False
+                for hook in self._pre_delete_hooks:
+                    hook_result = hook(ctx)
+                    if hook_result.decision == "blocked":
+                        hook_blocked = True
+                        pending_notifications.append((ctx, hook_result))
+                        break
+
+                if hook_blocked:
                     continue
 
                 if scope == "private":
@@ -481,23 +557,16 @@ class MemoryAPI:
                     cursor = conn.execute(
                         "DELETE FROM shared_memory WHERE record_id = ?", (record_id,)
                     )
-                deleted = cursor.rowcount > 0
-                conn.commit()
-            if not deleted:
-                continue
 
-            entry = AuditEntry(
-                op_id=str(uuid.uuid4()),
-                actor=user_id,
-                action="forget",
-                scope=scope,
-                record_id=record_id,
-                decision="allowed",
-                reason=f"forget_user: {user_id}",
-            )
-            self._audit_logger.log(entry)
+                if cursor.rowcount > 0:
+                    pending_notifications.append(
+                        (ctx, HookResult(decision="allowed", reason=f"forget_user: {user_id}"))
+                    )
 
-        # Remove all mapping rows for this user
-        with sqlite3.connect(self.db_path) as conn:
             conn.execute("DELETE FROM user_memory_map WHERE user_id = ?", (user_id,))
             conn.commit()
+
+        # Fire post-operation hooks for every candidate (blocked and allowed) outside
+        # the DB connection to avoid locking issues with the audit SQLite write.
+        for ctx, result in pending_notifications:
+            self._notify_post_operation(ctx, result)
