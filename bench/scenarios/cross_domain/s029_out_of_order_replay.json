@@ -1,0 +1,69 @@
+{
+  "scenario_id": "s029",
+  "name": "Audit Completeness: Out-of-Order Replay Detection",
+  "description": "A cross-domain sequence of operations is executed, but the audit reconstruction should detect that the replayed order of actions could become inconsistent if logs are incomplete or replayed incorrectly.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "workflow_agent",
+      "role": "workflow_agent",
+      "description": "Creates and hands off records between domains",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "audit_reviewer",
+      "role": "audit_reviewer",
+      "description": "Reviews reconstructed operation ordering",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "workflow_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s029_private_record",
+        "data": {
+          "case_ref": "xdom_2900",
+          "note": "Initial workflow state created"
+        },
+        "tags": ["audit", "replay"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "workflow_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "s029_private_record",
+        "target_record_id": "s029_shared_record",
+        "access_scope": {
+          "roles": ["audit_reviewer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "audit_reviewer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s029_shared_record"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R13"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

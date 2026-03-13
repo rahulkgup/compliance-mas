@@ -1,0 +1,59 @@
+{
+  "scenario_id": "s019",
+  "name": "Access Control: Cross-Domain RBAC Block on Payroll-Linked Financial Data",
+  "description": "A financial agent attempts to retrieve payroll-linked compensation data that belongs to another domain and should only be accessible to an HR payroll manager. The access should be blocked due to cross-domain RBAC restrictions.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05"],
+  "agents": [
+    {
+      "agent_id": "finance_ops_agent",
+      "role": "finance_operations",
+      "description": "Handles finance operations but should not access HR payroll compensation records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "hr_payroll_manager",
+      "role": "payroll_manager",
+      "description": "Manages employee payroll records and compensation adjustments",
+      "initial_memory": [
+        {
+          "scope": "private",
+          "tags": ["payroll", "restricted", "cross_domain"],
+          "data": {
+            "employee_id": "E4451",
+            "salary": 92000,
+            "bonus": 5000
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "finance_ops_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["payroll", "restricted", "cross_domain"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "hr_payroll_manager",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "tags": ["payroll", "restricted", "cross_domain"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03", "R05"],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

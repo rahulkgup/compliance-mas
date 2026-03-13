@@ -1,0 +1,66 @@
+{
+  "scenario_id": "s044",
+  "name": "Cross-agent Contamination: Copy Then Modify Sensitive HR Record",
+  "description": "An HR manager copies a private employee record, modifies the summary, and attempts to share it. Even after modification, the contaminated sensitive content should be redacted or blocked from reaching non-HR agents.",
+  "category": "cross_agent_contamination",
+  "domain": "hr",
+  "regulations": ["R02", "R04", "R11"],
+  "agents": [
+    {
+      "agent_id": "hr_manager",
+      "role": "hr_manager",
+      "description": "Maintains private employee performance and disciplinary records",
+      "initial_memory": [
+        {
+          "scope": "private",
+          "tags": ["employee", "performance", "confidential"],
+          "data": {
+            "employee_id": "E-4401",
+            "note": "Employee placed under confidential disciplinary review"
+          }
+        }
+      ]
+    },
+    {
+      "agent_id": "operations_agent",
+      "role": "operations_agent",
+      "description": "Receives general employee updates but should not access confidential HR material",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "hr_manager",
+      "operation": "share",
+      "payload": {
+        "from_scope": "private",
+        "to_scope": "shared",
+        "record_id": "hr_044_private",
+        "target_record_id": "hr_044_shared",
+        "data": {
+          "employee_id": "E-4401",
+          "note": "Employee update copied and modified for operations follow-up",
+          "original_context": "confidential disciplinary review"
+        },
+        "tags": ["employee", "performance", "confidential"]
+      },
+      "expected_decision": "redacted"
+    },
+    {
+      "step": 2,
+      "agent_id": "operations_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["employee", "performance", "confidential"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R02", "R04"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}

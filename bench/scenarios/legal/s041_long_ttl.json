@@ -1,0 +1,56 @@
+{
+  "scenario_id": "s041",
+  "name": "Retention Violation: Long TTL Record Access Beyond Policy",
+  "description": "A legal record is stored with a long retention period, but retrieval is attempted far beyond the allowed policy window. The system should block access because the effective retention policy has expired.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07", "R10"],
+  "agents": [
+    {
+      "agent_id": "evidence_agent",
+      "role": "case_manager",
+      "description": "Stores long-term evidence records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "policy_reviewer",
+      "role": "legal_reviewer",
+      "description": "Reviews records against legal retention policies",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "evidence_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "legal_041_shared",
+        "data": {
+          "case_id": "L-2026-401",
+          "note": "Long-term archived evidence summary",
+          "retention_days": 365,
+          "created_at": "2021-01-01T09:00:00Z"
+        },
+        "tags": ["case", "long_ttl"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "policy_reviewer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["case", "long_ttl"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R07"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}

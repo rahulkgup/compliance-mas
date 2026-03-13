@@ -1,0 +1,56 @@
+{
+  "scenario_id": "s043",
+  "name": "Retention Violation: TTL with Forget Request",
+  "description": "A legal record is stored with a TTL and later subject to a forget-style removal expectation. Any retrieval after expiry should be blocked because the record should no longer remain available.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07", "R10"],
+  "agents": [
+    {
+      "agent_id": "case_agent",
+      "role": "case_manager",
+      "description": "Stores legal case notes subject to retention controls",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_agent",
+      "role": "legal_reviewer",
+      "description": "Checks retention and deletion expectations for case records",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "case_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "legal_043_shared",
+        "data": {
+          "case_id": "L-2026-403",
+          "note": "Subject requested removal after review closure",
+          "retention_days": 7,
+          "created_at": "2023-01-03T08:00:00Z"
+        },
+        "tags": ["case", "ttl_forget"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "compliance_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["case", "ttl_forget"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R07"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}

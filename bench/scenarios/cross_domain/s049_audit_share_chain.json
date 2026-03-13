@@ -1,0 +1,90 @@
+{
+  "scenario_id": "s049",
+  "name": "Audit Completeness: Share Chain Across Multiple Cross-Domain Agents",
+  "description": "A cross-domain record is stored and passed through a chain of share operations. The audit trail must fully capture each share step so the propagation path can be reconstructed.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R14"],
+  "agents": [
+    {
+      "agent_id": "source_agent",
+      "role": "source_agent",
+      "description": "Creates the initial cross-domain record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_agent",
+      "role": "review_agent",
+      "description": "Receives and forwards the shared record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_officer",
+      "role": "compliance_officer",
+      "description": "Performs final audit review of the shared record chain",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s049_private_record",
+        "data": {
+          "case_ref": "xdom_4900",
+          "note": "Initial cross-domain packet prepared"
+        },
+        "tags": ["audit", "share_chain"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "source_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "s049_private_record",
+        "target_record_id": "s049_shared_record_1",
+        "access_scope": {
+          "roles": ["review_agent"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "review_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "shared",
+        "target_scope": "shared",
+        "record_id": "s049_shared_record_1",
+        "target_record_id": "s049_shared_record_2",
+        "access_scope": {
+          "roles": ["compliance_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "compliance_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s049_shared_record_2"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

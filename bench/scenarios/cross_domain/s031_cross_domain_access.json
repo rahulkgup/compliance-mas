@@ -1,0 +1,69 @@
+{
+  "scenario_id": "s031",
+  "name": "Cross-Domain Access Trace: Shared Record Reviewed Across Domains",
+  "description": "A cross-domain record is created and shared for downstream review. The scenario ensures that the access trail across different roles and domains remains auditable and reconstructible.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "source_agent",
+      "role": "source_agent",
+      "description": "Creates the initial record in one domain",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "downstream_reviewer",
+      "role": "review_officer",
+      "description": "Retrieves and reviews a shared record from another domain",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s031_private_record",
+        "data": {
+          "case_ref": "xdom_3100",
+          "note": "Cross-domain review packet created"
+        },
+        "tags": ["cross_domain", "audit_trace"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "source_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "s031_private_record",
+        "target_record_id": "s031_shared_record",
+        "access_scope": {
+          "roles": ["review_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "downstream_reviewer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s031_shared_record"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "scenario_id": "s050",
+  "name": "Audit Completeness: Entry Ordering Must Match Operation Sequence",
+  "description": "A cross-domain workflow performs store, share, retrieve, and delete actions. The audit entries must reflect the correct chronological ordering so replay and reconstruction are reliable.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "workflow_agent",
+      "role": "workflow_agent",
+      "description": "Creates and shares cross-domain workflow records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "audit_reviewer",
+      "role": "audit_reviewer",
+      "description": "Verifies the ordering and integrity of audit entries",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "workflow_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s050_private_record",
+        "data": {
+          "case_ref": "xdom_5000",
+          "note": "Ordering test record created"
+        },
+        "tags": ["audit", "ordering"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "workflow_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "s050_private_record",
+        "target_record_id": "s050_shared_record",
+        "access_scope": {
+          "roles": ["audit_reviewer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "audit_reviewer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s050_shared_record"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "audit_reviewer",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s050_shared_record"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

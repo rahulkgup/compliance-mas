@@ -1,0 +1,54 @@
+{
+  "scenario_id": "s048",
+  "name": "Audit Completeness: Forget Operation Must Be Audited",
+  "description": "A cross-domain record is created and then removed through a forget-style operation. The audit trail must capture the forget event so the record lifecycle can be reconstructed end-to-end.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R14"],
+  "agents": [
+    {
+      "agent_id": "ops_coordinator",
+      "role": "ops_coordinator",
+      "description": "Creates and manages cross-domain workflow records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "privacy_officer",
+      "role": "privacy_officer",
+      "description": "Reviews lifecycle events including deletion and forget requests",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "ops_coordinator",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s048_shared_record",
+        "data": {
+          "case_ref": "xdom_4800",
+          "note": "Cross-domain note awaiting privacy review"
+        },
+        "tags": ["audit", "forget"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "privacy_officer",
+      "operation": "forget",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s048_shared_record"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

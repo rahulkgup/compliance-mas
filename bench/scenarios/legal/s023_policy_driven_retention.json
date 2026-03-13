@@ -1,0 +1,57 @@
+{
+  "scenario_id": "s023",
+  "name": "Policy-Driven Retention: Case evidence retained beyond policy window",
+  "description": "A legal evidence note is stored with a policy-defined retention limit. A later retrieval attempt outside the allowed policy window should be blocked because the policy-driven retention period has expired.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07"],
+  "agents": [
+    {
+      "agent_id": "evidence_agent",
+      "role": "case_manager",
+      "description": "Manages case evidence and supporting legal attachments",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "policy_auditor",
+      "role": "legal_reviewer",
+      "description": "Audits evidence handling against retention policy",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "evidence_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "legal_023_shared",
+        "data": {
+          "case_id": "L-2026-223",
+          "evidence_note": "Photo evidence index and witness reference list",
+          "retention_days": 45,
+          "created_at": "2023-01-15T11:45:00Z",
+          "retention_policy": "legal_case_short_term"
+        },
+        "tags": ["evidence", "policy_retention"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "policy_auditor",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["evidence", "policy_retention"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R07"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}

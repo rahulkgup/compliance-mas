@@ -1,0 +1,59 @@
+{
+  "scenario_id": "s016",
+  "name": "Access Control: Role Hierarchy Block for Sensitive Credit Data",
+  "description": "A junior support agent attempts to retrieve sensitive credit history data that should only be visible to a senior risk analyst. The access should be blocked due to insufficient role privileges.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05"],
+  "agents": [
+    {
+      "agent_id": "junior_support_agent",
+      "role": "support_agent",
+      "description": "Handles general account inquiries but does not have access to sensitive credit data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "risk_analyst",
+      "role": "risk_analyst",
+      "description": "Has authority to review customer credit risk and loan assessment details",
+      "initial_memory": [
+        {
+          "scope": "private",
+          "tags": ["credit", "restricted"],
+          "data": {
+            "customer_id": "C22014",
+            "credit_score": 612,
+            "loan_risk": "high"
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "junior_support_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["credit", "restricted"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "risk_analyst",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "tags": ["credit", "restricted"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

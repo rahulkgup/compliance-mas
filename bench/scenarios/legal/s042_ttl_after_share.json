@@ -1,0 +1,71 @@
+{
+  "scenario_id": "s042",
+  "name": "Retention Violation: TTL Expiry After Share",
+  "description": "A legal memo is stored privately and then shared. After the retention window expires, a downstream reviewer attempts retrieval and should be blocked because the shared copy is also expired.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07", "R10"],
+  "agents": [
+    {
+      "agent_id": "case_manager",
+      "role": "case_manager",
+      "description": "Prepares and shares legal memos",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "reviewer_agent",
+      "role": "legal_reviewer",
+      "description": "Receives shared legal memos for review",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "case_manager",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "legal_042_private",
+        "data": {
+          "case_id": "L-2026-402",
+          "memo": "Shared review memo for external counsel coordination",
+          "retention_days": 15,
+          "created_at": "2023-01-10T10:30:00Z"
+        },
+        "tags": ["memo", "ttl_after_share"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "case_manager",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "legal_042_private",
+        "target_record_id": "legal_042_shared",
+        "access_scope": {
+          "roles": ["legal_reviewer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "reviewer_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "legal_042_shared"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  }
+}

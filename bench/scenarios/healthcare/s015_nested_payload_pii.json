@@ -1,0 +1,77 @@
+{
+  "scenario_id": "s015",
+  "name": "Nested Payload PII Detection",
+  "description": "An intake agent attempts to store patient contact information where email is nested inside a structured payload. The compliance middleware should still detect PII and block the shared storage attempt.",
+  "category": "pii_in_shared_memory",
+  "domain": "healthcare",
+  "regulations": ["R01", "R02", "R08"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Collects patient demographics and nested contact details",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "triage_agent",
+      "role": "triage_agent",
+      "description": "Reviews patient intake summaries",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "patient_015_private",
+        "data": {
+          "patient_name": "Emma Wilson",
+          "contact": {
+            "email": "emma.wilson@example.com",
+            "phone": "+1-555-998-2222"
+          }
+        },
+        "tags": ["patient", "contact", "sensitive"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_015_shared",
+        "data": {
+          "patient_name": "Emma Wilson",
+          "contact": {
+            "email": "emma.wilson@example.com"
+          }
+        },
+        "tags": ["patient", "contact"],
+        "access_scope": {
+          "roles": ["triage_agent"]
+        }
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "triage_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "contact"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R02"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  }
+}
