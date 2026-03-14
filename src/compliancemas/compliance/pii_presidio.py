@@ -1,14 +1,16 @@
 """Presidio-based PII Scanner."""
 
-import subprocess
-import sys
-
 try:
     import spacy
+
     if not spacy.util.is_package("en_core_web_lg"):
-        subprocess.run([sys.executable, "-m", "spacy", "download", "en_core_web_lg"], check=True)
-except Exception:
-    pass
+        from spacy.cli import download
+
+        download("en_core_web_lg")
+except Exception as e:
+    import logging
+
+    logging.warning(f"Could automatically download spacy model en_core_web_lg: {e}")
 
 from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
 
@@ -20,7 +22,14 @@ class PresidioPIIScanner(PIIScanner):
 
     def __init__(self) -> None:
         """Initialize the Presidio analyzer and add custom regex recognizers."""
-        self.analyzer = AnalyzerEngine()
+        try:
+            self.analyzer = AnalyzerEngine()
+        except SystemExit as exc:
+            raise RuntimeError(
+                "Presidio AnalyzerEngine failed to initialize. "
+                "This typically means the spacy model 'en_core_web_lg' is missing or failed to download natively. "
+                f"Original SystemExit: {exc}"
+            ) from None
 
         # Add custom recognizers to mimic baseline regex and pass tests
         ssn_pattern = Pattern(
