@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 from compliancemas.audit.models import AuditEntry
-from compliancemas.memory.api import MemoryAPI
 
 
 class AuditReplayer:
@@ -31,12 +30,11 @@ class AuditReplayer:
                     entries.append(AuditEntry(**entry_dict))
         return entries
 
-    def replay(self, entries: list[AuditEntry], memory_api: MemoryAPI) -> None:
+    def replay(self, entries: list[AuditEntry]) -> None:
         """
-        Re-applies operations in order (read-only: logs what would happen).
+        Logs operations in order (read-only).
         Args:
             entries: List of AuditEntry objects to replay.
-            memory_api: The MemoryAPI instance to verify against (read-only).
         """
         print(f"Replaying {len(entries)} audit entries...")
         for entry in entries:
@@ -44,7 +42,6 @@ class AuditReplayer:
             print(
                 f"[{entry.timestamp}] {entry.actor} -> {entry.action} (Decision: {entry.decision})"
             )
-            memory_api.apply(entry)  # type: ignore[attr-defined]
 
     def summary(self, entries: list[AuditEntry]) -> dict[str, Any]:
         """
