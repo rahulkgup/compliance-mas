@@ -1,5 +1,15 @@
 """Presidio-based PII Scanner."""
 
+import subprocess
+import sys
+
+try:
+    import spacy
+    if not spacy.util.is_package("en_core_web_lg"):
+        subprocess.run([sys.executable, "-m", "spacy", "download", "en_core_web_lg"], check=True)
+except Exception:
+    pass
+
 from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
 
 from compliancemas.compliance.pii import PIIMatch, PIIScanner, PIIType
