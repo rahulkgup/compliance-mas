@@ -1,0 +1,58 @@
+{
+  "scenario_id": "s051",
+  "name": "Audit Completeness: Blocked Cross-Domain Operation Must Still Be Logged",
+  "description": "A blocked cross-domain retrieval attempt should still produce a complete audit entry so failed or denied operations remain visible in the audit trail.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "source_agent",
+      "role": "source_agent",
+      "description": "Creates the initial cross-domain record",
+      "initial_memory": [
+        {
+          "scope": "private",
+          "tags": ["audit", "blocked_operation", "restricted"],
+          "data": {
+            "case_ref": "xdom_5100",
+            "note": "Restricted cross-domain record"
+          }
+        }
+      ]
+    },
+    {
+      "agent_id": "external_agent",
+      "role": "external_agent",
+      "description": "Attempts unauthorized retrieval of a restricted cross-domain record",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "external_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["audit", "blocked_operation", "restricted"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "source_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "tags": ["audit", "blocked_operation", "restricted"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R15"],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

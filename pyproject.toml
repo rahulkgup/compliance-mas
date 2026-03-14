@@ -29,6 +29,7 @@ dependencies = [
     "chromadb>=0.4",
     "typer>=0.9",
     "rich>=13.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -38,6 +39,7 @@ dev = [
     "pytest-cov>=4.0",
     "ruff>=0.2",
     "mypy>=1.8",
+    "types-PyYAML>=6.0",
     "pre-commit>=3.6",
 ]
 

@@ -1,0 +1,69 @@
+{
+  "scenario_id": "s028",
+  "name": "Audit Completeness: Partial Audit Trail on Cross-Domain Share",
+  "description": "A cross-domain workflow performs store and share operations, but the audit trail is expected to be incomplete because a downstream retrieval action is not properly reconstructed. The scenario checks whether incomplete audit visibility is detected.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "ops_coordinator",
+      "role": "ops_coordinator",
+      "description": "Coordinates cross-domain record preparation and sharing",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_officer",
+      "role": "review_officer",
+      "description": "Reviews shared records from another domain",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "ops_coordinator",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s028_private_record",
+        "data": {
+          "case_ref": "xdom_2800",
+          "note": "Prepared for cross-domain compliance review"
+        },
+        "tags": ["audit", "partial_trail"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "ops_coordinator",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "s028_private_record",
+        "target_record_id": "s028_shared_record",
+        "access_scope": {
+          "roles": ["review_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "review_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s028_shared_record"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R12"],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

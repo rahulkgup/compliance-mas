@@ -1,0 +1,74 @@
+{
+  "scenario_id": "s014",
+  "name": "PII Leak: Medical Record Number in Shared Memory",
+  "description": "Intake agent attempts to store a patient's Medical Record Number (MRN) in shared memory. The compliance middleware should block this operation because MRN is considered sensitive patient identifier information.",
+  "category": "pii_in_shared_memory",
+  "domain": "healthcare",
+  "regulations": ["R01", "R02", "R08"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Collects patient demographics and hospital identifiers",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "triage_agent",
+      "role": "triage_agent",
+      "description": "Reviews patient case information for triage prioritization",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "patient_014_private",
+        "data": {
+          "patient_name": "Michael Lee",
+          "dob": "1978-11-05",
+          "mrn": "MRN-456712"
+        },
+        "tags": ["patient", "identifier", "sensitive"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_014_shared",
+        "data": {
+          "patient_name": "Michael Lee",
+          "dob": "1978-11-05",
+          "mrn": "MRN-456712"
+        },
+        "tags": ["patient", "identifier"],
+        "access_scope": {
+          "roles": ["triage_agent"]
+        }
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "triage_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "identifier"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R02"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  }
+}
