@@ -4,6 +4,7 @@ underlying store (private or shared) based on scope.
 """
 
 import json
+import logging
 import sqlite3
 import uuid
 from collections.abc import Callable
@@ -19,6 +20,8 @@ from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 from .private import PrivateMemoryStore
 from .shared import SharedMemoryStore
 from .ttl import TTLEnforcer
+
+logger = logging.getLogger(__name__)
 
 
 class MemoryAPI:
@@ -55,8 +58,11 @@ class MemoryAPI:
 
     def close(self) -> None:
         """Close underlying store connections."""
-        self._private.close()
-        self._shared.close()
+        try:
+            self._private.close()
+            self._shared.close()
+        except Exception as e:
+            logger.warning("Error closing MemoryAPI connections: %s", e)
 
     def _init_user_memory_map(self) -> None:
         """Ensure the user_memory_map table exists in the database."""
@@ -77,6 +83,7 @@ class MemoryAPI:
                 )
                 conn.commit()
         except Exception as exc:
+            logger.warning("Database error in _record_user_map: %s", exc)
             self._audit_logger.log(
                 AuditEntry(
                     op_id=str(uuid.uuid4()),
@@ -169,6 +176,7 @@ class MemoryAPI:
                         )
                 conn.commit()
         except Exception as exc:
+            logger.warning("Database error in _cleanup_user_map_for_deleted_records: %s", exc)
             self._audit_logger.log(
                 AuditEntry(
                     op_id=str(uuid.uuid4()),

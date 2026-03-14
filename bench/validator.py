@@ -61,7 +61,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         if ed not in valid_expected:
             raise ValueError(
                 f"ERROR [{scenario_id}]: Operation step {step} has invalid expected_decision '{ed}'. "
-                f"Must be one of allowed/blocked/redacted (operations.step={step}.expected_decision)"
+                f"Must be one of: {valid_expected} (operations.step={step}.expected_decision)"
             )
 
     # 5) operation must be store/retrieve/share/delete/forget
