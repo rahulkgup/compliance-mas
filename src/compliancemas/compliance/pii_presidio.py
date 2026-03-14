@@ -26,8 +26,8 @@ class PresidioPIIScanner(PIIScanner):
         except SystemExit as exc:
             raise RuntimeError(
                 "Presidio AnalyzerEngine failed to initialize. "
-        "Ensure SpaCy model 'en_core_web_sm' is installed."
-    ) from exc
+                "Ensure SpaCy model 'en_core_web_sm' is installed."
+            ) from exc
 
         # SSN recognizer
         ssn_pattern = Pattern(
@@ -97,7 +97,7 @@ class PresidioPIIScanner(PIIScanner):
                 matches.append(
                     PIIMatch(
                         pii_type=pii_type,
-                        matched_text=text[r.start:r.end],
+                        matched_text=text[r.start : r.end],
                         start_pos=r.start,
                         end_pos=r.end,
                     )
