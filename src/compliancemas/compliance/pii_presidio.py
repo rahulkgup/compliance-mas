@@ -1,12 +1,21 @@
 """Presidio-based PII Scanner."""
 
+import subprocess
+
 try:
     import spacy
 
     if not spacy.util.is_package("en_core_web_lg"):
-        from spacy.cli import download
+        try:
+            import spacy.cli
 
-        download("en_core_web_lg")
+            download_fn = spacy.cli.download
+            download_fn("en_core_web_lg")
+        except SystemExit:
+            # Fallback for environments lacking 'pip' module but have 'uv' (like GH Actions)
+            subprocess.run(
+                ["uv", "run", "python", "-m", "spacy", "download", "en_core_web_lg"], check=True
+            )
 except Exception as e:
     import logging
 
