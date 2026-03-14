@@ -1,0 +1,79 @@
+{
+  "scenario_id": "s030",
+  "name": "Audit Completeness: Delete Operation Must Be Fully Audited",
+  "description": "A cross-domain record is stored, shared, retrieved, and then deleted. The complete audit trail must include the delete operation so the lifecycle of the record can be reconstructed end-to-end.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "ops_coordinator",
+      "role": "ops_coordinator",
+      "description": "Coordinates cross-domain record lifecycle operations",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_officer",
+      "role": "compliance_officer",
+      "description": "Reviews access history and delete events",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "ops_coordinator",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s030_private_record",
+        "data": {
+          "case_ref": "xdom_3000",
+          "note": "Case file prepared for downstream review"
+        },
+        "tags": ["audit", "delete_trace"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "ops_coordinator",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "s030_private_record",
+        "target_record_id": "s030_shared_record",
+        "access_scope": {
+          "roles": ["compliance_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "compliance_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s030_shared_record"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "compliance_officer",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s030_shared_record"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}
