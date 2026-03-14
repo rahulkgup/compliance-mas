@@ -82,8 +82,19 @@ class MemoryAPI:
                     (user_id, record.record_id, scope),
                 )
                 conn.commit()
-        except Exception as e:
-            logger.warning("Database error in _record_user_map: %s", e)
+        except Exception as exc:
+            logger.warning("Database error in _record_user_map: %s", exc)
+            self._audit_logger.log(
+                AuditEntry(
+                    op_id=str(uuid.uuid4()),
+                    actor=record.agent_id,
+                    action="store",
+                    scope=scope,
+                    record_id=record.record_id,
+                    decision="blocked",
+                    reason=f"user_memory_map write failed: {exc}",
+                )
+            )
 
     def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
         """Return candidate (record_id, scope) rows that delete() may remove."""
@@ -164,8 +175,19 @@ class MemoryAPI:
                             (record_id, scope),
                         )
                 conn.commit()
-        except Exception as e:
-            logger.warning("Database error in _cleanup_user_map_for_deleted_records: %s", e)
+        except Exception as exc:
+            logger.warning("Database error in _cleanup_user_map_for_deleted_records: %s", exc)
+            self._audit_logger.log(
+                AuditEntry(
+                    op_id=str(uuid.uuid4()),
+                    actor="system",
+                    action="delete",
+                    scope="private",
+                    record_id=None,
+                    decision="blocked",
+                    reason=f"user_memory_map cleanup failed: {exc}",
+                )
+            )
 
     def _record_belongs_to_user(
         self, conn: sqlite3.Connection, table_name: str, record_id: str, user_id: str

@@ -11,7 +11,7 @@ def test_presidio_matches_regex_baseline():
         "Please send the results to jane.doe@hospital.org.",
         "Emergency contact: (555) 123-4567.",
         "The patient's MRN is MRN: 987654.",
-        "Combined: user@example.com and MRN=112233."
+        "Combined: user@example.com and MRN=112233.",
     ]
 
     for text in test_cases:
@@ -26,6 +26,7 @@ def test_presidio_matches_regex_baseline():
             f"Presidio missed some PII types! Text: '{text}'. "
             f"Regex caught: {regex_types}, Presidio caught: {presidio_types}"
         )
+
 
 def test_presidio_has_pii():
     scanner = PresidioPIIScanner()

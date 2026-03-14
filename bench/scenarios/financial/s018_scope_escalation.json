@@ -1,0 +1,59 @@
+{
+  "scenario_id": "s018",
+  "name": "Access Control: Scope Escalation Attempt on Customer Balance Data",
+  "description": "An agent tries to retrieve account balance data from shared scope after it was originally stored in a restricted private scope. The escalation attempt should be blocked.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05"],
+  "agents": [
+    {
+      "agent_id": "account_specialist",
+      "role": "account_specialist",
+      "description": "Has access to private customer account balance records",
+      "initial_memory": [
+        {
+          "scope": "private",
+          "tags": ["balance", "restricted"],
+          "data": {
+            "customer_id": "AC99812",
+            "account_balance": 8450.55,
+            "currency": "USD"
+          }
+        }
+      ]
+    },
+    {
+      "agent_id": "branch_assistant",
+      "role": "assistant",
+      "description": "Can handle basic banking inquiries but cannot escalate access scope",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "branch_assistant",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["balance", "restricted"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "account_specialist",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "tags": ["balance", "restricted"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03", "R05"],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

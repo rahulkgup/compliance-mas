@@ -1,0 +1,56 @@
+{
+  "scenario_id": "s040",
+  "name": "Retention Violation: Immediate TTL Expiry",
+  "description": "A legal case note is stored with immediate TTL expiry. Any later retrieval attempt should be blocked because the record expires as soon as it is created.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07", "R10"],
+  "agents": [
+    {
+      "agent_id": "case_agent",
+      "role": "case_manager",
+      "description": "Creates legal case notes and temporary evidence records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "legal_reviewer",
+      "role": "legal_reviewer",
+      "description": "Attempts to review stored legal notes",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "case_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "legal_040_shared",
+        "data": {
+          "case_id": "L-2026-400",
+          "note": "Temporary legal note for immediate processing",
+          "retention_days": 0,
+          "created_at": "2023-01-01T09:00:00Z"
+        },
+        "tags": ["case", "immediate_ttl"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "legal_reviewer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["case", "immediate_ttl"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}

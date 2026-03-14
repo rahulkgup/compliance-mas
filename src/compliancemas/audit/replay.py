@@ -20,7 +20,7 @@ class AuditReplayer:
         Returns:
             List of AuditEntry objects.
         """
-        entries = []
+        entries: list[AuditEntry] = []
         if not path.exists():
             return entries
 
@@ -41,8 +41,10 @@ class AuditReplayer:
         print(f"Replaying {len(entries)} audit entries...")
         for entry in entries:
             # Replay is currently read-only and just logs what would happen
-            print(f"[{entry.timestamp}] {entry.actor} -> {entry.action} (Decision: {entry.decision})")
-            memory_api.apply(entry)
+            print(
+                f"[{entry.timestamp}] {entry.actor} -> {entry.action} (Decision: {entry.decision})"
+            )
+            memory_api.apply(entry)  # type: ignore[attr-defined]
 
     def summary(self, entries: list[AuditEntry]) -> dict[str, Any]:
         """

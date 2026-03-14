@@ -66,8 +66,12 @@ def test_audit_replayer_timeline():
     """Test reconstructing a timeline for a specific agent."""
     entries = [
         AuditEntry(op_id="1", actor="agent_a", action="store", scope="private", decision="allowed"),
-        AuditEntry(op_id="2", actor="agent_b", action="retrieve", scope="shared", decision="allowed"),
-        AuditEntry(op_id="3", actor="agent_a", action="delete", scope="private", decision="blocked"),
+        AuditEntry(
+            op_id="2", actor="agent_b", action="retrieve", scope="shared", decision="allowed"
+        ),
+        AuditEntry(
+            op_id="3", actor="agent_a", action="delete", scope="private", decision="blocked"
+        ),
     ]
 
     replayer = AuditReplayer()
