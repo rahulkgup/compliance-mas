@@ -13,8 +13,12 @@ from compliancemas.audit.replay import AuditReplayer
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify the integrity of a compliance audit log.")
     parser.add_argument("path", type=Path, help="Path to the JSONL audit file")
-    parser.add_argument("--verbose", action="store_true", help="Print per-entry verification results")
-    parser.add_argument("--summary", action="store_true", help="Print summary counts by action and decision")
+    parser.add_argument(
+        "--verbose", action="store_true", help="Print per-entry verification results"
+    )
+    parser.add_argument(
+        "--summary", action="store_true", help="Print summary counts by action and decision"
+    )
 
     args = parser.parse_args()
     log_file: Path = args.path
@@ -53,7 +57,9 @@ def main() -> None:
         # Check prev hash linkage
         if stored_prev != prev_hash:
             if args.verbose:
-                print(f"[{i + 1}] TAMPERED - Prev hash mismatch (expected {prev_hash}, got {stored_prev})")
+                print(
+                    f"[{i + 1}] TAMPERED - Prev hash mismatch (expected {prev_hash}, got {stored_prev})"
+                )
             chain_valid = False
             tampered_index = i + 1
             break
@@ -63,7 +69,9 @@ def main() -> None:
 
         if stored_curr != expected_curr:
             if args.verbose:
-                print(f"[{i + 1}] TAMPERED - Curr hash mismatch (expected {expected_curr}, got {stored_curr})")
+                print(
+                    f"[{i + 1}] TAMPERED - Curr hash mismatch (expected {expected_curr}, got {stored_curr})"
+                )
             chain_valid = False
             tampered_index = i + 1
             break
@@ -103,6 +111,7 @@ def main() -> None:
         with suppress(OSError):
             db_path.unlink()
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

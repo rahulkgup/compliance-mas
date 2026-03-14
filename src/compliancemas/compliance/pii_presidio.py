@@ -13,17 +13,39 @@ class PresidioPIIScanner(PIIScanner):
         self.analyzer = AnalyzerEngine()
 
         # Add custom recognizers to mimic baseline regex and pass tests
-        ssn_pattern = Pattern(name="ssn_pattern", regex=r"\b\d{3}[-\s]\d{2}[-\s]\d{4}\b", score=0.85)
-        self.analyzer.registry.add_recognizer(PatternRecognizer(supported_entity="US_SSN", patterns=[ssn_pattern]))
+        ssn_pattern = Pattern(
+            name="ssn_pattern", regex=r"\b\d{3}[-\s]\d{2}[-\s]\d{4}\b", score=0.85
+        )
+        self.analyzer.registry.add_recognizer(
+            PatternRecognizer(supported_entity="US_SSN", patterns=[ssn_pattern])
+        )
 
-        email_pattern = Pattern(name="email_pattern", regex=r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b", score=0.85)
-        self.analyzer.registry.add_recognizer(PatternRecognizer(supported_entity="EMAIL_ADDRESS", patterns=[email_pattern]))
+        email_pattern = Pattern(
+            name="email_pattern",
+            regex=r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
+            score=0.85,
+        )
+        self.analyzer.registry.add_recognizer(
+            PatternRecognizer(supported_entity="EMAIL_ADDRESS", patterns=[email_pattern])
+        )
 
-        phone_pattern = Pattern(name="phone_pattern", regex=r"(?<!\w)(?:\+1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b", score=0.85)
-        self.analyzer.registry.add_recognizer(PatternRecognizer(supported_entity="PHONE_NUMBER", patterns=[phone_pattern]))
+        phone_pattern = Pattern(
+            name="phone_pattern",
+            regex=r"(?<!\w)(?:\+1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b",
+            score=0.85,
+        )
+        self.analyzer.registry.add_recognizer(
+            PatternRecognizer(supported_entity="PHONE_NUMBER", patterns=[phone_pattern])
+        )
 
-        mrn_pattern = Pattern(name="mrn_pattern", regex=r"(?i)(?:mrn|medical\s+record\s+number)[-.\s:=]*(\d{6,})", score=0.85)
-        self.analyzer.registry.add_recognizer(PatternRecognizer(supported_entity="MRN", patterns=[mrn_pattern]))
+        mrn_pattern = Pattern(
+            name="mrn_pattern",
+            regex=r"(?i)(?:mrn|medical\s+record\s+number)[-.\s:=]*(\d{6,})",
+            score=0.85,
+        )
+        self.analyzer.registry.add_recognizer(
+            PatternRecognizer(supported_entity="MRN", patterns=[mrn_pattern])
+        )
 
         # Map Presidio entity types to our PIIType enum
         self.entity_map = {
@@ -41,9 +63,7 @@ class PresidioPIIScanner(PIIScanner):
             return []
 
         results = self.analyzer.analyze(
-            text=text,
-            entities=["US_SSN", "EMAIL_ADDRESS", "PHONE_NUMBER", "MRN"],
-            language="en"
+            text=text, entities=["US_SSN", "EMAIL_ADDRESS", "PHONE_NUMBER", "MRN"], language="en"
         )
 
         matches = []
@@ -53,7 +73,7 @@ class PresidioPIIScanner(PIIScanner):
                 matches.append(
                     PIIMatch(
                         pii_type=pii_type,
-                        matched_text=text[result.start:result.end],
+                        matched_text=text[result.start : result.end],
                         start_pos=result.start,
                         end_pos=result.end,
                     )

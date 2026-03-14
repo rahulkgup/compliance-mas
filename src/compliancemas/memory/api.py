@@ -84,6 +84,16 @@ class MemoryAPI:
                 conn.commit()
         except Exception as e:
             logger.warning("Database error in _record_user_map: %s", e)
+            entry = AuditEntry(
+                op_id=str(uuid.uuid4()),
+                actor="system",
+                action="system_error",
+                scope=scope,
+                record_id=record.record_id,
+                decision="error",
+                reason=f"Database error in _record_user_map: {e}",
+            )
+            self._audit_logger.log(entry)
 
     def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
         """Return candidate (record_id, scope) rows that delete() may remove."""
@@ -158,6 +168,15 @@ class MemoryAPI:
                 conn.commit()
         except Exception as e:
             logger.warning("Database error in _cleanup_user_map_for_deleted_records: %s", e)
+            entry = AuditEntry(
+                op_id=str(uuid.uuid4()),
+                actor="system",
+                action="system_error",
+                scope="system",
+                decision="error",
+                reason=f"Database error in _cleanup_user_map_for_deleted_records: {e}",
+            )
+            self._audit_logger.log(entry)
 
     def _record_belongs_to_user(
         self, conn: sqlite3.Connection, table_name: str, record_id: str, user_id: str

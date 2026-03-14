@@ -6,14 +6,9 @@ def test_validator_invalid_expected_decision():
     data = {
         "agents": [{"agent_id": "a1"}],
         "operations": [
-            {
-                "step": 1,
-                "agent_id": "a1",
-                "operation": "store",
-                "expected_decision": "maybe"
-            }
+            {"step": 1, "agent_id": "a1", "operation": "store", "expected_decision": "maybe"}
         ],
-        "regulations": ["R01"]
+        "regulations": ["R01"],
     }
 
     with pytest.raises(ValueError) as excinfo:

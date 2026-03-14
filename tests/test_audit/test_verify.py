@@ -15,8 +15,12 @@ def test_verify_cli_valid_chain(tmp_path: Path):
     db_file = tmp_path / "valid_audit.db"
 
     logger = AuditLogger(log_file, db_file)
-    logger.log(AuditEntry(op_id="1", actor="a", action="store", scope="private", decision="allowed"))
-    logger.log(AuditEntry(op_id="2", actor="b", action="retrieve", scope="shared", decision="allowed"))
+    logger.log(
+        AuditEntry(op_id="1", actor="a", action="store", scope="private", decision="allowed")
+    )
+    logger.log(
+        AuditEntry(op_id="2", actor="b", action="retrieve", scope="shared", decision="allowed")
+    )
 
     # Mock sys.argv to simulate CLI call
     with patch("sys.argv", ["verify.py", str(log_file), "--summary"]):
@@ -32,7 +36,9 @@ def test_verify_cli_tampered_chain(tmp_path: Path):
     db_file = tmp_path / "tampered_audit.db"
 
     logger = AuditLogger(log_file, db_file)
-    logger.log(AuditEntry(op_id="1", actor="a", action="store", scope="private", decision="allowed"))
+    logger.log(
+        AuditEntry(op_id="1", actor="a", action="store", scope="private", decision="allowed")
+    )
 
     # Intentionally corrupt the file
     with Path.open(log_file, "a") as f:
@@ -43,7 +49,7 @@ def test_verify_cli_tampered_chain(tmp_path: Path):
             scope="shared",
             decision="allowed",
             prev_hash="wrong_hash",
-            curr_hash="fake_hash"
+            curr_hash="fake_hash",
         )
         f.write(json.dumps(tampered_entry.model_dump(mode="json")) + "\n")
 
