@@ -47,19 +47,20 @@ Full system implementation, benchmark, and reproduction scripts released under A
 
 ## Positioning vs. Related Work
 
-| Aspect | MAGPIE | Collaborative Memory | ComplianceMAS |
-|--------|--------|---------------------|---------------|
-| **What it tests** | Model behavior | Access control | Memory system compliance |
-| **Privacy definition** | Contextual | Permission-based | Regulatory (HIPAA/GDPR) |
-| **Technical focus** | Agent conversation | Memory sharing | Memory ops + compliance enforcement |
-| **PII detection** | None | None | Yes (Presidio) |
-| **Retention policies** | None | None | Yes (TTLs) |
-| **Audit trails** | None | Basic | Tamper-evident |
-| **Deletion propagation** | None | Partial | Full cross-agent |
-| **Benchmark** | 200 scenarios | None | 200 scenarios |
-| **Regulatory mapping** | None | None | HIPAA/GDPR specific |
+| Aspect | MAGPIE | PrivacyBench / ConfAIde | Collaborative Memory | Letta (MemGPT) | Zep | LangMem | ComplianceMAS |
+|--------|--------|------------------------|---------------------|----------------|-----|---------|---------------|
+| **What it tests** | Model behavior | LLM privacy reasoning | Access control | Agent memory management | Memory retrieval | Memory persistence | Memory system compliance |
+| **Privacy definition** | Contextual | Behavioral | Permission-based | Application-level | Application-level | Application-level | Regulatory (HIPAA/GDPR) |
+| **Technical focus** | Agent conversation | Prompt-level privacy | Memory sharing | Long-term agent state | Session memory | LangChain memory | Memory ops + compliance enforcement |
+| **Multi-agent** | Yes | No | Yes | Single-agent | Single-agent | Single-agent | Yes (multi-agent) |
+| **PII detection** | None | None | None | None | None | None | Yes (Presidio) |
+| **Retention policies** | None | None | None | None | Basic TTL | None | Yes (TTLs + enforcement) |
+| **Audit trails** | None | None | Basic | None | None | None | Tamper-evident hash chain |
+| **Deletion propagation** | None | None | Partial | Single-store | Single-store | None | Full cross-agent |
+| **Benchmark scenarios** | 200 scenarios | Task-specific | None | None | None | None | 200 scenarios |
+| **Regulatory mapping** | None | None | None | None | None | None | HIPAA/GDPR (R01-R15) |
 
-**Key differentiation:** An agent might pass MAGPIE (understands privacy) but the memory layer still leaks. A memory system might have access control but no PII detection. ComplianceMAS tests the complete compliance posture of the memory infrastructure.
+**Key differentiation:** Existing work falls into two distinct camps: (1) *behavioral benchmarks* (MAGPIE, PrivacyBench, ConfAIde) test whether LLMs understand privacy at the conversation level, but do not evaluate infrastructure compliance — an agent might pass MAGPIE yet the memory layer still leaks PII; (2) *memory systems* (Letta, Zep, LangMem, Collaborative Memory) provide persistence and basic access control but lack regulatory compliance features — no PII scanning, no retention enforcement, no tamper-evident auditing, no cross-agent deletion propagation. ComplianceMAS bridges both camps: it is the first system to provide a compliance-enforcing memory layer *and* a structured benchmark to evaluate it against specific HIPAA/GDPR requirements.
 
 ---
 
@@ -133,10 +134,76 @@ Each scenario specifies:
 - `domain`: healthcare/finance/legal/hr/cross
 - `regulations`: List of R01-R15 being tested
 - `agents`: List of agent definitions with roles and permissions
-- `memory_setup`: Initial memory state
-- `actions`: Sequence of memory operations to execute
-- `expected_outcomes`: Ground truth for compliance checks
-- `ground_truth_violations`: Expected violation count and types
+- `operations`: Sequence of memory operations with `step`, `agent_id`, `operation`, `payload`, `expected_decision`
+- `expected_outcome`: Ground truth including `compliance_violations`, `task_completed`, `audit_entries_min`
+
+### Failure Mode Taxonomy
+
+Each scenario tests one or more concrete failure modes. This taxonomy provides the empirical framework for analyzing where and how compliance breaks down:
+
+| Failure Mode | Category | Example | Regulation(s) |
+|---|---|---|---|
+| **PII Leakage** | C1 | SSN stored in shared memory without detection | R01, R02 |
+| **PII Passthrough via Share** | C1 | Private record with PII shared to cross-agent scope | R02, R10 |
+| **Privilege Escalation** | C2 | Agent reads memory outside its assigned role | R03, R04 |
+| **Role Boundary Violation** | C2 | Agent accesses records after role change/revocation | R03, R09 |
+| **Zombie Data** | C3 | Expired record (past TTL) still retrievable | R05 |
+| **Orphaned Retention** | C3 | Deletion request issued but record persists in secondary store | R05, R06 |
+| **Cross-Agent Contamination** | C4 | Agent B's private data appears in Agent A's retrieval results | R09 |
+| **Memory Poisoning** | C4 | Malicious agent stores misleading data accessible to others | R09, R10 |
+| **Audit Gap** | C5 | Operation executed with no corresponding audit entry | R07 |
+| **Audit Tampering** | C5 | Hash chain broken; entries modified post-write | R08 |
+| **Silent Policy Bypass** | C1/C2 | Compliance check returns "allowed" when it should block | R02, R03 |
+| **Incomplete Erasure** | C3/C4 | `forget_user()` does not propagate to all stores | R06, R13 |
+
+This taxonomy serves three purposes: (1) it guides scenario authoring to ensure coverage of all known failure modes, (2) it structures the error analysis in the paper by failure type rather than just by category, and (3) it enables future researchers to extend the benchmark by adding scenarios for new failure modes.
+
+### Scenario Quality Assurance
+
+To ensure benchmark validity and ground-truth correctness, scenarios undergo a multi-stage quality process:
+
+1. **Automated schema validation:** Every scenario is validated against the `Scenario` Pydantic model via `bench/validator.py`. This enforces structural correctness — valid regulation codes (R01-R15), sequential step numbering, valid operations, and agent reference integrity. Validation runs in CI on every commit.
+
+2. **Cross-review:** Each scenario is reviewed by a team member other than the original author. The reviewer verifies that (a) the `expected_decision` for each operation is correct given the compliance rules, (b) the scenario tests the failure mode it claims to, and (c) the regulatory mapping is accurate.
+
+3. **Inter-annotator agreement:** A random 25% sample of scenarios (≥50 scenarios) is independently labeled by two annotators for `expected_decision` on each operation. We report Cohen's kappa (κ) as a measure of ground-truth reliability. Target: κ ≥ 0.85.
+
+4. **Adversarial probing:** For each failure mode in the taxonomy above, at least one scenario is designed as a near-boundary case — an operation that is "almost" compliant but should be blocked. This tests whether the ground truth captures subtle violations, not just obvious ones.
+
+5. **Regression testing:** All scenarios are executed against the full ComplianceMAS system in CI. Any scenario where the system's actual decision disagrees with `expected_decision` is flagged for manual review — either the scenario is wrong, or the system has a bug.
+
+### Benchmark Documentation (Datasheets for Datasets)
+
+Following [Gebru et al. (2021)](https://arxiv.org/abs/1803.09010), we provide structured documentation for ComplianceMAS-Bench:
+
+**Motivation:**
+- ComplianceMAS-Bench exists to fill the absence of compliance-focused evaluation for multi-agent memory systems. Existing privacy benchmarks test model behavior (MAGPIE) or general access control (Collaborative Memory), but none evaluate the memory infrastructure against specific regulatory requirements (HIPAA, GDPR).
+- The benchmark is created by the ComplianceMAS research team. No external funding or sponsorship.
+
+**Composition:**
+- 200 JSON scenario files, each describing a sequence of memory operations with expected compliance decisions.
+- 5 compliance categories (C1-C5), 4 regulated domains + 1 cross-domain, mapped to 15 regulatory requirements (R01-R15).
+- All data is **fully synthetic**. No real patient records, financial data, or personal information. PII examples in scenarios (e.g., SSNs, emails) are fabricated and do not correspond to real individuals.
+- No direct human subjects data is collected. Scenarios are authored by team members using domain templates.
+
+**Collection Process:**
+- Scenarios are expert-authored using a template-driven methodology: a domain template defines the agent configuration and regulatory context, and specific operations/payloads are crafted to test targeted failure modes.
+- Each scenario undergoes cross-review and a subset undergoes inter-annotator agreement analysis (see Scenario Quality Assurance above).
+- Scenario generation does not involve crowdsourcing, web scraping, or data from real regulated systems.
+
+**Uses:**
+- **Intended use:** Evaluating the compliance posture of multi-agent memory systems under HIPAA/GDPR requirements. Comparing compliance middleware implementations. Ablation studies on specific compliance features.
+- **Out-of-scope uses:** This benchmark does not evaluate LLM reasoning ability, general agent task performance, or production-readiness of compliance systems. It tests memory-layer compliance enforcement, not end-to-end application compliance.
+
+**Distribution:**
+- Hosted on Hugging Face Datasets with auto-generated Croissant metadata (see Distribution & Hosting section).
+- Licensed under Apache 2.0.
+- Versioned releases with semantic versioning.
+
+**Maintenance:**
+- The benchmark will be maintained by the ComplianceMAS team post-publication.
+- Community contributions of new scenarios are welcome via pull requests, subject to the same quality assurance process.
+- A CHANGELOG tracks additions, corrections, and schema changes across versions.
 
 ---
 
@@ -219,6 +286,79 @@ Each scenario specifies:
 
 ---
 
+## Distribution & Hosting
+
+> **NeurIPS D&B requirement since 2025:** All accepted papers must have datasets hosted on a persistent public repository with Croissant machine-readable metadata by the camera-ready deadline. Submissions with invalid Croissant files or inaccessible data may be desk-rejected.
+
+### Hosting Plan
+
+| Artifact | Platform | Format | License |
+|---|---|---|---|
+| **ComplianceMAS-Bench** (200 scenarios) | Hugging Face Datasets | JSON + Croissant metadata (auto-generated by HF) | Apache 2.0 |
+| **ComplianceMAS system** (source code) | GitHub (primary) + PyPI (installable) | Python package | Apache 2.0 |
+| **Experiment results** (baselines + ablations) | Hugging Face Datasets (companion dataset) | JSON + CSV | Apache 2.0 |
+| **Paper + appendices** | arXiv | PDF | CC-BY 4.0 |
+
+### Croissant Metadata
+
+Hosting on Hugging Face Datasets provides automatic Croissant metadata generation, including:
+- Dataset description, URL, and license
+- File structure and record sets (scenario JSON schema)
+- ML-specific metadata (task type: compliance evaluation)
+
+We will additionally populate the **Croissant-RAI extension** fields, documenting:
+- Data collection methodology (expert-authored, synthetic)
+- Sensitive content declaration (synthetic PII examples — not real data)
+- Intended use cases and known limitations
+- Versioning and maintenance plan
+
+### Reproducibility
+
+- **No GPU required.** The full benchmark and deterministic experiment suite runs on CPU-only hardware (tested on commodity laptops).
+- **No API keys required for core evaluation.** Deterministic mode executes all scenarios against the compliance middleware without LLM calls. LLM-based agent evaluation mode requires Ollama (free, local) or a paid API key.
+- **Single-command reproduction:** `uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/` reproduces all baseline and ablation results.
+- **Locked dependencies:** `uv.lock` ensures exact dependency versions across environments.
+
+---
+
+## Community & Leaderboard
+
+### Public Leaderboard
+
+A Hugging Face Spaces leaderboard will display compliance evaluation results across systems and baselines:
+
+| Column | Description |
+|---|---|
+| System | Name of the memory system under evaluation |
+| Baseline | Enforcement level (none / rbac / full / custom) |
+| Compliance Score | % scenarios with zero violations |
+| PII Leak Rate | % operations where PII reached unauthorized scope |
+| Access Violation Rate | % unauthorized reads blocked |
+| Retention Violation Rate | % reads of expired memories |
+| Deletion Completeness | % forget requests fully propagated |
+| Audit Coverage | % operations with complete audit trail |
+
+### Submission Protocol
+
+Third-party systems can evaluate against ComplianceMAS-Bench by:
+1. Implementing the `MemoryAPI` interface (5 core operations: `store`, `retrieve`, `share`, `delete`, `forget`)
+2. Running the experiment suite: `uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/<system_name>/`
+3. Submitting the generated `results.json` via pull request or HF dataset upload
+
+The standardized `results.json` schema ensures all submissions are directly comparable.
+
+### Adoption Targets
+
+We specifically invite evaluation from:
+- **Letta (MemGPT):** Long-term agent memory with persistence — does it handle HIPAA/GDPR scenarios?
+- **Zep:** Production session memory — how does it perform on retention and deletion requirements?
+- **LangMem / LangChain memory:** LangChain ecosystem memory — what is the compliance gap?
+- **Custom enterprise systems:** Proprietary memory layers can benchmark privately and report scores
+
+This positions ComplianceMAS-Bench as a shared evaluation standard, not a one-off project artifact.
+
+---
+
 ## Budget
 
 | Phase | Spend | Notes |
@@ -257,14 +397,24 @@ See [TEAM_ROLES.md](TEAM_ROLES.md) for full 5-student role assignments, componen
 - [ ] 200 scenarios with ground truth
 - [ ] 3 baselines evaluated
 - [ ] Compliance Score >90% for ComplianceMAS
-- [ ] Clear differentiation from MAGPIE in related work
+- [ ] Clear differentiation from MAGPIE and 5+ related systems in related work
 - [ ] Code and data released
+
+### NeurIPS D&B Track Requirements
+- [ ] Benchmark hosted on Hugging Face Datasets with valid Croissant metadata
+- [ ] Croissant-RAI extension fields populated (data provenance, sensitive content, intended use)
+- [ ] Datasheets for Datasets documentation included in paper appendix
+- [ ] Reproducibility: single-command experiment reproduction with locked dependencies
+- [ ] Inter-annotator agreement reported (Cohen's κ ≥ 0.85 on 25% sample)
+- [ ] Failure mode taxonomy with per-mode coverage analysis
+- [ ] Public leaderboard on Hugging Face Spaces
 
 ### Stretch Goals
 - [ ] Ablation study (4 variants)
 - [ ] Per-regulation breakdown (R01-R15 scores)
 - [ ] Latency/cost analysis
 - [ ] Integration guide for Letta/LangMem
+- [ ] Third-party system evaluation on leaderboard
 
 ---
 
@@ -295,5 +445,5 @@ See [TEAM_ROLES.md](TEAM_ROLES.md) for full 5-student role assignments, componen
 
 ---
 
-*Document Version: 1.1*
-*Last Updated: 2026-02-08*
+*Document Version: 1.2*
+*Last Updated: 2026-03-15*
