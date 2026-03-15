@@ -156,7 +156,9 @@ class TestComplianceMiddleware:
 
     def test_pre_retrieve_rbac_denied(self, pii_scanner, audit_logger, memory_api):
         """Test retrieving a shared record without proper access is blocked."""
-        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        from experiments.baselines import BASELINE_FULL
+
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger, BASELINE_FULL)
         middleware.register(memory_api)
 
         record = MemoryRecord(record_id="r_rbac", agent_id="owner_agent", payload={"msg": "secret"})
@@ -174,6 +176,99 @@ class TestComplianceMiddleware:
         assert entries[-1].action == "retrieve"
         assert entries[-1].decision == "blocked"
         assert "RBAC denied" in entries[-1].reason
+
+    # ── W4-B2: requester_role in OperationContext ────────────────────────────
+
+    def test_pre_retrieve_role_allowed_grants_access(self, pii_scanner, audit_logger, memory_api):
+        """requester_role matching allowed_roles in access_scope grants access via middleware."""
+        from compliancemas.memory.hooks import OperationContext
+
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="r_role_allow", agent_id="owner", payload={"data": "clinical notes"}
+        )
+        memory_api.store(record, scope="shared", access={"roles": ["doctor"]})
+
+        query = MemoryQuery(agent_id="other_agent", record_id="r_role_allow")
+        result = middleware._pre_retrieve(
+            OperationContext(
+                operation="retrieve",
+                agent_id="other_agent",
+                scope="shared",
+                query=query,
+                requester_role="doctor",
+            )
+        )
+        assert result.decision == "allowed"
+
+    def test_pre_retrieve_role_denied_blocks_access(self, pii_scanner, audit_logger, memory_api):
+        """requester_role not in allowed_roles causes middleware to block retrieval."""
+        from compliancemas.memory.hooks import OperationContext
+
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="r_role_deny", agent_id="owner", payload={"data": "clinical notes"}
+        )
+        memory_api.store(record, scope="shared", access={"roles": ["doctor"]})
+
+        query = MemoryQuery(agent_id="other_agent", record_id="r_role_deny")
+        result = middleware._pre_retrieve(
+            OperationContext(
+                operation="retrieve",
+                agent_id="other_agent",
+                scope="shared",
+                query=query,
+                requester_role="intern",
+            )
+        )
+        assert result.decision == "blocked"
+        assert "RBAC denied" in (result.reason or "")
+
+    def test_pre_retrieve_no_role_with_roles_scope_blocked(
+        self, pii_scanner, audit_logger, memory_api
+    ):
+        """No requester_role provided when record has role-restricted scope → blocked."""
+        from compliancemas.memory.hooks import OperationContext
+
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(record_id="r_no_role", agent_id="owner", payload={"x": 1})
+        memory_api.store(record, scope="shared", access={"roles": ["doctor"]})
+
+        query = MemoryQuery(agent_id="other_agent", record_id="r_no_role")
+        result = middleware._pre_retrieve(
+            OperationContext(
+                operation="retrieve",
+                agent_id="other_agent",
+                scope="shared",
+                query=query,
+                requester_role=None,
+            )
+        )
+        assert result.decision == "blocked"
+
+    def test_retrieve_api_passes_requester_role_to_context(self, memory_api: MemoryAPI) -> None:
+        """MemoryAPI.retrieve() passes requester_role into OperationContext for middleware."""
+        from compliancemas.memory.hooks import HookResult, OperationContext
+
+        captured_contexts: list[OperationContext] = []
+
+        def capture_hook(ctx: OperationContext) -> HookResult:
+            captured_contexts.append(ctx)
+            return HookResult(decision="allowed")
+
+        memory_api.add_pre_retrieve_hook(capture_hook)
+
+        query = MemoryQuery(agent_id="a1")
+        memory_api.retrieve(query, scope="private", requester_role="doctor")
+
+        assert len(captured_contexts) == 1
+        assert captured_contexts[0].requester_role == "doctor"
 
     def test_pre_share_redacts_pii_contamination(self, pii_scanner, audit_logger, memory_api):
         """Test sharing a record with PII to a shared scope is redacted/blocked."""

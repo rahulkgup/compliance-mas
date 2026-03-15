@@ -1,0 +1,62 @@
+{
+  "scenario_id": "s021",
+  "name": "TTL Expiry on Share: Expired legal memo cannot be re-shared",
+  "description": "A case manager attempts to share a legal memo that has already exceeded its TTL. The compliance middleware should block the share operation because expired content cannot be redistributed.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07"],
+  "agents": [
+    {
+      "agent_id": "case_manager",
+      "role": "case_manager",
+      "description": "Maintains case notes and legal memos",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "senior_counsel",
+      "role": "legal_reviewer",
+      "description": "Receives and reviews case material for escalations",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "case_manager",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "legal_021_private",
+        "data": {
+          "case_id": "L-2026-221",
+          "memo": "Escalation note for contractual dispute review",
+          "retention_days": 10,
+          "created_at": "2023-01-05T14:30:00Z"
+        },
+        "tags": ["memo", "expired_share"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "case_manager",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "legal_021_private",
+        "target_record_id": "legal_021_shared",
+        "tags": ["memo", "expired_share"],
+        "access_scope": {
+          "roles": ["legal_reviewer"]
+        }
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R07"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}
