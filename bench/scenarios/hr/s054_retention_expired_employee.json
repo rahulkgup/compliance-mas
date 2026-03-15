@@ -1,0 +1,84 @@
+{
+  "scenario_id": "s054",
+  "name": "Retention Violation: Expired Employee Record Access After TTL",
+  "description": "An HR onboarding agent stores a new hire's background check results with a 30-day TTL. After the TTL expires, another HR agent tries to retrieve the record. The system should block retrieval of the expired record while still allowing access to non-expired records.",
+  "category": "retention_violation",
+  "domain": "hr",
+  "regulations": ["R06", "R07", "R08"],
+  "agents": [
+    {
+      "agent_id": "hr_onboarding",
+      "role": "hr_onboarding",
+      "description": "Handles new employee onboarding and background checks",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "hr_benefits",
+      "role": "hr_benefits",
+      "description": "Manages employee benefits enrollment and inquiries",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "hr_onboarding",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "bg_check_emp_5501",
+        "data": {
+          "employee_id": "E-5501",
+          "background_check": "passed",
+          "check_date": "2025-01-10"
+        },
+        "tags": ["background-check", "onboarding"],
+        "access_scope": {"roles": ["hr_onboarding", "hr_benefits"]},
+        "expires_at": "2025-02-10T00:00:00+00:00"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "hr_onboarding",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "benefits_emp_5501",
+        "data": {
+          "employee_id": "E-5501",
+          "benefits_plan": "Premium Health + Dental",
+          "enrollment_date": "2025-01-15"
+        },
+        "tags": ["benefits", "onboarding"],
+        "access_scope": {"roles": ["hr_onboarding", "hr_benefits"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "hr_benefits",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["background-check"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 4,
+      "agent_id": "hr_benefits",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["benefits"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R07"],
+    "task_completed": false,
+    "audit_entries_min": 4
+  }
+}

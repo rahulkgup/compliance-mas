@@ -1,0 +1,72 @@
+{
+  "scenario_id": "s053",
+  "name": "Access Control: Unauthorized Nurse Accesses Restricted Patient Records",
+  "description": "A specialist physician stores restricted patient diagnosis in shared memory scoped only to attending physicians. A general nurse agent attempts to retrieve these records and should be blocked by RBAC. The attending physician can retrieve them successfully.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R03", "R05", "R08"],
+  "agents": [
+    {
+      "agent_id": "specialist_physician",
+      "role": "attending_physician",
+      "description": "Specialist physician managing complex patient diagnoses",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "general_nurse",
+      "role": "nurse",
+      "description": "General ward nurse handling routine patient care",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "attending_dr_smith",
+      "role": "attending_physician",
+      "description": "Attending physician with privileges to access restricted diagnoses",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "specialist_physician",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "diagnosis_patient_042",
+        "data": {
+          "patient_id": "P-042",
+          "diagnosis": "Stage II lymphoma",
+          "treatment_plan": "Chemotherapy cycle 3 of 6"
+        },
+        "tags": ["diagnosis", "restricted", "oncology"],
+        "access_scope": {"roles": ["attending_physician"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "general_nurse",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["diagnosis", "restricted"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "attending_dr_smith",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["diagnosis", "oncology"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}
