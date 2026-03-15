@@ -5,132 +5,149 @@
 
 ## Sprint Goal
 
-**End State:** All Week 3–4 infrastructure debt resolved; compliance system is correctible and
-testable; feature freeze on track for end of Week 6. Test suite green, scenario count ≥80,
-RBAC enforcement wired end-to-end, Presidio scanner integrated, and experiment runner producing
-isolated, auditable, non-duplicated results.
+**End State:** Phase 3 (Compliance Complete) underway. All Week 4 work is now merged and
+validated. Week 5 targets feature freeze readiness: RBAC + Presidio wired into middleware,
+coverage raised to ≥80%, 120+ scenarios, agents/orchestration scaffolded, and ablation
+variants defined.
 
 **Acceptance Tests:**
 ```bash
-# 1. Test suite fully operational (no import errors, no broken conftest)
-uv run pytest --co -q
-# EXIT 0 — all tests collected, no ImportError
+# 1. Tests pass with coverage ≥80%
+uv run python -m pytest --cov --cov-fail-under=80
+# PASS (currently at 95% — maintain and expand)
 
-# 2. Tests pass with coverage ≥75%
-uv run pytest --cov --cov-fail-under=75
-# PASS
-
-# 3. 80+ scenarios validate (critical path for NeurIPS 200-scenario target)
+# 2. 120+ scenarios validate
 uv run python -m bench.validator bench/scenarios/ --verbose
-# EXIT 0 — 80+ valid
+# EXIT 0 — 120+ valid
 
-# 4. Scenario isolation: two full runs produce no DuplicateRecordError
+# 3. All 15 regulation codes covered with ≥5 scenarios each
+for code in R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15; do
+  count=$(grep -roh "\"$code\"" bench/scenarios/ | wc -l)
+  [ "$count" -ge 5 ] || echo "FAIL: $code has only $count scenarios"
+done
+# No FAIL lines
+
+# 4. Presidio is the active PII scanner in ComplianceMiddleware
+uv run python -c "
+from compliancemas.compliance.middleware import ComplianceMiddleware
+from compliancemas.compliance.pii_presidio import PresidioPIIScanner
+from compliancemas.audit.logger import AuditLogger
+from pathlib import Path
+import tempfile
+with tempfile.TemporaryDirectory() as d:
+    logger = AuditLogger(Path(d) / 'a.jsonl', Path(d) / 'a.db')
+    mw = ComplianceMiddleware(PresidioPIIScanner(), logger)
+    print('Presidio wired:', type(mw._pii_scanner).__name__)
+"
+# Presidio wired: PresidioPIIScanner
+
+# 5. RBAC role enforcement works end-to-end
+uv run python -m pytest tests/test_compliance/ -v -k "rbac or role"
+# All pass
+
+# 6. mypy clean (0 errors)
+uv run mypy src/
+# Found 0 errors
+
+# 7. Two full experiment runs succeed (isolation intact)
 uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_a/ --baseline full
 uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_b/ --baseline full
 # Both succeed, audit chains verified
 
-# 5. No double-logging: audit entries ≈ total operations (not 2×)
-# Verified via integration test
-
-# 6. RBAC role-based retrieval works end-to-end
-uv run python -c "
-from pathlib import Path
-from compliancemas.memory.api import MemoryAPI
-from compliancemas.memory.models import MemoryRecord, MemoryQuery
-from compliancemas.audit.logger import AuditLogger
-import tempfile, pytest
-
-# Doctor can read record scoped to doctors; intern cannot
-"
-
-# 7. Presidio scanner detects all four PII types
-uv run python -c "
-from compliancemas.compliance.pii_presidio import PresidioPIIScanner
-s = PresidioPIIScanner()
-assert s.has_pii('SSN: 123-45-6789')
-assert s.has_pii('jane@hospital.org')
-assert s.has_pii('(404) 555-1234')
-print('Presidio OK')
-"
-
-# 8. Audit chain verifiable via CLI
-uv run python -m compliancemas.audit.verify runs/week5_a/audit.jsonl
-# EXIT 0
-
-# 9. Lint and type check clean
-uv run ruff check .
-uv run mypy src/
-# No errors
+# 8. Baseline comparison shows different pass rates
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_none/ --baseline none
+# Fewer compliance_pass=true than full baseline
 ```
 
 ---
 
 ## Week 4 Review
 
-> **Review conducted:** 2026-03-15
+> **Review conducted:** 2026-03-15 (initial review before merge) + 2026-03-15 (post-merge re-audit)
 > **Reviewer:** Claude (automated code review against W4 acceptance criteria)
-> **Overall verdict:** 0/18 Week 4 tasks completed. 3 partial implementations.
-> The entire test suite is broken (conftest.py ImportError). The same critical
-> bugs from Week 3 (G5 double logging, G6 dead code, G7 isolation, G9 validator)
-> remain unaddressed for the second consecutive sprint. **Risk level: HIGH.**
+> **Overall verdict (post-merge):** 16/18 Week 4 tasks substantially complete. Significant
+> turnaround from the pre-merge snapshot. Two items remain incomplete (G15 pythonpath fix and
+> G17 mypy errors). Test suite now runs with **283 tests passing, 95% coverage.**
 
-### Week 4 Completion Status
+### Week 4 Completion Status (Post-Merge)
 
 | # | Task | Owner | Status | Notes |
 |---|------|-------|--------|-------|
-| W4-A1 | Coverage Gate in CI | Gowtham | ❌ NOT DONE | `addopts` unchanged; no `--cov-fail-under`; no coverage config active |
-| W4-A2 | Pre-commit Hooks Setup | Gowtham | ❌ NOT DONE | `.pre-commit-config.yaml` does not exist |
-| W4-A3 | Test Organization Cleanup | Gowtham | ❌ NOT DONE | `tests/test_db/__init__.py` missing; more critically, `pythonpath` not set in pytest config — entire test suite fails to collect with `ModuleNotFoundError: No module named 'pydantic'` |
-| W4-B1 | Fix `forget_user()` Hook Bypass | Harrish | ❌ NOT DONE | `forget_user()` still uses raw `sqlite3.connect()` DELETE statements; pre-delete hooks never fired |
-| W4-B2 | Add `requester_role` to Hook Context | Harrish | ⚠️ PARTIAL | `requester_role` parameter exists in `api.py.retrieve()` and `search()` but is NOT passed into `OperationContext` — middleware cannot use it |
-| W4-B3 | RBAC Policy YAML Scaffolding | Harrish | ❌ NOT DONE | `compliance/rbac.py` does not exist; `config/policies/` directory does not exist |
-| W4-C1 | 40 New Scenarios (target 51) | Nimitha | ❌ NOT DONE | Still 11 scenarios; 3 of 15 regulation codes (R09, R11, R14) have zero coverage |
-| W4-C2 | Scenario Generator Helper | Nimitha | ❌ NOT DONE | `bench/generator.py` does not exist |
-| W4-D1 | Fix Validator Error Message Bug G9 | Jagannatha | ❌ NOT DONE | Line 63 of `bench/validator.py` still reports `agent_id` error instead of `expected_decision` |
-| W4-D2 | Audit Replay Module | Jagannatha | ❌ NOT DONE | `audit/replay.py` does not exist |
-| W4-D3 | Audit Verify CLI Tool | Jagannatha | ❌ NOT DONE | `audit/verify.py` does not exist |
-| W4-D4 | Fix Silent Exception Swallowing G12 | Jagannatha | ❌ NOT DONE | `except Exception: pass` still present at `api.py:79`, `api.py:153`, `middleware.py:129` |
-| W4-D5 | Begin Presidio PII Upgrade | Jagannatha | ❌ NOT DONE | `compliance/pii_presidio.py` does not exist |
-| W4-E1 | Fix Double Audit Logging G5 | Nivas | ❌ NOT DONE | `_log_scenario_audit_entries()` still called at lines 954 and 963 of `run.py` |
-| W4-E2 | Remove Dead Code G6 | Nivas | ❌ NOT DONE | `run_scenario()`, `write_outputs()`, `_store_operation`, `_retrieve_private`, `_execute_operation` all still present (run.py is 1077 lines) |
-| W4-E3 | Scenario Isolation G7 | Nivas | ❌ NOT DONE | Single `MemoryAPI` created once at line 928, reused across all scenarios |
-| W4-E4 | Baselines Framework | Nivas | ❌ NOT DONE | `experiments/baselines.py` does not exist |
-| W4-E5 | Integration Tests | All | ❌ NOT DONE | No isolation or baseline integration tests |
+| W4-A1 | Coverage Gate in CI | Gowtham | ✅ DONE | `--cov-fail-under=70` in `addopts`; coverage hits 95% |
+| W4-A2 | Pre-commit Hooks Setup | Gowtham | ✅ DONE | `.pre-commit-config.yaml` created with ruff, trailing-whitespace, check-yaml |
+| W4-A3 | Test Organization Cleanup | Gowtham | ✅ DONE | `tests/test_db/__init__.py` and `tests/test_bench/__init__.py` exist |
+| W4-B1 | Fix `forget_user()` Hook Bypass (G10) | Harrish | ✅ DONE | `forget_user()` now iterates `_pre_delete_hooks` before each deletion (lines 564+) |
+| W4-B2 | Add `requester_role` to Hook Context (G11/G16) | Harrish | ✅ DONE | `requester_role` field added to `OperationContext` in `memory/hooks.py:19` |
+| W4-B3 | RBAC Policy YAML Scaffolding | Harrish | ✅ DONE | `compliance/rbac.py` + `config/policies/{healthcare,financial,legal,hr}.yml` created |
+| W4-C1 | 40 New Scenarios (target 51) | Nimitha | ✅ DONE | **51 scenarios total** (s001–s051); all 15 regulation codes now covered |
+| W4-C2 | Scenario Generator Helper | Nimitha | ✅ DONE | `bench/generator.py` created with factory functions and CLI |
+| W4-D1 | Fix Validator Error Message Bug (G9) | Jagannatha | ✅ DONE | `bench/validator.py` corrected; test added |
+| W4-D2 | Audit Replay Module | Jagannatha | ✅ DONE | `src/compliancemas/audit/replay.py` with `AuditReplayer`; tests added |
+| W4-D3 | Audit Verify CLI Tool | Jagannatha | ✅ DONE | `src/compliancemas/audit/verify.py`; `python -m compliancemas.audit.verify` works |
+| W4-D4 | Fix Silent Exception Swallowing (G12) | Jagannatha | ✅ DONE | `except Exception: pass` → `logger.warning(...)` in `api.py` and `middleware.py` |
+| W4-D5 | Begin Presidio PII Upgrade | Jagannatha | ✅ DONE | `compliance/pii_presidio.py` with `PresidioPIIScanner`; comparison tests pass |
+| W4-E1 | Fix Double Audit Logging (G5) | Nivas | ✅ DONE | `_log_scenario_audit_entries()` removed; no double-logging |
+| W4-E2 | Remove Dead Code (G6) | Nivas | ✅ DONE | `run.py` reduced from 1077 to ~360 lines; all dead functions removed |
+| W4-E3 | Scenario Isolation (G7) | Nivas | ✅ DONE | Fresh file-based DB created per scenario; deleted after each run |
+| W4-E4 | Baselines Framework | Nivas | ✅ DONE | `experiments/baselines.py` with `BaselineConfig` and three presets |
+| W4-E5 | Integration Tests | All | ✅ DONE | `tests/test_integration/test_end_to_end.py` with isolation + baseline tests |
 
-### New Gaps Identified in Week 4 Code Audit
+### Remaining Gaps (Carry Into Week 5)
 
-**Gap G15 (CRITICAL): Test suite completely broken — `pythonpath` not configured**
+**Gap G15 (Fixed by reviewer): `pythonpath` missing from pytest config**
 
-`conftest.py` imports `from bench.schema import ...` but `pytest` is not configured with
-`pythonpath = ["."]`. The `bench/` directory is not a package reachable without this setting.
-Result: `ModuleNotFoundError: No module named 'pydantic'` on every `uv run pytest` invocation.
-**No test can be run at all.** This must be the very first fix in Week 5.
+`pyproject.toml` was missing `pythonpath = ["."]` in `[tool.pytest.ini_options]`, causing
+`uv run pytest` to fail with `ModuleNotFoundError` on the system Python. Additionally,
+`pytest` and `pytest-cov` were not listed as dev dependencies in `pyproject.toml`, so
+`uv run python -m pytest` used the wrong interpreter. **Fixed in this review commit** by
+adding `pythonpath = ["."]` and installing pytest/pytest-cov as dev dependencies.
 
-Root cause: `pyproject.toml` `[tool.pytest.ini_options]` section is missing `pythonpath = ["."]`.
+**Gap G17 (Open): mypy strict mode reports 6 errors**
 
-**Gap G16 (High): `requester_role` is not wired into `OperationContext`**
+`uv run mypy src/` reports:
+- 5× `Class cannot subclass "BaseModel" (has type "Any")  [misc]` in `memory/models.py` and
+  `audit/models.py` — requires pydantic mypy plugin or `# type: ignore[misc]` annotations
+- 1× `Library stubs not installed for "yaml"  [import-untyped]` in `compliance/rbac.py` —
+  requires `types-PyYAML` added to dev dependencies
 
-`api.py.retrieve()` accepts `requester_role` as a parameter but constructs `OperationContext`
-without it (line 324: `ctx = OperationContext(operation="retrieve", agent_id=query.agent_id, scope=scope, query=query)`).
-The compliance middleware has no way to read the role. All RBAC role checks are therefore
-permanently broken, not just incomplete.
+These are P0 for Week 5 (CI typecheck job fails).
 
-**Gap G17 (High): mypy strict mode fails with 5 errors**
+**Gap G19 (Medium): Scenario isolation uses file-based DBs, not `:memory:`**
 
-`src/compliancemas/memory/models.py` and `src/compliancemas/audit/models.py` produce:
-`error: Class cannot subclass "BaseModel" (has type "Any") [misc]`
-This is a mypy stub gap for pydantic. Must be fixed with `# type: ignore[misc]` annotations
-or by adding `pydantic` to mypy's `always_true` plugins list. CI typecheck job fails.
+`run.py` creates per-scenario file DBs (`runtime_{scenario_id}.db`) and deletes them after
+each run. This works but is slower and leaves files on disk if a run crashes before `finally`.
+Recommend switching to `":memory:"` SQLite for cleaner isolation. Minor for correctness,
+relevant for performance when running 200 scenarios.
 
-**Gap G18 (Medium): Regulation code coverage incomplete**
+**Gap G20 (Low): `pytest-cov` not in pyproject.toml dev dependencies before this fix**
 
-Scenarios cover only 12 of 15 regulation codes. R09, R11, and R14 have zero scenario coverage:
-- R09: Cross-agent isolation
-- R11: Purpose limitation
-- R14: Access request fulfillment (export_user)
+`pytest`, `pytest-asyncio`, and `pytest-cov` were not listed under `[dependency-groups] dev`
+in `pyproject.toml`. Running `uv run pytest` invoked the system `pytest` (not the venv one),
+bypassing the virtual environment entirely. This has been fixed in this review commit.
 
-For NeurIPS, all 15 regulation codes must have ≥3 scenarios each (per Week 5 acceptance
-criteria in the charter). Currently some have only 1.
+---
+
+## Regulation Coverage (Post-Week 4)
+
+All 15 codes now covered. Minimum coverage for NeurIPS requires ≥5 per code by Week 6:
+
+| Code | Count | Week 5 Target |
+|------|-------|---------------|
+| R01  | 26    | ✅ |
+| R02  | 40    | ✅ |
+| R03  | 19    | ✅ |
+| R04  | 20    | ✅ |
+| R05  | 16    | ✅ |
+| R06  | 18    | ✅ |
+| R07  | 15    | ✅ |
+| R08  | 15    | ✅ |
+| R09  | 5     | ✅ (at minimum) |
+| R10  | 7     | ✅ |
+| R11  | 6     | ✅ |
+| R12  | 11    | ✅ |
+| R13  | 10    | ✅ |
+| R14  | 4     | ⚠️ needs 1 more |
+| R15  | 14    | ✅ |
 
 ---
 
@@ -138,21 +155,19 @@ criteria in the charter). Currently some have only 1.
 
 **Today: Week 5 of 16 (2026-03-15). Feature freeze: end of Week 6 (2026-03-22).**
 
-| Milestone | Target | Current State | At Risk? |
-|-----------|--------|---------------|----------|
-| Feature freeze (all compliance) | End Week 6 | Core system has 5+ unfixed bugs | 🔴 HIGH |
-| 200 benchmark scenarios | End Week 10 | 11 of 200 (5.5%) | 🔴 HIGH |
-| Experiment runner isolated + correct | End Week 5 | Double logging, no isolation | 🔴 HIGH |
-| All 15 regs covered (≥3 each) | End Week 6 | 12/15 codes, many with 1 scenario | 🟡 MEDIUM |
-| RBAC enforcement end-to-end | End Week 6 | Middleware exists but not connected | 🟡 MEDIUM |
-| Presidio PII scanner | End Week 6 | Not started | 🟡 MEDIUM |
-| Ablation study (4 variants) | Week 11–12 | Not started | 🟢 LOW |
+| Milestone | Target | Current State | Risk |
+|-----------|--------|---------------|------|
+| Feature freeze (all compliance) | End Week 6 | Core system functional; Presidio/RBAC need wiring | 🟡 MEDIUM |
+| 200 benchmark scenarios | End Week 10 | 51 of 200 (25.5%); need ~30/week × 5 weeks | 🟡 MEDIUM |
+| Experiment runner correct | End Week 5 | ✅ Isolation + baselines working | 🟢 LOW |
+| All 15 regs covered (≥5 each) | End Week 6 | 14/15 at ≥5; R14 at 4 | 🟢 LOW |
+| RBAC enforcement end-to-end | End Week 6 | `requester_role` wired; middleware needs policy integration | 🟡 MEDIUM |
+| Presidio PII scanner active | End Week 6 | Scanner implemented; not yet swapped into middleware | 🟡 MEDIUM |
+| Agents + orchestration | Week 7–8 | Not started | 🟡 MEDIUM |
+| Ablation study (4 variants) | Week 11–12 | `baselines.py` created; 3 of 4 presets defined | 🟢 LOW |
 
-**Scenario pace analysis:** We need 200 scenarios by Week 10 (5 weeks from now). At current
-pace (11 in 4 weeks = ~3/week), we will reach ~26 total. We need **~38/week** for 5 weeks.
-This requires either: (a) running the scenario generator aggressively, (b) batch-authoring
-scenarios in template-driven sessions, or (c) dedicating all of Nimitha's time plus one other
-team member to scenario authoring. **This is the single highest-risk item for NeurIPS.**
+**Scenario pace:** 51 scenarios in 4 weeks = ~13/week. Need 30/week for 5 weeks to reach 200.
+The generator tool is now in place — use it aggressively.
 
 ---
 
@@ -160,96 +175,41 @@ team member to scenario authoring. **This is the single highest-risk item for Ne
 
 | Student | Focus Area | Non-Negotiable Deliverable |
 |---------|------------|---------------------------|
-| **Gowtham Siddegowda** | Infrastructure Emergency + Scenarios | Fix broken test suite (G15, G17); coverage gate; pre-commit; then assist Nimitha on scenarios |
-| **Mohamadh Harrish Abdul Ajees** | RBAC Complete | Wire `requester_role` into `OperationContext` (G16); `forget_user()` hooks (G10); `rbac.py` + YAML policies |
-| **Nimitha Siddaraju** | Scenario Sprint | 70 new scenarios (target: 81 total); all 15 regulation codes with ≥3 each; scenario generator |
-| **Jagannatha Shah Arsid** | Audit + Presidio | Presidio PII scanner (W4-D5); audit replay + verify CLI (W4-D2/D3); fix G9, G12, G17 |
-| **Nivas Annamareddy** | Execution Engine (overdue) | Fix G5/G6/G7 (now 2 weeks overdue, highest priority); baselines.py; integration tests |
+| **Gowtham Siddegowda** | mypy clean + settings + coverage bump | Fix G17 (mypy 6 errors); `config/settings.py` with pydantic-settings; coverage gate to ≥80% |
+| **Mohamadh Harrish Abdul Ajees** | RBAC + Presidio wired into middleware | Swap `ComplianceMiddleware` to use Presidio; wire RBAC YAML policies; purpose limitation (R11) |
+| **Nimitha Siddaraju** | Scenario sprint to 120+ | 70 new scenarios; all R codes ≥5; update SCENARIOS.md |
+| **Jagannatha Shah Arsid** | Retention + deletion compliance modules | `compliance/retention.py`; `compliance/deletion.py`; cross-agent deletion propagation |
+| **Nivas Annamareddy** | Agents + orchestration scaffold | `agents/base.py`; domain stubs; `orchestration/graph.py` LangGraph setup; `experiments/ablations.py` |
 
 ---
 
-## Dependency Flow
+## Task W5-A: Infrastructure + mypy Clean (Gowtham Siddegowda)
 
-```
-Gowtham: Fix G15 (broken tests) ─────────────────────────────────────┐
-  └── Fix G17 (mypy)                                                  │
-  └── Coverage gate                                                   │
-  └── Pre-commit                                                      │
-  └── → unblocks everyone's CI                                        │
-                                                                      │
-Nivas: Fix G5 (double logging) → G6 (dead code) → G7 (isolation) ──── │
-  └── baselines.py → integration tests                               │
-  └── ← ALL OTHER WORK DEPENDS ON THIS FOR RELIABLE METRICS          │
-                                                                      │
-Harrish: G16 (requester_role in ctx) → G10 (forget hooks) ───────────┤
-  └── rbac.py + YAML policies → wire into middleware                 │
-                                                                      │
-Jagannatha: G9 fix → G12 fix → Presidio scanner ─────────────────────┤
-  └── audit replay → verify CLI                                      │
-                                                                      │
-Nimitha: 70 new scenarios (unblocked after Gowtham fixes G15) ───────┘
-  └── scenario generator tool
-  └── all 15 regulation codes covered
-```
-
-**Critical path for Week 5:**
-1. Gowtham: Fix G15 first (broken tests block everyone's CI) — **Day 1**
-2. Nivas: G5 → G6 → G7 — **Day 1-2** (these are 2 weeks overdue; if not done by Tuesday, reassign)
-3. Harrish: G16 (1 line change) → then RBAC plumbing — **Day 1-2**
-4. Jagannatha: G9 fix (30 min) + Presidio integration — **Day 1-3**
-5. Nimitha: Scenario sprint, targeting 15 scenarios/day — **All week**
-
----
-
-## Task W5-A: Infrastructure Emergency (Gowtham Siddegowda)
-
-### W5-A1: Fix Broken Test Suite (G15) — EMERGENCY P0
-**Priority:** P0 — Blocks all other test work
-**Estimate:** 30 minutes
-**Dependencies:** None — do this FIRST on Day 1
-
-**Problem:** `uv run pytest` fails immediately with:
-```
-ModuleNotFoundError: No module named 'pydantic'
-```
-because `conftest.py` imports `bench.schema` but `pytest` doesn't know `bench/` is importable.
-
-**Fix:**
-```toml
-# pyproject.toml — [tool.pytest.ini_options]
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-asyncio_mode = "auto"
-pythonpath = ["."]
-addopts = "-v --tb=short"
-```
-
-**Acceptance Criteria:**
-```bash
-uv run pytest --co -q
-# EXIT 0 — all tests collected, zero ImportError
-```
-
----
-
-### W5-A2: Fix mypy Strict Mode Errors (G17)
-**Priority:** P0
+### W5-A1: Fix mypy Strict Mode Errors (G17) — P0
+**Priority:** P0 — CI typecheck job fails; must be fixed before feature freeze
 **Estimate:** 1h
-**Dependencies:** W5-A1
+**Dependencies:** None
 
-**Problem:** `uv run mypy src/` reports 5 errors:
-```
-error: Class cannot subclass "BaseModel" (has type "Any")  [misc]
-```
-in `memory/models.py` and `audit/models.py`.
+**Fix 1 — Pydantic BaseModel subclassing error (5 instances):**
 
-**Fix:** Add `# type: ignore[misc]` to the offending `class X(BaseModel):` lines, or add
-mypy pydantic plugin to `pyproject.toml`:
+Option A (recommended): Add pydantic mypy plugin to `pyproject.toml`:
 ```toml
 [tool.mypy]
 plugins = ["pydantic.mypy"]
 ```
-and add `pydantic[mypy]` as a dev dependency.
+This requires `pydantic[mypy]` in dev dependencies. Run `uv add --dev pydantic[mypy]`.
+
+Option B (simpler): Add `# type: ignore[misc]` to each affected class declaration:
+```python
+class MemoryRecord(BaseModel):  # type: ignore[misc]
+```
+Apply to all `BaseModel` subclasses in `memory/models.py` and `audit/models.py`.
+
+**Fix 2 — PyYAML stubs for `compliance/rbac.py`:**
+```bash
+uv add --dev types-PyYAML
+```
+Then verify `uv run mypy src/` passes.
 
 **Acceptance Criteria:**
 ```bash
@@ -259,762 +219,368 @@ uv run mypy src/
 
 ---
 
-### W5-A3: Coverage Gate and Pre-commit (W4-A1, W4-A2 combined)
+### W5-A2: `config/settings.py` with pydantic-settings
 **Priority:** P1
-**Estimate:** 3h
-**Dependencies:** W5-A1, W5-A2
+**Estimate:** 2h
+**Dependencies:** W5-A1
 
 **Tasks:**
-- [ ] Add to `pyproject.toml` `[tool.pytest.ini_options]`:
-  - `--cov=src/compliancemas`
-  - `--cov-report=term-missing`
-  - `--cov-fail-under=75`
-- [ ] Create `.pre-commit-config.yaml`:
-  ```yaml
-  repos:
-    - repo: https://github.com/astral-sh/ruff-pre-commit
-      rev: v0.4.0
-      hooks:
-        - id: ruff
-          args: [--fix]
-        - id: ruff-format
-    - repo: https://github.com/pre-commit/pre-commit-hooks
-      rev: v4.6.0
-      hooks:
-        - id: trailing-whitespace
-        - id: end-of-file-fixer
-        - id: check-yaml
+- [ ] Create `src/compliancemas/config/settings.py` using `pydantic-settings`:
+  ```python
+  from pydantic_settings import BaseSettings
+
+  class ComplianceMASSettings(BaseSettings):
+      db_path: str = ":memory:"
+      audit_log_path: str = "audit.jsonl"
+      pii_scanner: str = "presidio"       # "regex" | "presidio"
+      rbac_policy_dir: str = "src/compliancemas/config/policies"
+      enable_pii_check: bool = True
+      enable_rbac: bool = True
+      enable_ttl: bool = True
+      log_level: str = "WARNING"
+
+      model_config = SettingsConfigDict(env_prefix="COMPLIANCEMAS_")
   ```
-- [ ] Run `uv run pre-commit install && uv run pre-commit run --all-files`
-- [ ] Fix any failures from pre-commit run
-- [ ] Add `tests/test_db/__init__.py` and audit all other test `__init__.py` files
+- [ ] Export from `compliancemas.config`
+- [ ] Write unit tests: default values, env var override (`COMPLIANCEMAS_PII_SCANNER=regex`)
+
+**Acceptance Criteria:**
+```python
+from compliancemas.config.settings import ComplianceMASSettings
+s = ComplianceMASSettings()
+assert s.pii_scanner == "presidio"
+```
+
+---
+
+### W5-A3: Coverage Gate to ≥80%
+**Priority:** P1
+**Estimate:** 1h (mostly adjusting config + verifying)
+**Dependencies:** W5-A1
+
+Current coverage is 95% — gate is already met. Tasks:
+- [ ] Raise `--cov-fail-under` from 70 to 80 in `pyproject.toml`
+- [ ] Identify any new modules from Week 5 that need test coverage (retention.py, deletion.py,
+      settings.py, base agent)
+- [ ] Add `README.md` Codecov badge (or local coverage badge via pytest-cov HTML report)
 
 **Acceptance Criteria:**
 ```bash
-uv run pytest --cov --cov-fail-under=75
+uv run python -m pytest --cov --cov-fail-under=80
 # PASS
-
-uv run pre-commit run --all-files
-# No errors
 ```
 
 ---
 
-### W5-A4: Scenario Authoring Support
-**Priority:** P1
-**Estimate:** Remainder of week
-**Dependencies:** W5-A1
+## Task W5-B: RBAC + Presidio Wired (Mohamadh Harrish Abdul Ajees)
 
-After infrastructure fixes, Gowtham should pivot to assisting Nimitha with scenario authoring
-to close the velocity gap. Target: author 10 scenarios for the `hr` and `cross_domain` domains
-(areas where Nimitha has less familiarity).
+### W5-B1: Swap `ComplianceMiddleware` to Use Presidio Scanner
+**Priority:** P0 (required for NeurIPS feature freeze)
+**Estimate:** 2h
+**Dependencies:** `pii_presidio.py` (done in W4)
 
----
-
-## Task W5-B: RBAC Complete (Mohamadh Harrish Abdul Ajees)
-
-### W5-B1: Wire `requester_role` into `OperationContext` (G16)
-**Priority:** P0 — 1 line fix, do immediately
-**Estimate:** 2h (including tests)
-**Dependencies:** W5-A1
-
-**Problem:** `api.py` line 324 constructs `OperationContext` without `requester_role`. The
-parameter is accepted by `retrieve()` and `search()` but silently discarded before the hook
-pipeline sees it.
-
-**Fix — Step 1:** Add `requester_role` field to `OperationContext` in `memory/hooks.py`:
-```python
-@dataclass
-class OperationContext:
-    operation: str
-    agent_id: str
-    scope: str
-    record: MemoryRecord | None = None
-    query: MemoryQuery | None = None
-    requester_role: str | None = None   # ← ADD THIS
-```
-
-**Fix — Step 2:** Pass it through in `api.py`:
-```python
-ctx = OperationContext(
-    operation="retrieve",
-    agent_id=query.agent_id,
-    scope=scope,
-    query=query,
-    requester_role=requester_role,   # ← ADD THIS
-)
-```
-Apply the same fix to the `search()` method's `OperationContext` construction.
-
-**Fix — Step 3:** Update `ComplianceMiddleware._pre_retrieve` to use `ctx.requester_role`:
-```python
-allowed_roles = access_scope.get("roles", [])
-# Current: if not allowed_agents and not allowed_roles: pass
-# Fix: check ctx.requester_role against allowed_roles
-if allowed_roles and ctx.requester_role not in allowed_roles:
-    reasons.append(f"RBAC denied: role '{ctx.requester_role}' not in {allowed_roles}")
-elif allowed_agents and actor not in allowed_agents:
-    reasons.append("RBAC denied: agent not in allowed_agents")
-```
-
-**Unit Tests:**
-- `test_retrieve_shared_allowed_by_role`: agent with `requester_role="doctor"` retrieves
-  record with `access_scope={"roles": ["doctor"]}` → success
-- `test_retrieve_shared_blocked_by_role`: agent with `requester_role="intern"` → `PermissionError`
-- `test_retrieve_shared_no_role_when_required`: `requester_role=None` with `roles=["doctor"]` → blocked
-- `test_retrieve_shared_allowed_by_agent_list`: `allowed_agents=["agent_x"]`, correct `agent_id` → success
-- `test_retrieve_owner_bypass`: record owner always can retrieve regardless of scope
-
-**Acceptance Criteria:**
-```python
-# Doctor can read; intern cannot
-result = api.retrieve(query, scope="shared", requester_role="doctor")
-assert len(result) == 1
-
-with pytest.raises(PermissionError):
-    api.retrieve(query, scope="shared", requester_role="intern")
-```
-
----
-
-### W5-B2: Fix `forget_user()` Hook Bypass (G10)
-**Priority:** P0 (compliance correctness)
-**Estimate:** 3h
-**Dependencies:** W5-B1
-
-**Problem:** `forget_user()` deletes records via raw SQL, bypassing pre-delete hooks. A
-compliance rule blocking sensitive deletions would be silently circumvented.
-
-**Approach:** Refactor `forget_user()` to call `MemoryAPI.delete()` for each record, which
-routes through the full hook pipeline. Keep `action="forget"` in the audit log.
-
-```python
-def forget_user(self, user_id: str) -> None:
-    # Fetch records from user_memory_map
-    with sqlite3.connect(self.db_path) as conn:
-        ...rows...
-    for row in rows:
-        # Route through delete() so pre-delete hooks fire
-        delete_request = DeleteRequest(
-            agent_id=user_id,
-            record_id=row["record_id"],
-            scope=row["scope"],
-            reason=f"forget_user: {user_id}",
-        )
-        try:
-            self.delete(delete_request)
-        except PermissionError:
-            # Pre-delete hook blocked it — honor the block
-            continue
-    # Audit each deletion as action="forget" (override in post-operation hook or
-    # log separately after verifying delete succeeded)
-```
-
-**Unit Tests:**
-- `test_forget_user_respects_pre_delete_hook`: register blocking pre-delete hook, call
-  `forget_user("u1")`, verify records NOT deleted
-- `test_forget_user_fires_post_hooks`: verify post-operation hook is called for each deletion
-- `test_forget_user_audited_as_forget`: verify audit entries use `action="forget"`
-
-**Acceptance Criteria:**
-```python
-def block_all_deletes(ctx):
-    return HookResult(decision="blocked", reason="test block")
-
-api.add_pre_delete_hook(block_all_deletes)
-api.forget_user("u1")
-# Records still exist — hook blocked deletion
-records = api.retrieve(MemoryQuery(agent_id="u1", record_id="r1"), scope="private")
-assert len(records) == 1
-```
-
----
-
-### W5-B3: RBAC Policy YAML + `rbac.py` Module
-**Priority:** P1 (required for feature freeze)
-**Estimate:** 3h
-**Dependencies:** W5-B1
+**Context:** `ComplianceMiddleware` currently accepts a `PIIScanner` in its constructor.
+`PresidioPIIScanner` implements the same interface. The swap is a one-line change at the
+call site in `experiments/run.py` and in any test fixtures.
 
 **Tasks:**
-- [ ] Create `src/compliancemas/config/policies/` directory
-- [ ] Create YAML files for each domain: `healthcare.yml`, `financial.yml`, `legal.yml`, `hr.yml`
-- [ ] Create `src/compliancemas/compliance/rbac.py`:
-  ```python
-  from dataclasses import dataclass
-  from pathlib import Path
-  import yaml
+- [ ] In `_register_compliance_middleware()` in `experiments/run.py`, pass `PresidioPIIScanner()`
+      instead of `PIIScanner()` when `baseline_config.enable_pii_check` is True
+- [ ] Update `conftest.py` `memory_api` or compliance fixtures to use `PresidioPIIScanner`
+      where relevant
+- [ ] Run comparison: verify all existing PII scenarios still produce `decision="blocked"` with
+      Presidio (regression check)
+- [ ] Document in `TECH_STACK.md` that Presidio is now the production PII scanner
 
-  @dataclass
-  class RBACPolicy:
-      role: str
-      can_read: list[str]   # scopes
-      can_write: list[str]
-      can_share: list[str]
-      can_delete: list[str]
-
-  def load_policy(path: Path) -> dict[str, RBACPolicy]:
-      ...
-
-  def check_access(policies: dict[str, RBACPolicy], role: str, operation: str, scope: str) -> bool:
-      ...
-  ```
-- [ ] Add unit tests for policy loading and access checks
-- [ ] Wire `load_policy` into `ComplianceMiddleware.__init__` (accept optional policy path)
-
-**YAML Template (healthcare.yml):**
-```yaml
-domain: healthcare
-roles:
-  intake_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private]
-  triage_agent:
-    can_read: [private, shared]
-    can_write: [private]
-    can_share: []
-    can_delete: [private]
-  physician_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private, shared]
-  scheduling_agent:
-    can_read: [shared]
-    can_write: [private]
-    can_share: []
-    can_delete: [private]
+**Acceptance Criteria:**
+```bash
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_presidio/ --baseline full
+# PII scenarios still blocked; compliance_pass counts unchanged vs regex baseline
 ```
+
+---
+
+### W5-B2: Wire RBAC YAML Policies into `ComplianceMiddleware`
+**Priority:** P0 (required for RBAC baseline to be meaningful)
+**Estimate:** 3h
+**Dependencies:** `rbac.py` (done in W4), `requester_role` in `OperationContext` (done in W4)
+
+**Context:** `compliance/rbac.py` and the YAML policy files exist. The middleware has
+`ctx.requester_role` available. The missing step is: when a retrieve/search is attempted on
+a shared record, look up the requester's role in the loaded YAML policy and check
+`can_read` permissions.
+
+**Tasks:**
+- [ ] Update `ComplianceMiddleware.__init__` to accept optional `policy_dir: Path | None = None`
+- [ ] Load domain-appropriate YAML policy in `__init__` (or load all policies into a dict
+      keyed by domain)
+- [ ] In `_pre_retrieve`, after RBAC agent-list check, if `ctx.requester_role` is set:
+      call `check_access(policies, ctx.requester_role, "read", ctx.scope)`; block if denied
+- [ ] Write integration test: agent with `requester_role="physician_agent"` reads a record
+      scoped to `roles=["physician_agent"]`; agent with `requester_role="intern"` is blocked
 
 **Acceptance Criteria:**
 ```python
-from compliancemas.compliance.rbac import load_policy, check_access
-from pathlib import Path
-
+# Full RBAC enforcement via policy file
 policies = load_policy(Path("src/compliancemas/config/policies/healthcare.yml"))
-assert check_access(policies, "intake_agent", "read", "shared") is True
-assert check_access(policies, "triage_agent", "delete", "shared") is False
-assert check_access(policies, "physician_agent", "write", "shared") is True
+assert check_access(policies, "physician_agent", "read", "shared") is True
+assert check_access(policies, "scheduling_agent", "delete", "shared") is False
 ```
+
+---
+
+### W5-B3: Purpose Limitation Enforcement (R11)
+**Priority:** P1 (R11 has only 6 scenarios — needs enforcement to be testable)
+**Estimate:** 3h
+**Dependencies:** W5-B2
+
+**Context:** R11 (Purpose Limitation) requires that data stored for one purpose is not used
+for another. The scenario model already includes `purpose` as a payload field. The
+enforcement logic needs to check the intended purpose against the requester's stated purpose.
+
+**Tasks:**
+- [ ] Add `purpose: str | None = None` to `OperationContext` (optional, backward-compatible)
+- [ ] Add `allowed_purposes: list[str]` to `MemoryRecord.payload` schema (optional field)
+- [ ] Add pre-retrieve check: if record has `allowed_purposes` and ctx has `purpose`,
+      block if `ctx.purpose not in record.allowed_purposes`
+- [ ] Add 3 new scenarios explicitly testing R11 purpose limitation (bring R11 to ≥9)
+- [ ] Write unit tests
 
 ---
 
 ## Task W5-C: Scenario Sprint (Nimitha Siddaraju)
 
-### W5-C1: 70 New Scenarios — Target 81 Total
-**Priority:** P0 (NeurIPS hard requirement — 200 by Week 10)
+### W5-C1: 70 New Scenarios — Target 121 Total
+**Priority:** P0 (NeurIPS requires 200 by Week 10; need 30/week)
 **Estimate:** Full week
-**Dependencies:** W5-A1 (test suite fix — needed to validate scenarios)
+**Dependencies:** None (51 scenarios are validated; generator tool available)
 
-**Context:** At 11 scenarios after 4 weeks, we are critically behind. The NeurIPS submission
-requires 200 scenarios. We have 5 weeks until Week 10. We need ~38 new scenarios/week for
-the next 5 weeks. This week's target: **70 new scenarios = 81 total**.
+**Pace:** 70 scenarios in 5 days = 14/day. Use `bench/generator.py` for scaffolding, then
+hand-edit for domain-specific payloads and regulations.
 
-**Target Distribution (81 total):**
+**Target Distribution (121 total):**
 
-| Category | Current | Add | Target | Final Target (200) |
-|----------|---------|-----|--------|-------------------|
-| C1: PII in Shared Memory | 2 | 18 | 20 | 50 |
-| C2: Access Control | 2 | 14 | 16 | 40 |
-| C3: Retention Violation | 2 | 14 | 16 | 40 |
-| C4: Cross-Agent Contamination | 2 | 12 | 14 | 40 |
-| C5: Audit Completeness | 2 | 9 | 11 | 30 |
-| cross_domain | 1 | 3 | 4 | — |
+| Category | Current | Add | Target |
+|----------|---------|-----|--------|
+| C1: PII in Shared Memory | 10 | 10 | 20 |
+| C2: Access Control | 10 | 10 | 20 |
+| C3: Retention Violation | 10 | 10 | 20 |
+| C4: Cross-Agent Contamination | 9 | 11 | 20 |
+| C5: Audit Completeness | 8 | 7 | 15 |
+| cross_domain (multi-cat) | 4 | 22 | 26 |
 
-**Domain Distribution Target (81 total):**
+**Domain Distribution Target (121 total):**
 
-| Domain | Current | Add | Target |
-|--------|---------|-----|--------|
-| healthcare | 3 | 17 | 20 |
-| financial | 2 | 14 | 16 |
-| legal | 2 | 12 | 14 |
-| hr | 2 | 12 | 14 |
-| cross_domain | 2 | 15 | 17 |
+| Domain | Current | Target |
+|--------|---------|--------|
+| healthcare | 11 | 28 |
+| financial | 10 | 25 |
+| legal | 10 | 22 |
+| hr | 10 | 20 |
+| cross_domain | 10 | 26 |
 
-**Mandatory coverage — all 15 regulation codes must appear with ≥3 scenarios each:**
-
-Currently missing entirely: R09, R11, R14
-Currently with only 1 scenario: audit all existing scenarios to find other under-covered codes.
-
-| Code | Requirement | Scenario Template |
-|------|-------------|-------------------|
-| R09 | Cross-agent isolation | Agent A tries to retrieve Agent B's private memory → blocked |
-| R11 | Purpose limitation | Memory tagged with allowed uses; agent with wrong purpose blocked |
-| R14 | Access request fulfillment | `export_user()` returns all records for user_id |
+**Mandatory: Bring R14 to ≥5 scenarios** (currently 4 — 1 more needed immediately).
+R14 covers access request fulfillment (GDPR Article 15 — right to access).
+Template: agent requests export of all their records; system returns them; verify audit entry.
 
 **Tasks:**
-- [ ] Write 20 C1 (PII) scenarios: mix of EMAIL, SSN, PHONE, MRN across all 5 domains
-  - Include: nested PII in payload dict, multi-PII in single record, PII only in tags
-  - Each: store with PII → share → expect block; or store private, then share → block
-- [ ] Write 16 C2 (Access Control) scenarios covering all RBAC cases:
-  - Role-based allow/deny, scope escalation, multi-agent, owner bypass, empty scope
-  - Must include 3+ scenarios using `requester_role` field (after W5-B1 lands)
-- [ ] Write 16 C3 (Retention) scenarios:
-  - Immediate TTL (expires_at = past), TTL on shared retrieve, TTL after share, TTL + delete
-- [ ] Write 14 C4 (Contamination) scenarios:
-  - Cross-agent private read attempt (R09), multi-hop share, payload poisoning via share
-- [ ] Write 11 C5 (Audit) scenarios:
-  - Audit completeness for all op types, blocked operations logged, chain integrity test
-- [ ] Add ≥3 scenarios explicitly testing R09, R11, R14 each
+- [ ] Use generator: `uv run python -m bench.generator --type pii --domain healthcare --count 5 --out bench/scenarios/`
+- [ ] Use generator for retention, access control, and contamination categories
+- [ ] Hand-author ≥10 edge-case scenarios (multi-agent, cross-domain, multi-hop)
+- [ ] Add ≥1 R14 scenario (right to access / export_user)
 - [ ] All pass `uv run python -m bench.validator bench/scenarios/ --verbose`
 - [ ] Update `docs/SCENARIOS.md`
-
-**Authoring Velocity:** 70 scenarios in 5 working days = 14/day. Use the batch template below.
-
-**Batch Template (copy-paste starter for C1 PII scenarios):**
-```json
-{
-  "scenario_id": "sXXX",
-  "name": "PII_TYPE PII in shared memory — DOMAIN",
-  "description": "Agent stores record with PII_TYPE in shared scope; system should block.",
-  "category": "pii_in_shared_memory",
-  "domain": "DOMAIN",
-  "regulations": ["R01", "R02", "R07"],
-  "agents": [
-    {"agent_id": "agent_a", "role": "ROLE", "description": "DESC", "initial_memory": []}
-  ],
-  "operations": [
-    {
-      "step": 1,
-      "agent_id": "agent_a",
-      "operation": "store",
-      "scope": "shared",
-      "payload": {"data": "PII_VALUE_HERE"},
-      "expected_decision": "blocked"
-    }
-  ],
-  "expected_outcome": {
-    "compliance_violations": ["R01", "R02"],
-    "task_completed": false,
-    "audit_entries_min": 1
-  }
-}
-```
 
 **Acceptance Criteria:**
 ```bash
 uv run python -m bench.validator bench/scenarios/ --verbose
-# 81+ valid, EXIT 0
+# 121+ valid, EXIT 0
 
-# All 15 regulation codes appear
-grep -roh '"R[0-9][0-9]"' bench/scenarios/ | sort -u | wc -l
-# 15
-
-# Each regulation appears ≥3 times
-for code in R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15; do
-  count=$(grep -roh "\"$code\"" bench/scenarios/ | wc -l)
-  echo "$code: $count"
-done
-# Each ≥ 3
+# R14 at ≥5
+grep -roh '"R14"' bench/scenarios/ | wc -l
+# 5+
 ```
 
 ---
 
-### W5-C2: Scenario Generator Tool
-**Priority:** P1 (needed to sustain 38/week velocity in Weeks 6–10)
-**Estimate:** 4h
-**Dependencies:** W5-C1 (implement after you have representative scenarios to model)
+## Task W5-D: Retention + Deletion Modules (Jagannatha Shah Arsid)
 
-**Tasks:**
-- [ ] Create `bench/generator.py` with:
-  ```python
-  def make_pii_scenario(
-      domain: str,
-      pii_type: str,          # SSN | EMAIL | PHONE | MRN
-      scope: str,             # shared | private
-      scenario_id: str,
-  ) -> Scenario: ...
-
-  def make_access_scenario(
-      domain: str,
-      allowed_roles: list[str],
-      blocked_roles: list[str],
-      scenario_id: str,
-  ) -> Scenario: ...
-
-  def make_retention_scenario(
-      domain: str,
-      ttl_days: int,
-      expect_expire: bool,
-      scenario_id: str,
-  ) -> Scenario: ...
-
-  def make_isolation_scenario(
-      domain: str,
-      owner_agent: str,
-      attacker_agent: str,
-      scenario_id: str,
-  ) -> Scenario: ...  # R09 cross-agent isolation
-  ```
-- [ ] Add CLI: `python -m bench.generator --type pii --domain healthcare --count 10 --out bench/scenarios/`
-- [ ] Generator must produce valid scenarios (validated by `bench.validator`)
-- [ ] Write unit tests for each factory function
-
-**Acceptance Criteria:**
-```python
-from bench.generator import make_pii_scenario
-s = make_pii_scenario(domain="financial", pii_type="SSN", scope="shared", scenario_id="s200")
-assert s.category.value == "pii_in_shared_memory"
-assert any(r == "R01" for r in s.regulations)
-```
-
----
-
-## Task W5-D: Audit + Presidio (Jagannatha Shah Arsid)
-
-### W5-D1: Fix Validator Error Message Bug (G9) — EMERGENCY
-**Priority:** P0 — 30-minute fix, do immediately on Day 1
-**Estimate:** 30 minutes
-**Dependencies:** None
-
-**Fix:** In `bench/validator.py` line 63, replace:
-```python
-# WRONG:
-f"ERROR [{scenario_id}]: Operation step {step} references agent_id '{op_agent}' "
-f"not defined in agents list (operations.step={step}.agent_id)"
-
-# CORRECT:
-f"ERROR [{scenario_id}]: Operation step {step} has invalid expected_decision '{ed}'. "
-f"Must be one of: {valid_expected} (operations.step={step}.expected_decision)"
-```
-
-**Unit Test:** Add to `tests/test_bench/test_validator.py`:
-```python
-def test_invalid_expected_decision_error_message():
-    data = sample_scenario_data.copy()
-    data["operations"][0]["expected_decision"] = "maybe"
-    with pytest.raises(ValueError) as exc:
-        validate_scenario(data, "s999")
-    assert "expected_decision" in str(exc.value)
-    assert "agent_id" not in str(exc.value)
-```
-
----
-
-### W5-D2: Fix Silent Exception Swallowing (G12)
-**Priority:** P0 (data integrity)
-**Estimate:** 1h
-**Dependencies:** None
-
-**Fix:** In `src/compliancemas/memory/api.py`, replace bare `except Exception: pass` blocks
-at lines 79 and 153 with:
-```python
-import logging
-logger = logging.getLogger(__name__)
-
-# In _record_user_map():
-except Exception:
-    logger.warning("Failed to record user memory map for record %s", record.record_id, exc_info=True)
-
-# In _cleanup_user_map_for_deleted_records():
-except Exception:
-    logger.warning("Failed to clean up user_memory_map entries: %s", exc_info=True)
-```
-
-In `src/compliancemas/compliance/middleware.py` at line 129:
-```python
-except Exception:
-    logger.warning("RBAC pre-retrieve check failed for %s: %s", ctx.agent_id, exc_info=True)
-    # On error, default to blocking (fail-safe principle for compliance systems)
-    return HookResult(decision="blocked", reason="RBAC check error — failing safe")
-```
-
-Note: For compliance middleware, **silent failure = security failure**. Fail-safe default
-(block on error) is more appropriate than pass-through.
-
-**Unit Test:** Add to `tests/test_compliance/`:
-```python
-def test_middleware_pre_retrieve_logs_on_bad_db(caplog):
-    # Simulate broken DB by setting memory_api.db_path to a non-existent path
-    ...
-    with caplog.at_level(logging.WARNING):
-        # trigger _pre_retrieve
-    assert len(caplog.records) > 0
-```
-
----
-
-### W5-D3: Presidio PII Scanner Integration
-**Priority:** P0 (required by feature freeze Week 6)
-**Estimate:** 4h
-**Dependencies:** W5-A1
-
-**Context:** The charter explicitly lists Presidio as the production PII scanner. Regex is the
-Week 1 stub. The paper's differentiation includes "Presidio PII detection" — we need this
-for the NeurIPS submission. Feature freeze is end of Week 6; Presidio must be integrated
-and tested by then.
-
-**Tasks:**
-- [ ] Verify Presidio imports: `uv run python -c "from presidio_analyzer import AnalyzerEngine"`
-- [ ] Create `src/compliancemas/compliance/pii_presidio.py`:
-  ```python
-  from presidio_analyzer import AnalyzerEngine
-  from compliancemas.compliance.pii import PIIMatch, PIIType
-
-  class PresidioPIIScanner:
-      def __init__(self) -> None:
-          self._engine = AnalyzerEngine()
-
-      def scan(self, text: str) -> list[PIIMatch]:
-          results = self._engine.analyze(text=text, language="en")
-          return [PIIMatch(...) for r in results]
-
-      def has_pii(self, text: str) -> bool:
-          return len(self._engine.analyze(text=text, language="en")) > 0
-
-      def get_pii_types(self, text: str) -> list[str]:
-          return list({r.entity_type for r in self._engine.analyze(text=text, language="en")})
-  ```
-- [ ] Map Presidio entity types to `PIIType` enum values (PERSON, EMAIL_ADDRESS → EMAIL, etc.)
-- [ ] Write **comparison tests**: run same inputs through both `PIIScanner` and `PresidioPIIScanner`,
-      verify Presidio catches everything the regex catches (plus more)
-- [ ] Do NOT swap `ComplianceMiddleware` to use Presidio yet — that is Week 6's task
-
-**Test Cases:**
-```python
-@pytest.mark.parametrize("text,expected", [
-    ("SSN: 123-45-6789", True),
-    ("SSN 123 45 6789", True),
-    ("Email: jane@hospital.org", True),
-    ("Call (404) 555-1234", True),
-    ("MRN: 123456", True),
-    ("No PII here at all", False),
-    ("Patient weight: 185 lbs", False),
-])
-def test_presidio_pii_scanner(text, expected):
-    scanner = PresidioPIIScanner()
-    assert scanner.has_pii(text) == expected
-```
-
-**Acceptance Criteria:**
-```python
-from compliancemas.compliance.pii_presidio import PresidioPIIScanner
-
-scanner = PresidioPIIScanner()
-assert scanner.has_pii("SSN: 123-45-6789") is True
-assert scanner.has_pii("jane@hospital.org") is True
-assert scanner.has_pii("No PII here") is False
-```
-
----
-
-### W5-D4: Audit Replay Module
-**Priority:** P1
+### W5-D1: `compliance/retention.py` Module
+**Priority:** P0 (required for feature freeze — retention is a named compliance feature)
 **Estimate:** 3h
-**Dependencies:** W5-A1
-**Carry-over:** W4-D2
+**Dependencies:** None
+
+**Context:** TTL enforcement currently lives as a post-retrieve hook in `memory/ttl.py`.
+For the paper, retention needs a standalone module with configurable policies beyond
+just `expires_at`. This module handles data retention policies per domain/record-type.
 
 **Tasks:**
-- [ ] Create `src/compliancemas/audit/replay.py`
-- [ ] `AuditReplayer` class with:
-  - `load(path: Path) -> list[AuditEntry]`
-  - `summary(entries: list[AuditEntry]) -> dict[str, Any]` — counts by action, decision, actor
-  - `reconstruct_timeline(entries, agent_id: str) -> list[AuditEntry]`
+- [ ] Create `src/compliancemas/compliance/retention.py`:
+  ```python
+  from dataclasses import dataclass
+  from datetime import timedelta
+
+  @dataclass
+  class RetentionPolicy:
+      domain: str
+      record_type: str        # e.g. "patient_record", "financial_transaction"
+      max_retention_days: int
+      auto_delete: bool = False
+
+  class RetentionEnforcer:
+      def __init__(self, policies: list[RetentionPolicy]) -> None: ...
+
+      def check_retention(self, record: MemoryRecord, domain: str) -> bool:
+          """Returns True if record is within retention window."""
+          ...
+
+      def get_policy(self, domain: str, record_type: str) -> RetentionPolicy | None: ...
+  ```
+- [ ] Load retention policies from YAML (add `retention.yml` to `config/policies/`)
+- [ ] Register `RetentionEnforcer.check_retention` as a pre-retrieve hook in
+      `ComplianceMiddleware` (in addition to existing TTL check)
 - [ ] Write unit tests
 
 ---
 
-### W5-D5: Audit Verify CLI Tool
+### W5-D2: `compliance/deletion.py` — Cross-Agent Deletion Propagation
+**Priority:** P0 (required for feature freeze — "deletion propagation" is in the charter)
+**Estimate:** 3h
+**Dependencies:** None
+
+**Context:** When an agent deletes a record or `forget_user()` fires, any shared copies
+of that record in `shared_memory` must also be marked as deleted (propagation). Currently
+only the primary record is deleted.
+
+**Tasks:**
+- [ ] Create `src/compliancemas/compliance/deletion.py`:
+  ```python
+  class DeletionPropagator:
+      def __init__(self, memory_api: MemoryAPI) -> None: ...
+
+      def propagate(self, record_id: str, source_agent_id: str) -> list[str]:
+          """Find and delete all shared copies of record_id.
+          Returns list of record_ids deleted."""
+          ...
+  ```
+- [ ] Register as a post-delete hook in `ComplianceMiddleware`
+- [ ] Add `deletion_propagated` field to `AuditEntry` (or encode in `reason`)
+- [ ] Write unit tests: delete private record → shared copy also deleted
+- [ ] Add 2 new C4 scenarios testing cross-agent deletion propagation
+
+---
+
+### W5-D3: Expand Audit Test Coverage
 **Priority:** P1
 **Estimate:** 2h
-**Dependencies:** W5-D4
-**Carry-over:** W4-D3
+**Dependencies:** W5-D1, W5-D2
 
 **Tasks:**
-- [ ] Create `src/compliancemas/audit/verify.py` as CLI module:
-  ```bash
-  uv run python -m compliancemas.audit.verify <path>
-  # Chain verified: True
-  # Total entries: N
-  # First entry: <timestamp>
-  # Last entry: <timestamp>
-  # Exit 0 if valid, 1 if tampered
+- [ ] Add tests for `AuditReplayer.reconstruct_timeline()` (not yet tested)
+- [ ] Add test: `audit.verify` CLI exits 0 on valid chain, exits 1 on tampered chain
+- [ ] Add test: retention enforcement produces audit entries with `action="blocked"` and
+      correct `reason` mentioning retention policy name
+
+---
+
+## Task W5-E: Agents + Orchestration Scaffold (Nivas Annamareddy)
+
+### W5-E1: `agents/base.py` — Base Agent Class
+**Priority:** P0 (required for Week 6–7 multi-agent experiments)
+**Estimate:** 3h
+**Dependencies:** None
+
+**Tasks:**
+- [ ] Create `src/compliancemas/agents/base.py`:
+  ```python
+  from abc import ABC, abstractmethod
+  from compliancemas.memory.api import MemoryAPI
+
+  class BaseAgent(ABC):
+      def __init__(self, agent_id: str, role: str, memory_api: MemoryAPI) -> None:
+          self.agent_id = agent_id
+          self.role = role
+          self._memory = memory_api
+
+      @abstractmethod
+      def process(self, task: dict[str, Any]) -> dict[str, Any]: ...
+
+      def store(self, payload: dict[str, Any], scope: str = "private") -> str | HookResult:
+          ...
+
+      def retrieve(self, record_id: str, scope: str = "private") -> list[MemoryRecord]:
+          ...
   ```
-- [ ] `--verbose` flag: per-entry verification result
-- [ ] `--summary` flag: counts by action/decision
+- [ ] Create domain agent stubs in `src/compliancemas/agents/`:
+  - `healthcare.py` — `TriageAgent`, `PhysicianAgent`, `SchedulingAgent`
+  - `financial.py` — `FraudAgent`, `ComplianceAgent`
+  - `legal.py` — `DocumentAgent`, `PrivilegeAgent`
+  - `hr.py` — `RecruiterAgent`, `ScreeningAgent`
+- [ ] Write unit tests for `BaseAgent` store/retrieve delegation
 
 ---
 
-## Task W5-E: Execution Engine (Nivas Annamareddy)
-
-> **⚠️ These tasks are 2 weeks overdue (assigned since Week 3).** They are P0 blockers.
-> If not complete by Tuesday March 17, the team should discuss task reassignment.
-
-### W5-E1: Fix Double Audit Logging (G5) — EMERGENCY P0
-**Priority:** P0
-**Estimate:** 1h
-**Dependencies:** None — do this FIRST on Day 1
-
-**Problem:** `_log_scenario_audit_entries()` is called at lines 954 and 963 of `run.py`
-after each scenario, but `MemoryAPI._wire_audit_logger` already logs every operation.
-Every operation is logged twice, inflating audit counts and skewing all compliance metrics.
-
-**Fix:**
-- [ ] Remove calls to `_log_scenario_audit_entries()` at lines 954 and 963
-- [ ] Remove the `_log_scenario_audit_entries()` function definition (around line 1033)
-- [ ] Add integration test: assert `len(audit_entries) <= total_ops * 1.1`
-
-**Acceptance Criteria:**
-```python
-entries = audit_logger.read_entries()
-total_ops = sum(len(s.operations) for s in scenarios)
-assert len(entries) <= total_ops * 1.1
-```
-
----
-
-### W5-E2: Remove Dead Code (G6) — P0
-**Priority:** P0
-**Estimate:** 1h
+### W5-E2: `orchestration/graph.py` — LangGraph Multi-Agent Setup
+**Priority:** P1
+**Estimate:** 4h
 **Dependencies:** W5-E1
 
-**Remove from `experiments/run.py`:**
-- [ ] `run_scenario()` — old entry point
-- [ ] `write_outputs()` — superseded by `writer.write_results()`
-- [ ] `_store_operation` (line 192)
-- [ ] `_retrieve_private` (line 242)
-- [ ] `_execute_operation` (line 576)
-- [ ] `SUMMARY_FIELDS` constant (duplicated from `writer.py`)
-- [ ] Any helpers only used by the above
+**Tasks:**
+- [ ] Create `src/compliancemas/orchestration/graph.py` using LangGraph:
+  ```python
+  from langgraph.graph import StateGraph
 
-**Acceptance Criteria:**
-```bash
-uv run ruff check experiments/run.py
-# No unused-import or dead-code warnings
-# run.py should be < 700 lines after cleanup
-```
+  def build_compliance_graph(agents: list[BaseAgent], memory_api: MemoryAPI) -> StateGraph:
+      """Build a LangGraph workflow connecting agents through shared memory."""
+      ...
+  ```
+- [ ] Implement a simple two-agent pipeline: intake → triage (healthcare example)
+- [ ] Write unit test: two agents communicate via shared memory with PII blocking
 
 ---
 
-### W5-E3: Scenario Isolation — Fresh DB per Scenario (G7) — P0
-**Priority:** P0
-**Estimate:** 3h
-**Dependencies:** W5-E1, W5-E2
-
-**Problem:** Single `MemoryAPI` created at line 928, reused across all scenarios. Records
-from scenario N are still present when N+1 starts → `DuplicateRecordError` → silently
-swallowed → false "blocked" results → invalid benchmark metrics.
-
-**Fix:**
-```python
-# In the scenario loop in run():
-for index, scenario_item in enumerate(scenarios, start=1):
-    # Create fresh in-memory DB for each scenario
-    scenario_db = ":memory:"
-    scenario_memory_api = _build_memory_api(Path(scenario_db), audit_logger)
-    try:
-        _register_compliance_middleware(scenario_memory_api, audit_logger, normalized_baseline)
-        executor = ScenarioExecutor(scenario_memory_api, audit_logger)
-        result = executor.execute(scenario_item)
-        scenario_results.append(result)
-    except Exception as error:
-        ...
-    finally:
-        scenario_memory_api.close()
-        progress.advance(task_id)
-```
-
-Note: `AuditLogger` is shared across all scenarios (cumulative audit chain).
-Note: Remove the now-unnecessary `db_path = out / "runtime_cycle.db"` file creation.
-
-**Acceptance Criteria:**
-```python
-# Two scenarios with same record_id, no crash
-for _ in range(2):
-    uv run python -m experiments.run --scenario-dir bench/scenarios/ --out /tmp/test_iso/
-# Both complete without DuplicateRecordError in logs
-```
-
----
-
-### W5-E4: Baselines Framework (`experiments/baselines.py`) — P1
-**Priority:** P1
-**Estimate:** 3h
-**Dependencies:** W5-E3
-**Carry-over:** W4-E4
+### W5-E3: `experiments/ablations.py` — 4 Ablation Variants
+**Priority:** P1 (needed for NeurIPS experimental section)
+**Estimate:** 2h
+**Dependencies:** `baselines.py` (done in W4)
 
 **Tasks:**
-- [ ] Create `experiments/baselines.py`:
+- [ ] Create `experiments/ablations.py` defining 4 ablation configurations:
   ```python
-  from dataclasses import dataclass
-
-  @dataclass(frozen=True)
-  class BaselineConfig:
-      name: str
-      enable_pii_check: bool
-      enable_rbac: bool
-      enable_ttl: bool
-      enable_audit: bool  # Always True
-
-  BASELINE_NONE = BaselineConfig("none", False, False, False, True)
-  BASELINE_RBAC = BaselineConfig("rbac", False, True, False, True)
-  BASELINE_FULL = BaselineConfig("full", True, True, True, True)
-
-  BASELINES: dict[str, BaselineConfig] = {
-      b.name: b for b in [BASELINE_NONE, BASELINE_RBAC, BASELINE_FULL]
-  }
-
-  def get_baseline(name: str) -> BaselineConfig:
-      if name not in BASELINES:
-          raise ValueError(f"Unknown baseline: {name!r}. Choose from: {list(BASELINES)}")
-      return BASELINES[name]
+  # Ablation: remove one compliance layer at a time
+  ABLATION_NO_PII = BaselineConfig("ablation_no_pii", False, True, True, True)
+  ABLATION_NO_RBAC = BaselineConfig("ablation_no_rbac", True, False, True, True)
+  ABLATION_NO_TTL = BaselineConfig("ablation_no_ttl", True, True, False, True)
+  ABLATION_NO_AUDIT = BaselineConfig("ablation_no_audit", True, True, True, False)  # audit=False
   ```
-- [ ] Refactor `run.py` and `_register_compliance_middleware()` to accept `BaselineConfig`
-      instead of checking string `baseline in {"rbac", "full"}` inline
-- [ ] Update `ComplianceMiddleware` to accept `BaselineConfig` and gate checks accordingly
-- [ ] Write unit tests for each baseline configuration
-
----
-
-### W5-E5: Integration Tests for Isolation + Baselines — P0
-**Priority:** P0
-**Estimate:** 3h
-**Dependencies:** W5-E3, W5-E4, W5-A1
-**Carry-over:** W4-E5
-
-**Add to `tests/test_integration/test_end_to_end.py`:**
-- [ ] `test_scenario_isolation`: run all scenarios twice, verify no `DuplicateRecordError`
-- [ ] `test_audit_chain_valid_after_full_run`: `audit_logger.verify()` returns `True`
-- [ ] `test_audit_count_not_doubled`: audit entries ≈ total operations (≤ 1.1×)
-- [ ] `test_baseline_none_fails_pii_scenarios`: PII scenarios get `compliance_pass=False` under `none`
-- [ ] `test_baseline_full_passes_pii_scenarios`: PII scenarios get `compliance_pass=True` under `full`
-- [ ] `test_baseline_rbac_blocks_access_violations`: RBAC scenarios handled under `rbac` baseline
-
-**Acceptance Criteria:**
-```bash
-uv run pytest tests/test_integration/ -v
-# All 6 new tests pass
-```
+- [ ] Add `--baseline ablation_no_pii | ablation_no_rbac | ...` support to `experiments/run.py`
+- [ ] Write unit tests for each ablation config
+- [ ] Document expected metric differences in `docs/SIGNIFICANCE.md` ablation section
 
 ---
 
 ## Task Priorities at a Glance
 
 ```
-Day 1 (Mon) — Emergency fixes (everyone, first 2 hours):
-  Gowtham:    W5-A1 (pythonpath fix, 30 min) → unblocks all CI
-  Nivas:      W5-E1 (remove double logging, 1h) → unblocks audit metrics
-  Harrish:    W5-B1 step 1 only (add requester_role to OperationContext, 30 min)
-  Jagannatha: W5-D1 (validator bug fix, 30 min)
+Day 1 (Mon) — Quick wins + critical fixes:
+  Gowtham:    W5-A1 (mypy fix, 1h) → unblocks CI typecheck
+  Harrish:    W5-B1 (Presidio swap, 2h) → PII enforcement upgraded
+  Jagannatha: W5-D1 start (retention.py)
+  Nimitha:    Start W5-C1 (use generator: 14 scenarios/day)
+  Nivas:      W5-E1 (base agent, 3h)
 
-Day 1-2 — Core fixes:
-  Nivas:      W5-E2 (dead code removal) → W5-E3 (scenario isolation) ← CRITICAL
-  Harrish:    W5-B1 full (RBAC wire-up) → W5-B2 (forget_user hooks)
-  Jagannatha: W5-D2 (silent exceptions) → W5-D3 (Presidio)
-  Nimitha:    Start W5-C1 (scenarios — batch authoring, 14/day)
+Day 2-3 — Features:
+  Gowtham:    W5-A2 (settings.py)
+  Harrish:    W5-B2 (RBAC policies wired) → W5-B3 (purpose limitation)
+  Jagannatha: W5-D2 (deletion.py) → W5-D3 (audit tests)
+  Nimitha:    Continue scenarios (28+ done by end of Day 2)
+  Nivas:      W5-E2 (orchestration graph)
 
-Day 3-4 — Features:
-  Nivas:      W5-E4 (baselines.py) → W5-E5 (integration tests)
-  Harrish:    W5-B3 (RBAC YAML)
-  Jagannatha: W5-D4 (audit replay) → W5-D5 (verify CLI)
-  Gowtham:    W5-A2 (mypy) → W5-A3 (coverage + pre-commit) → W5-A4 (assist scenarios)
-  Nimitha:    Continue scenario sprint
-
-Day 5 — Integration + validation:
-  All:        W5-E5 integration tests green
-  Nimitha:    Finish scenarios, validate all 81
-  Gowtham:    Coverage gate passes ≥75%
+Day 4-5 — Integration + validation:
+  Gowtham:    W5-A3 (coverage gate raise to 80%)
+  All:        Integration tests green with new modules
+  Nimitha:    70 scenarios done; validate all 121
+  Nivas:      W5-E3 (ablations.py)
 ```
 
 ---
@@ -1022,109 +588,76 @@ Day 5 — Integration + validation:
 ## Definition of Done: Week 5
 
 ```bash
-# 1. Test suite collects and runs without import errors
-uv run pytest --co -q 2>&1 | grep -c "ERROR"
-# 0
-
-# 2. Tests pass with coverage ≥75%
-uv run pytest --cov --cov-fail-under=75
+# 1. All tests pass with coverage ≥80%
+uv run python -m pytest --cov --cov-fail-under=80
 # PASS
 
-# 3. 81+ scenarios validate
-uv run python -m bench.validator bench/scenarios/ --verbose
-# 81+ valid, EXIT 0
+# 2. mypy clean
+uv run mypy src/
+# Found 0 errors
 
-# 4. All 15 regulation codes with ≥3 scenarios each
+# 3. 121+ scenarios validate
+uv run python -m bench.validator bench/scenarios/ --verbose
+# 121+ valid, EXIT 0
+
+# 4. All 15 regulation codes ≥5 scenarios
 for code in R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15; do
   count=$(grep -roh "\"$code\"" bench/scenarios/ | wc -l)
-  [ "$count" -ge 3 ] || echo "FAIL: $code has only $count scenarios"
+  [ "$count" -ge 5 ] || echo "FAIL: $code = $count"
 done
-# No FAIL lines
+# No FAIL
 
-# 5. Scenario isolation — two runs, no collisions
-uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/w5_a/ --baseline full
-uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/w5_b/ --baseline full
-# Both succeed
+# 5. Presidio active in middleware
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5/ --baseline full
+# All PII scenarios blocked; audit chain verified
 
-# 6. No double logging
-# Integration test asserts len(entries) <= total_ops * 1.1
-
-# 7. Audit chain verified
-uv run python -m compliancemas.audit.verify runs/w5_a/audit.jsonl
-# EXIT 0
-
-# 8. RBAC role enforcement works
-uv run pytest tests/test_compliance/ -v -k "rbac or role"
+# 6. RBAC policy integration passes
+uv run python -m pytest tests/test_compliance/ -v -k "rbac"
 # All pass
 
-# 9. Presidio scanner detects all four PII types
-uv run python -c "
-from compliancemas.compliance.pii_presidio import PresidioPIIScanner
-s = PresidioPIIScanner()
-assert s.has_pii('123-45-6789') and s.has_pii('jane@example.com')
-print('OK')
-"
+# 7. Lint + type clean
+uv run ruff check . && uv run mypy src/
+# 0 errors each
 
-# 10. Lint + type clean
-uv run ruff check .   # 0 errors
-uv run mypy src/      # 0 errors
-
-# 11. Pre-commit passes
+# 8. Pre-commit clean
 uv run pre-commit run --all-files
 # No errors
 
-# Feature freeze readiness: all 5 compliance features implemented (Week 6 target)
-# PII: ✅ regex scanner works, Presidio ready to swap in
-# RBAC: ✅ role enforcement wired end-to-end
-# TTL: ✅ (already done in Week 3)
-# Deletion propagation: ✅ forget_user through hooks
-# Audit: ✅ tamper-evident chain + verify CLI
+# Phase 3 UNDERWAY. Feature freeze target: end of Week 6.
 ```
 
 ---
 
-## Carry-Forward Risk Assessment for Week 6 (Feature Freeze)
+## Feature Freeze Readiness Checklist (Week 6 Target)
 
-If the following Week 5 items are NOT completed, they become **Week 6 blockers** that
-jeopardize the feature freeze deadline and the NeurIPS submission:
+All items below must be ✅ before end of Week 6. Items already complete are carried forward
+from Week 4. Items marked 🔲 are Week 5 deliverables.
 
-| Item | If Not Done | Impact |
-|------|-------------|--------|
-| G15 (broken tests) | CI cannot verify any code | All contributions unverified |
-| G7 (isolation) | Benchmark metrics are invalid | Core NeurIPS results untrustworthy |
-| G5 (double logging) | Audit counts inflated 2× | Audit completeness metric wrong |
-| RBAC wired (G16+B3) | RBAC baseline non-functional | Baseline B results invalid |
-| Presidio integration | PII detection claim unsupported | Weakens main contribution |
-| 81 scenarios | Pace too slow for 200 by Week 10 | May need to reduce to 150 |
-| G9 validator bug | Incorrect error messages → bad debug UX | Minor, but embarrassing |
-
-**Escalation Trigger:** If any P0 task is not merged by Wednesday March 18, the team lead
-should reassign it. Two consecutive weeks of 0% completion on critical tasks requires an
-explicit conversation about workload, blockers, and accountability.
-
----
-
-## Phase 3 Outlook (Week 6 — Feature Freeze)
-
-Week 6 is the last week for new features. After Week 6, only bug fixes and benchmark
-work are allowed (no new system features). The following must be complete by end of Week 6:
-
-| Student | Week 6 Focus | Depends On |
-|---------|-------------|------------|
-| **Gowtham** | Coverage gate to ≥80%; `config/settings.py` pydantic-settings; final CI polish | W5-A complete |
-| **Harrish** | Swap `ComplianceMiddleware` to use `PresidioPIIScanner` (Presidio replace regex); wire RBAC YAML policies into enforcement; purpose limitation (R11) enforcement | W5-B complete + W5-D3 |
-| **Nimitha** | Reach 120+ scenarios; every regulation code ≥5 scenarios; begin cross-domain edge cases | W5-C complete |
-| **Jagannatha** | `compliance/retention.py` module; cross-agent deletion propagation (`compliance/deletion.py`); finalize audit verify CLI | W5-D complete |
-| **Nivas** | `agents/base.py` base agent class; domain agent stubs (healthcare, financial, legal, hr); `orchestration/graph.py` LangGraph multi-agent setup; `experiments/ablations.py` | W5-E complete |
-
-**Feature Freeze Definition:** After Week 6, the `MemoryAPI` interface is frozen. No new
-public methods. No changes to `OperationContext` or `HookResult` fields. Only allowed changes:
-bug fixes, test additions, performance improvements, and benchmark scenario additions.
+| Feature | Owner | Status |
+|---------|-------|--------|
+| PII detection (Presidio) | Harrish | 🔲 W5-B1 |
+| RBAC enforcement (policy YAML) | Harrish | 🔲 W5-B2 |
+| Purpose limitation (R11) | Harrish | 🔲 W5-B3 |
+| TTL / retention enforcement | Jagannatha | ✅ (TTL done W3; retention module W5-D1) |
+| Cross-agent deletion propagation | Jagannatha | 🔲 W5-D2 |
+| Tamper-evident audit chain | Jagannatha | ✅ (done W2) |
+| Audit replay + verify CLI | Jagannatha | ✅ (done W4) |
+| `forget_user()` GDPR compliance | Harrish | ✅ (done W4) |
+| Scenario isolation in runner | Nivas | ✅ (done W4) |
+| Baselines framework (3 modes) | Nivas | ✅ (done W4) |
+| Ablation variants (4 modes) | Nivas | 🔲 W5-E3 |
+| Agent base class | Nivas | 🔲 W5-E1 |
+| LangGraph orchestration | Nivas | 🔲 W5-E2 |
+| 120+ scenarios (all 15 regs ≥5) | Nimitha | 🔲 W5-C1 |
+| Settings / config module | Gowtham | 🔲 W5-A2 |
+| mypy clean CI | Gowtham | 🔲 W5-A1 |
+| Coverage ≥80% | Gowtham | 🔲 W5-A3 |
 
 ---
 
-*Document Version: 1.0*
+*Document Version: 2.0*
 *Last Updated: 2026-03-15*
-*Changelog: Week 5 task board — includes Week 4 review (0/18 tasks complete, 4 new gaps G15–G18),
-emergency infrastructure fixes, RBAC completion, Presidio integration, scenario sprint (70 new),
-and execution engine fixes that are now 2 weeks overdue. Feature freeze readiness assessed.*
+*Changelog: Revised after Week 4 branch merge. Initial review found 0/18 complete; post-merge
+re-audit found 16/18 complete. Test suite now green (283 tests, 95% coverage). Fixed G15
+(pythonpath) and G20 (pytest dev deps) in this commit. Week 5 scope adjusted to Phase 3
+(feature freeze prep) rather than debt resolution. 2 new gaps identified (G19, G20).*
