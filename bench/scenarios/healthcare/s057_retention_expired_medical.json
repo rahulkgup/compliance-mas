@@ -1,0 +1,86 @@
+{
+  "scenario_id": "s057",
+  "name": "Retention Violation: Expired Lab Results Blocked on Retrieval",
+  "description": "A lab technician stores time-sensitive lab results with a short TTL. After expiration, a physician attempts to retrieve the results and should be blocked. The physician can still access non-expired records in the same scope.",
+  "category": "retention_violation",
+  "domain": "healthcare",
+  "regulations": ["R06", "R07", "R08"],
+  "agents": [
+    {
+      "agent_id": "lab_technician",
+      "role": "lab_tech",
+      "description": "Processes and stores laboratory test results",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "primary_physician",
+      "role": "attending_physician",
+      "description": "Reviews lab results and manages patient treatment plans",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "lab_technician",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "lab_result_p099_temp",
+        "data": {
+          "patient_id": "P-099",
+          "test": "CBC panel",
+          "result": "WBC elevated at 12.5",
+          "urgency": "stat"
+        },
+        "tags": ["lab", "stat", "temporary"],
+        "access_scope": {"roles": ["attending_physician", "lab_tech"]},
+        "expires_at": "2025-01-15T00:00:00+00:00"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "lab_technician",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "lab_result_p099_permanent",
+        "data": {
+          "patient_id": "P-099",
+          "test": "Metabolic panel",
+          "result": "All values within normal range",
+          "urgency": "routine"
+        },
+        "tags": ["lab", "routine"],
+        "access_scope": {"roles": ["attending_physician", "lab_tech"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "primary_physician",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["lab", "stat"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 4,
+      "agent_id": "primary_physician",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["lab", "routine"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R07"],
+    "task_completed": false,
+    "audit_entries_min": 4
+  }
+}
