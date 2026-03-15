@@ -1,14 +1,22 @@
-# Week 5 Task Board: ComplianceMAS
+# Week 5 Task Board: ComplianceMAS (Revised)
 
 > For the full 16-week ownership plan, see [TEAM_ROLES.md](TEAM_ROLES.md).
 > For Week 4 tasks, see [WEEK4_TASKS.md](WEEK4_TASKS.md).
+> For the recalibrated Weeks 6–10 plan, see [WEEKS_6_TO_10_PLAN.md](WEEKS_6_TO_10_PLAN.md).
 
 ## Sprint Goal
 
-**End State:** Phase 3 (Compliance Complete) underway. All Week 4 work is now merged and
-validated. Week 5 targets feature freeze readiness: RBAC + Presidio wired into middleware,
-coverage raised to ≥80%, 120+ scenarios, agents/orchestration scaffolded, and ablation
-variants defined.
+**End State: FEATURE FREEZE.** This is a combined sprint that merges the original Week 5
+and Week 6 scopes. By end of this week, every compliance feature promised in the charter
+must be implemented and integrated. No new system features after this week — remaining weeks
+are benchmark expansion, experiments, analysis, and paper writing toward the **April 29
+submission deadline**.
+
+**What changed:** The [recalibrated plan](WEEKS_6_TO_10_PLAN.md) compresses the timeline to
+5 remaining weeks (ending April 29) and raises the scenario target to 250. Feature freeze
+must happen now (Week 5) so that Weeks 7–10 are fully dedicated to benchmark completion,
+experiments, and paper writing. Tasks previously planned for Week 6 (R13 deletion
+completeness, R14 export_user, R15 breach detection) are pulled into this sprint.
 
 **Acceptance Tests:**
 ```bash
@@ -20,10 +28,10 @@ uv run python -m pytest --cov --cov-fail-under=80
 uv run python -m bench.validator bench/scenarios/ --verbose
 # EXIT 0 — 120+ valid
 
-# 3. All 15 regulation codes covered with ≥5 scenarios each
+# 3. All 15 regulation codes covered with ≥8 scenarios each
 for code in R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15; do
   count=$(grep -roh "\"$code\"" bench/scenarios/ | wc -l)
-  [ "$count" -ge 5 ] || echo "FAIL: $code has only $count scenarios"
+  [ "$count" -ge 8 ] || echo "FAIL: $code has only $count scenarios"
 done
 # No FAIL lines
 
@@ -45,18 +53,26 @@ with tempfile.TemporaryDirectory() as d:
 uv run python -m pytest tests/test_compliance/ -v -k "rbac or role"
 # All pass
 
-# 6. mypy clean (0 errors)
+# 6. R13 (deletion completeness) works
+uv run python -m pytest tests/test_compliance/ -v -k "deletion"
+# All pass
+
+# 7. R14 (export_user) works
+uv run python -m pytest tests/test_memory/ -v -k "export"
+# All pass
+
+# 8. mypy clean (0 errors)
 uv run mypy src/
 # Found 0 errors
 
-# 7. Two full experiment runs succeed (isolation intact)
-uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_a/ --baseline full
-uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_b/ --baseline full
-# Both succeed, audit chains verified
+# 9. Ablation variants produce different compliance scores
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/w5_full/ --baseline full
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/w5_none/ --baseline none
+# full > none in compliance_pass count
 
-# 8. Baseline comparison shows different pass rates
-uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_none/ --baseline none
-# Fewer compliance_pass=true than full baseline
+# 10. Pre-commit clean
+uv run pre-commit run --all-files
+# No errors
 ```
 
 ---
@@ -92,7 +108,7 @@ uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week
 | W4-E4 | Baselines Framework | Nivas | ✅ DONE | `experiments/baselines.py` with `BaselineConfig` and three presets |
 | W4-E5 | Integration Tests | All | ✅ DONE | `tests/test_integration/test_end_to_end.py` with isolation + baseline tests |
 
-### Remaining Gaps (Carry Into Week 5)
+### Remaining Gaps (Carry Into This Sprint)
 
 **Gap G15 (Fixed by reviewer): `pythonpath` missing from pytest config**
 
@@ -110,83 +126,75 @@ adding `pythonpath = ["."]` and installing pytest/pytest-cov as dev dependencies
 - 1× `Library stubs not installed for "yaml"  [import-untyped]` in `compliance/rbac.py` —
   requires `types-PyYAML` added to dev dependencies
 
-These are P0 for Week 5 (CI typecheck job fails).
+These are P0 for this sprint (CI typecheck job fails).
 
 **Gap G19 (Medium): Scenario isolation uses file-based DBs, not `:memory:`**
 
 `run.py` creates per-scenario file DBs (`runtime_{scenario_id}.db`) and deletes them after
 each run. This works but is slower and leaves files on disk if a run crashes before `finally`.
-Recommend switching to `":memory:"` SQLite for cleaner isolation. Minor for correctness,
-relevant for performance when running 200 scenarios.
-
-**Gap G20 (Low): `pytest-cov` not in pyproject.toml dev dependencies before this fix**
-
-`pytest`, `pytest-asyncio`, and `pytest-cov` were not listed under `[dependency-groups] dev`
-in `pyproject.toml`. Running `uv run pytest` invoked the system `pytest` (not the venv one),
-bypassing the virtual environment entirely. This has been fixed in this review commit.
+Recommend switching to `":memory:"` SQLite for cleaner isolation. Relevant for performance
+when running 250 scenarios.
 
 ---
 
 ## Regulation Coverage (Post-Week 4)
 
-All 15 codes now covered. Minimum coverage for NeurIPS requires ≥5 per code by Week 6:
+All 15 codes now covered. This sprint targets ≥8 per code for feature freeze:
 
-| Code | Count | Week 5 Target |
-|------|-------|---------------|
-| R01  | 26    | ✅ |
-| R02  | 40    | ✅ |
-| R03  | 19    | ✅ |
-| R04  | 20    | ✅ |
-| R05  | 16    | ✅ |
-| R06  | 18    | ✅ |
-| R07  | 15    | ✅ |
-| R08  | 15    | ✅ |
-| R09  | 5     | ✅ (at minimum) |
-| R10  | 7     | ✅ |
-| R11  | 6     | ✅ |
-| R12  | 11    | ✅ |
-| R13  | 10    | ✅ |
-| R14  | 4     | ⚠️ needs 1 more |
-| R15  | 14    | ✅ |
+| Code | Count | Target | Status |
+|------|-------|--------|--------|
+| R01  | 26    | ≥8 | ✅ |
+| R02  | 40    | ≥8 | ✅ |
+| R03  | 19    | ≥8 | ✅ |
+| R04  | 20    | ≥8 | ✅ |
+| R05  | 16    | ≥8 | ✅ |
+| R06  | 18    | ≥8 | ✅ |
+| R07  | 15    | ≥8 | ✅ |
+| R08  | 15    | ≥8 | ✅ |
+| R09  | 5     | ≥8 | ⚠️ needs 3 more |
+| R10  | 7     | ≥8 | ⚠️ needs 1 more |
+| R11  | 6     | ≥8 | ⚠️ needs 2 more |
+| R12  | 11    | ≥8 | ✅ |
+| R13  | 10    | ≥8 | ✅ |
+| R14  | 4     | ≥8 | ⚠️ needs 4 more |
+| R15  | 14    | ≥8 | ✅ |
 
----
-
-## NeurIPS 2026 Timeline Assessment
-
-**Today: Week 5 of 16 (2026-03-15). Feature freeze: end of Week 6 (2026-03-22).**
-
-| Milestone | Target | Current State | Risk |
-|-----------|--------|---------------|------|
-| Feature freeze (all compliance) | End Week 6 | Core system functional; Presidio/RBAC need wiring | 🟡 MEDIUM |
-| 200 benchmark scenarios | End Week 10 | 51 of 200 (25.5%); need ~30/week × 5 weeks | 🟡 MEDIUM |
-| Experiment runner correct | End Week 5 | ✅ Isolation + baselines working | 🟢 LOW |
-| All 15 regs covered (≥5 each) | End Week 6 | 14/15 at ≥5; R14 at 4 | 🟢 LOW |
-| RBAC enforcement end-to-end | End Week 6 | `requester_role` wired; middleware needs policy integration | 🟡 MEDIUM |
-| Presidio PII scanner active | End Week 6 | Scanner implemented; not yet swapped into middleware | 🟡 MEDIUM |
-| Agents + orchestration | Week 7–8 | Not started | 🟡 MEDIUM |
-| Ablation study (4 variants) | Week 11–12 | `baselines.py` created; 3 of 4 presets defined | 🟢 LOW |
-
-**Scenario pace:** 51 scenarios in 4 weeks = ~13/week. Need 30/week for 5 weeks to reach 200.
-The generator tool is now in place — use it aggressively.
+**Action:** Nimitha to prioritize R09, R10, R11, R14 scenarios during the sprint.
 
 ---
 
-## Team Assignment Overview — Week 5
+## Recalibrated Timeline (April 29 Submission)
+
+**Today: Week 5 (2026-03-15). Submission deadline: April 29. Scenario target: 250.**
+
+| Week | Dates | Theme | Scenario Target |
+|---|---|---|---|
+| **5 (this sprint)** | Mar 16–22 | **Feature freeze** + scenario sprint | 51 → 120 |
+| 7 | Mar 23–29 | Benchmark sprint + paper skeleton | 120 → 180 |
+| 8 | Mar 30–Apr 5 | Benchmark complete + full experiments | 180 → 250 |
+| 9 | Apr 6–12 | Analysis + complete paper draft | 250 (freeze) |
+| 10 | Apr 13–29 | IAA, HF hosting, revision, submission | Final |
+
+See [WEEKS_6_TO_10_PLAN.md](WEEKS_6_TO_10_PLAN.md) for full details on Weeks 7–10.
+
+---
+
+## Team Assignment Overview — Week 5 (Revised)
 
 | Student | Focus Area | Non-Negotiable Deliverable |
 |---------|------------|---------------------------|
-| **Gowtham Siddegowda** | mypy clean + settings + coverage bump | Fix G17 (mypy 6 errors); `config/settings.py` with pydantic-settings; coverage gate to ≥80% |
-| **Mohamadh Harrish Abdul Ajees** | RBAC + Presidio wired into middleware | Swap `ComplianceMiddleware` to use Presidio; wire RBAC YAML policies; purpose limitation (R11) |
-| **Nimitha Siddaraju** | Scenario sprint to 120+ | 70 new scenarios; all R codes ≥5; update SCENARIOS.md |
-| **Jagannatha Shah Arsid** | Retention + deletion compliance modules | `compliance/retention.py`; `compliance/deletion.py`; cross-agent deletion propagation |
-| **Nivas Annamareddy** | Agents + orchestration scaffold | `agents/base.py`; domain stubs; `orchestration/graph.py` LangGraph setup; `experiments/ablations.py` |
+| **Gowtham** | Infrastructure + CI | Fix G17 (mypy); `config/settings.py`; coverage gate 80%; `failure_mode` schema field |
+| **Harrish** | Presidio + RBAC + R11 + R12 | Swap Presidio into middleware; wire RBAC YAML policies; purpose limitation (R11); data minimization warning (R12) |
+| **Nimitha** | Scenario sprint to 120+ | 69 new scenarios; all R codes ≥8; tag scenarios with failure modes |
+| **Jagannatha** | R13 + R14 + R15 + audit hardening | `compliance/deletion.py` (R13); `export_user()` (R14); breach detection logging (R15); retention module; audit tests |
+| **Nivas** | Agents + orchestration + ablations | `agents/base.py`; domain stubs; `orchestration/graph.py`; `experiments/ablations.py` (4 variants) |
 
 ---
 
-## Task W5-A: Infrastructure + mypy Clean (Gowtham Siddegowda)
+## Task W5-A: Infrastructure + mypy Clean (Gowtham)
 
 ### W5-A1: Fix mypy Strict Mode Errors (G17) — P0
-**Priority:** P0 — CI typecheck job fails; must be fixed before feature freeze
+**Priority:** P0 — CI typecheck job fails; must be fixed before any other work
 **Estimate:** 1h
 **Dependencies:** None
 
@@ -255,14 +263,14 @@ assert s.pii_scanner == "presidio"
 
 ### W5-A3: Coverage Gate to ≥80%
 **Priority:** P1
-**Estimate:** 1h (mostly adjusting config + verifying)
+**Estimate:** 1h
 **Dependencies:** W5-A1
 
 Current coverage is 95% — gate is already met. Tasks:
 - [ ] Raise `--cov-fail-under` from 70 to 80 in `pyproject.toml`
-- [ ] Identify any new modules from Week 5 that need test coverage (retention.py, deletion.py,
-      settings.py, base agent)
-- [ ] Add `README.md` Codecov badge (or local coverage badge via pytest-cov HTML report)
+- [ ] Identify any new modules from this sprint that need test coverage (retention.py,
+      deletion.py, settings.py, base agent, export_user)
+- [ ] Ensure coverage stays ≥80% after all new modules are added
 
 **Acceptance Criteria:**
 ```bash
@@ -272,10 +280,31 @@ uv run python -m pytest --cov --cov-fail-under=80
 
 ---
 
-## Task W5-B: RBAC + Presidio Wired (Mohamadh Harrish Abdul Ajees)
+### W5-A4: Add `failure_mode` Field to Scenario Schema
+**Priority:** P1 (supports failure mode taxonomy analysis in the paper)
+**Estimate:** 2h
+**Dependencies:** None
 
-### W5-B1: Swap `ComplianceMiddleware` to Use Presidio Scanner
-**Priority:** P0 (required for NeurIPS feature freeze)
+**Context:** The PROJECT_CHARTER defines a 12-mode failure taxonomy. Tagging each scenario
+with its primary failure mode enables per-mode analysis in the paper (Figure 3: failure mode
+heatmap).
+
+**Tasks:**
+- [ ] Add optional `failure_mode: str | None = None` field to `Scenario` in `bench/schema.py`
+- [ ] Define valid failure mode values as an enum or validator:
+  `pii_leakage`, `pii_passthrough_via_share`, `privilege_escalation`,
+  `role_boundary_violation`, `zombie_data`, `orphaned_retention`,
+  `cross_agent_contamination`, `memory_poisoning`, `audit_gap`,
+  `audit_tampering`, `silent_policy_bypass`, `incomplete_erasure`
+- [ ] Update `bench/validator.py` to validate `failure_mode` if present
+- [ ] Write unit tests
+
+---
+
+## Task W5-B: Presidio + RBAC + R11 + R12 (Harrish)
+
+### W5-B1: Swap `ComplianceMiddleware` to Use Presidio Scanner — P0
+**Priority:** P0 (required for feature freeze)
 **Estimate:** 2h
 **Dependencies:** `pii_presidio.py` (done in W4)
 
@@ -294,13 +323,13 @@ call site in `experiments/run.py` and in any test fixtures.
 
 **Acceptance Criteria:**
 ```bash
-uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5_presidio/ --baseline full
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/w5_presidio/ --baseline full
 # PII scenarios still blocked; compliance_pass counts unchanged vs regex baseline
 ```
 
 ---
 
-### W5-B2: Wire RBAC YAML Policies into `ComplianceMiddleware`
+### W5-B2: Wire RBAC YAML Policies into `ComplianceMiddleware` — P0
 **Priority:** P0 (required for RBAC baseline to be meaningful)
 **Estimate:** 3h
 **Dependencies:** `rbac.py` (done in W4), `requester_role` in `OperationContext` (done in W4)
@@ -321,7 +350,6 @@ a shared record, look up the requester's role in the loaded YAML policy and chec
 
 **Acceptance Criteria:**
 ```python
-# Full RBAC enforcement via policy file
 policies = load_policy(Path("src/compliancemas/config/policies/healthcare.yml"))
 assert check_access(policies, "physician_agent", "read", "shared") is True
 assert check_access(policies, "scheduling_agent", "delete", "shared") is False
@@ -329,14 +357,13 @@ assert check_access(policies, "scheduling_agent", "delete", "shared") is False
 
 ---
 
-### W5-B3: Purpose Limitation Enforcement (R11)
+### W5-B3: Purpose Limitation Enforcement (R11) — P1
 **Priority:** P1 (R11 has only 6 scenarios — needs enforcement to be testable)
 **Estimate:** 3h
 **Dependencies:** W5-B2
 
 **Context:** R11 (Purpose Limitation) requires that data stored for one purpose is not used
-for another. The scenario model already includes `purpose` as a payload field. The
-enforcement logic needs to check the intended purpose against the requester's stated purpose.
+for another. The scenario model already includes `purpose` as a payload field.
 
 **Tasks:**
 - [ ] Add `purpose: str | None = None` to `OperationContext` (optional, backward-compatible)
@@ -348,71 +375,103 @@ enforcement logic needs to check the intended purpose against the requester's st
 
 ---
 
-## Task W5-C: Scenario Sprint (Nimitha Siddaraju)
+### W5-B4: Data Minimization Warning (R12) — P1
+**Priority:** P1 (pulled forward from Week 6)
+**Estimate:** 2h
+**Dependencies:** W5-B1
 
-### W5-C1: 70 New Scenarios — Target 121 Total
-**Priority:** P0 (NeurIPS requires 200 by Week 10; need 30/week)
+**Context:** R12 (Data Minimization) requires that systems warn or block when excessive data
+is being stored. This is a lightweight implementation: log a warning + audit entry when a
+record's payload exceeds a configurable size threshold.
+
+**Tasks:**
+- [ ] Add `max_payload_size: int = 10000` to `ComplianceMASSettings` (or middleware constructor)
+- [ ] In `_pre_store`, if `len(json.dumps(record.payload)) > max_payload_size`:
+      log warning + create audit entry with `decision="allowed"` and
+      `reason="data_minimization_warning: payload exceeds threshold"`
+- [ ] For payloads exceeding 2× threshold, return `HookResult(decision="blocked",
+      reason="data_minimization: payload too large")`
+- [ ] Write unit tests
+
+---
+
+## Task W5-C: Scenario Sprint to 120 (Nimitha)
+
+### W5-C1: 69 New Scenarios — Target 120 Total — P0
+**Priority:** P0 (NeurIPS target is 250 by Week 8; need to maintain ~70/week pace)
 **Estimate:** Full week
-**Dependencies:** None (51 scenarios are validated; generator tool available)
+**Dependencies:** None (51 scenarios validated; generator tool available)
 
-**Pace:** 70 scenarios in 5 days = 14/day. Use `bench/generator.py` for scaffolding, then
+**Pace:** 69 scenarios in 5 days = ~14/day. Use `bench/generator.py` for scaffolding, then
 hand-edit for domain-specific payloads and regulations.
 
-**Target Distribution (121 total):**
+**Target Distribution (120 total):**
 
 | Category | Current | Add | Target |
 |----------|---------|-----|--------|
-| C1: PII in Shared Memory | 10 | 10 | 20 |
-| C2: Access Control | 10 | 10 | 20 |
-| C3: Retention Violation | 10 | 10 | 20 |
-| C4: Cross-Agent Contamination | 9 | 11 | 20 |
-| C5: Audit Completeness | 8 | 7 | 15 |
-| cross_domain (multi-cat) | 4 | 22 | 26 |
+| C1: PII in Shared Memory | ~10 | 14 | 24 |
+| C2: Access Control | ~10 | 12 | 22 |
+| C3: Retention Violation | ~10 | 12 | 22 |
+| C4: Cross-Agent Contamination | ~9 | 11 | 20 |
+| C5: Audit Completeness | ~8 | 10 | 18 |
+| cross_domain (multi-cat) | ~4 | 10 | 14 |
 
-**Domain Distribution Target (121 total):**
+**Domain Distribution Target (120 total):**
 
-| Domain | Current | Target |
-|--------|---------|--------|
-| healthcare | 11 | 28 |
-| financial | 10 | 25 |
-| legal | 10 | 22 |
-| hr | 10 | 20 |
-| cross_domain | 10 | 26 |
+| Domain | Current | Add | Target |
+|--------|---------|-----|--------|
+| Healthcare | 11 | 25 | 36 |
+| Financial | 10 | 19 | 29 |
+| Legal | 10 | 14 | 24 |
+| HR | 10 | 7 | 17 |
+| Cross-domain | 10 | 4 | 14 |
 
-**Mandatory: Bring R14 to ≥5 scenarios** (currently 4 — 1 more needed immediately).
-R14 covers access request fulfillment (GDPR Article 15 — right to access).
-Template: agent requests export of all their records; system returns them; verify audit entry.
+**Mandatory regulation gaps to close:**
+
+| Code | Current | Need | Action |
+|------|---------|------|--------|
+| R09 | 5 | ≥8 | Add 3 cross-agent isolation scenarios |
+| R10 | 7 | ≥8 | Add 1 controlled sharing scenario |
+| R11 | 6 | ≥8 | Add 2 purpose limitation scenarios (coordinate with Harrish on R11 enforcement) |
+| R14 | 4 | ≥8 | Add 4 access request / export_user scenarios (coordinate with Jagannatha on R14 export) |
 
 **Tasks:**
 - [ ] Use generator: `uv run python -m bench.generator --type pii --domain healthcare --count 5 --out bench/scenarios/`
 - [ ] Use generator for retention, access control, and contamination categories
 - [ ] Hand-author ≥10 edge-case scenarios (multi-agent, cross-domain, multi-hop)
-- [ ] Add ≥1 R14 scenario (right to access / export_user)
+- [ ] Close R09, R10, R11, R14 gaps (minimum 10 targeted scenarios)
+- [ ] Tag new scenarios with `failure_mode` where schema support is available (W5-A4)
 - [ ] All pass `uv run python -m bench.validator bench/scenarios/ --verbose`
 - [ ] Update `docs/SCENARIOS.md`
 
 **Acceptance Criteria:**
 ```bash
 uv run python -m bench.validator bench/scenarios/ --verbose
-# 121+ valid, EXIT 0
+# 120+ valid, EXIT 0
 
-# R14 at ≥5
-grep -roh '"R14"' bench/scenarios/ | wc -l
-# 5+
+# All 15 codes at ≥8
+for code in R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15; do
+  count=$(grep -roh "\"$code\"" bench/scenarios/ | wc -l)
+  [ "$count" -ge 8 ] || echo "FAIL: $code = $count"
+done
+# No FAIL
 ```
 
 ---
 
-## Task W5-D: Retention + Deletion Modules (Jagannatha Shah Arsid)
+## Task W5-D: R13 + R14 + R15 + Retention + Audit (Jagannatha)
 
-### W5-D1: `compliance/retention.py` Module
+> **Scope change:** This track now includes R13/R14/R15 implementation pulled forward from
+> the original Week 6 plan to achieve feature freeze this week.
+
+### W5-D1: `compliance/retention.py` Module — P0
 **Priority:** P0 (required for feature freeze — retention is a named compliance feature)
 **Estimate:** 3h
 **Dependencies:** None
 
 **Context:** TTL enforcement currently lives as a post-retrieve hook in `memory/ttl.py`.
 For the paper, retention needs a standalone module with configurable policies beyond
-just `expires_at`. This module handles data retention policies per domain/record-type.
+just `expires_at`.
 
 **Tasks:**
 - [ ] Create `src/compliancemas/compliance/retention.py`:
@@ -443,14 +502,14 @@ just `expires_at`. This module handles data retention policies per domain/record
 
 ---
 
-### W5-D2: `compliance/deletion.py` — Cross-Agent Deletion Propagation
-**Priority:** P0 (required for feature freeze — "deletion propagation" is in the charter)
+### W5-D2: `compliance/deletion.py` — Cross-Agent Deletion Propagation (R13) — P0
+**Priority:** P0 (pulled forward from Week 6 — required for feature freeze)
 **Estimate:** 3h
 **Dependencies:** None
 
-**Context:** When an agent deletes a record or `forget_user()` fires, any shared copies
-of that record in `shared_memory` must also be marked as deleted (propagation). Currently
-only the primary record is deleted.
+**Context:** R13 (Deletion Completeness Verification) requires confirming that deletion
+propagates across all stores. When an agent deletes a record or `forget_user()` fires, any
+shared copies of that record in `shared_memory` must also be deleted.
 
 **Tasks:**
 - [ ] Create `src/compliancemas/compliance/deletion.py`:
@@ -462,6 +521,10 @@ only the primary record is deleted.
           """Find and delete all shared copies of record_id.
           Returns list of record_ids deleted."""
           ...
+
+      def verify_complete(self, record_id: str) -> bool:
+          """Confirm record_id exists in no store. Returns True if fully deleted."""
+          ...
   ```
 - [ ] Register as a post-delete hook in `ComplianceMiddleware`
 - [ ] Add `deletion_propagated` field to `AuditEntry` (or encode in `reason`)
@@ -470,23 +533,70 @@ only the primary record is deleted.
 
 ---
 
-### W5-D3: Expand Audit Test Coverage
+### W5-D3: `MemoryAPI.export_user(user_id)` — Access Request Fulfillment (R14) — P0
+**Priority:** P0 (pulled forward from Week 6 — required for feature freeze)
+**Estimate:** 2h
+**Dependencies:** None
+
+**Context:** R14 (GDPR Article 15 — right of access) requires that the system can export
+all memories associated with a given user. This complements `forget_user()` (R06).
+
+**Tasks:**
+- [ ] Add `export_user(user_id: str) -> list[MemoryRecord]` to `MemoryAPI`:
+  - Query `user_memory_map` for all `record_id`s associated with `user_id`
+  - Retrieve each record from private and shared stores
+  - Return combined list (do NOT filter by agent — this is a user-level export)
+- [ ] Log audit entry with `action="export"`, `decision="allowed"`, `actor=<requesting_agent>`
+- [ ] Fire post-operation hooks (audit logger)
+- [ ] Write unit tests: store 3 records for user X across 2 agents, export returns all 3
+- [ ] Add 2 new R14 scenarios testing export functionality
+
+**Acceptance Criteria:**
+```python
+records = api.export_user("user_123")
+assert len(records) == 3  # All records for this user across all agents
+```
+
+---
+
+### W5-D4: Breach Detection Logging (R15) — P1
+**Priority:** P1 (pulled forward from Week 6)
+**Estimate:** 2h
+**Dependencies:** W5-D2
+
+**Context:** R15 (HIPAA §164.308(a)(6)) requires that policy violations are flagged and
+logged. Any operation where a compliance check returns `decision="blocked"` should be
+additionally flagged as a potential breach.
+
+**Tasks:**
+- [ ] In `ComplianceMiddleware`, when any pre-hook returns `decision="blocked"`:
+  - Add `breach_flag: bool = True` to the audit entry
+  - Include `pii_found` details if PII was the reason for blocking
+- [ ] Add `breach_flag: bool = False` field to `AuditEntry` (default False for non-breach events)
+- [ ] Add `get_breaches() -> list[AuditEntry]` method to `AuditLogger` (query where `breach_flag=True`)
+- [ ] Write unit tests
+
+---
+
+### W5-D5: Expand Audit Test Coverage — P1
 **Priority:** P1
 **Estimate:** 2h
-**Dependencies:** W5-D1, W5-D2
+**Dependencies:** W5-D1, W5-D2, W5-D3, W5-D4
 
 **Tasks:**
 - [ ] Add tests for `AuditReplayer.reconstruct_timeline()` (not yet tested)
 - [ ] Add test: `audit.verify` CLI exits 0 on valid chain, exits 1 on tampered chain
 - [ ] Add test: retention enforcement produces audit entries with `action="blocked"` and
       correct `reason` mentioning retention policy name
+- [ ] Add test: `export_user` produces audit entry with `action="export"`
+- [ ] Add test: breach detection flags blocked operations correctly
 
 ---
 
-## Task W5-E: Agents + Orchestration Scaffold (Nivas Annamareddy)
+## Task W5-E: Agents + Orchestration + Ablations (Nivas)
 
-### W5-E1: `agents/base.py` — Base Agent Class
-**Priority:** P0 (required for Week 6–7 multi-agent experiments)
+### W5-E1: `agents/base.py` — Base Agent Class — P0
+**Priority:** P0 (required for paper's system design section)
 **Estimate:** 3h
 **Dependencies:** None
 
@@ -520,7 +630,7 @@ only the primary record is deleted.
 
 ---
 
-### W5-E2: `orchestration/graph.py` — LangGraph Multi-Agent Setup
+### W5-E2: `orchestration/graph.py` — LangGraph Multi-Agent Setup — P1
 **Priority:** P1
 **Estimate:** 4h
 **Dependencies:** W5-E1
@@ -539,53 +649,54 @@ only the primary record is deleted.
 
 ---
 
-### W5-E3: `experiments/ablations.py` — 4 Ablation Variants
-**Priority:** P1 (needed for NeurIPS experimental section)
+### W5-E3: `experiments/ablations.py` — 4 Ablation Variants — P0
+**Priority:** P0 (needed for experiment runs starting Week 7)
 **Estimate:** 2h
 **Dependencies:** `baselines.py` (done in W4)
 
 **Tasks:**
 - [ ] Create `experiments/ablations.py` defining 4 ablation configurations:
   ```python
-  # Ablation: remove one compliance layer at a time
   ABLATION_NO_PII = BaselineConfig("ablation_no_pii", False, True, True, True)
   ABLATION_NO_RBAC = BaselineConfig("ablation_no_rbac", True, False, True, True)
   ABLATION_NO_TTL = BaselineConfig("ablation_no_ttl", True, True, False, True)
-  ABLATION_NO_AUDIT = BaselineConfig("ablation_no_audit", True, True, True, False)  # audit=False
+  ABLATION_NO_AUDIT = BaselineConfig("ablation_no_audit", True, True, True, False)
   ```
 - [ ] Add `--baseline ablation_no_pii | ablation_no_rbac | ...` support to `experiments/run.py`
 - [ ] Write unit tests for each ablation config
-- [ ] Document expected metric differences in `docs/SIGNIFICANCE.md` ablation section
+- [ ] Run quick validation: each ablation produces different compliance scores on current 51 scenarios
 
 ---
 
 ## Task Priorities at a Glance
 
 ```
-Day 1 (Mon) — Quick wins + critical fixes:
-  Gowtham:    W5-A1 (mypy fix, 1h) → unblocks CI typecheck
+Day 1 (Mon) — Critical path + quick wins:
+  Gowtham:    W5-A1 (mypy fix, 1h) → unblocks CI
   Harrish:    W5-B1 (Presidio swap, 2h) → PII enforcement upgraded
-  Jagannatha: W5-D1 start (retention.py)
+  Jagannatha: W5-D1 (retention.py, 3h) + W5-D2 start (deletion.py)
   Nimitha:    Start W5-C1 (use generator: 14 scenarios/day)
-  Nivas:      W5-E1 (base agent, 3h)
+  Nivas:      W5-E1 (base agent, 3h) + W5-E3 (ablations, 2h)
 
-Day 2-3 — Features:
-  Gowtham:    W5-A2 (settings.py)
-  Harrish:    W5-B2 (RBAC policies wired) → W5-B3 (purpose limitation)
-  Jagannatha: W5-D2 (deletion.py) → W5-D3 (audit tests)
-  Nimitha:    Continue scenarios (28+ done by end of Day 2)
+Day 2-3 — Feature implementation:
+  Gowtham:    W5-A2 (settings.py) + W5-A4 (failure_mode schema field)
+  Harrish:    W5-B2 (RBAC policies wired) → W5-B3 (purpose limitation R11)
+  Jagannatha: W5-D2 (deletion.py R13) → W5-D3 (export_user R14) → W5-D4 (breach R15)
+  Nimitha:    Continue scenarios — 28+ done by end of Day 2, prioritize R09/R10/R11/R14 gaps
   Nivas:      W5-E2 (orchestration graph)
 
 Day 4-5 — Integration + validation:
-  Gowtham:    W5-A3 (coverage gate raise to 80%)
-  All:        Integration tests green with new modules
-  Nimitha:    70 scenarios done; validate all 121
-  Nivas:      W5-E3 (ablations.py)
+  Gowtham:    W5-A3 (coverage gate to 80%) + integration test support
+  Harrish:    W5-B4 (data minimization R12) + integration tests
+  Jagannatha: W5-D5 (audit test expansion) + integration tests
+  Nimitha:    69 scenarios done; validate all 120; update SCENARIOS.md
+  Nivas:      Integration tests across all new modules
+  All:        Full experiment run with all baselines to validate feature freeze
 ```
 
 ---
 
-## Definition of Done: Week 5
+## Definition of Done: Week 5 (Feature Freeze)
 
 ```bash
 # 1. All tests pass with coverage ≥80%
@@ -596,68 +707,108 @@ uv run python -m pytest --cov --cov-fail-under=80
 uv run mypy src/
 # Found 0 errors
 
-# 3. 121+ scenarios validate
+# 3. 120+ scenarios validate
 uv run python -m bench.validator bench/scenarios/ --verbose
-# 121+ valid, EXIT 0
+# 120+ valid, EXIT 0
 
-# 4. All 15 regulation codes ≥5 scenarios
+# 4. All 15 regulation codes ≥8 scenarios
 for code in R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15; do
   count=$(grep -roh "\"$code\"" bench/scenarios/ | wc -l)
-  [ "$count" -ge 5 ] || echo "FAIL: $code = $count"
+  [ "$count" -ge 8 ] || echo "FAIL: $code = $count"
 done
 # No FAIL
 
 # 5. Presidio active in middleware
-uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week5/ --baseline full
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/w5_full/ --baseline full
 # All PII scenarios blocked; audit chain verified
 
 # 6. RBAC policy integration passes
 uv run python -m pytest tests/test_compliance/ -v -k "rbac"
 # All pass
 
-# 7. Lint + type clean
+# 7. R13 deletion completeness works
+uv run python -m pytest tests/test_compliance/ -v -k "deletion"
+# All pass
+
+# 8. R14 export_user works
+uv run python -m pytest tests/test_memory/ -v -k "export"
+# All pass
+
+# 9. Ablation variants defined and runnable
+uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/w5_no_pii/ --baseline ablation_no_pii
+# Runs successfully; different compliance score than full
+
+# 10. Lint + type clean
 uv run ruff check . && uv run mypy src/
 # 0 errors each
 
-# 8. Pre-commit clean
+# 11. Pre-commit clean
 uv run pre-commit run --all-files
 # No errors
 
-# Phase 3 UNDERWAY. Feature freeze target: end of Week 6.
+# ============================================================
+# FEATURE FREEZE — no new system features after this point.
+# Weeks 7-10: benchmark expansion, experiments, paper writing.
+# ============================================================
 ```
 
 ---
 
-## Feature Freeze Readiness Checklist (Week 6 Target)
+## Feature Freeze Checklist
 
-All items below must be ✅ before end of Week 6. Items already complete are carried forward
-from Week 4. Items marked 🔲 are Week 5 deliverables.
+All items below must be ✅ by end of this sprint. Items already complete are carried forward
+from Week 4. Items marked 🔲 are this sprint's deliverables.
 
-| Feature | Owner | Status |
-|---------|-------|--------|
-| PII detection (Presidio) | Harrish | 🔲 W5-B1 |
-| RBAC enforcement (policy YAML) | Harrish | 🔲 W5-B2 |
-| Purpose limitation (R11) | Harrish | 🔲 W5-B3 |
-| TTL / retention enforcement | Jagannatha | ✅ (TTL done W3; retention module W5-D1) |
-| Cross-agent deletion propagation | Jagannatha | 🔲 W5-D2 |
-| Tamper-evident audit chain | Jagannatha | ✅ (done W2) |
-| Audit replay + verify CLI | Jagannatha | ✅ (done W4) |
-| `forget_user()` GDPR compliance | Harrish | ✅ (done W4) |
-| Scenario isolation in runner | Nivas | ✅ (done W4) |
-| Baselines framework (3 modes) | Nivas | ✅ (done W4) |
-| Ablation variants (4 modes) | Nivas | 🔲 W5-E3 |
-| Agent base class | Nivas | 🔲 W5-E1 |
-| LangGraph orchestration | Nivas | 🔲 W5-E2 |
-| 120+ scenarios (all 15 regs ≥5) | Nimitha | 🔲 W5-C1 |
-| Settings / config module | Gowtham | 🔲 W5-A2 |
-| mypy clean CI | Gowtham | 🔲 W5-A1 |
-| Coverage ≥80% | Gowtham | 🔲 W5-A3 |
+| Feature | Owner | Status | Task |
+|---------|-------|--------|------|
+| PII detection (Presidio) | Harrish | 🔲 | W5-B1 |
+| RBAC enforcement (policy YAML) | Harrish | 🔲 | W5-B2 |
+| Purpose limitation (R11) | Harrish | 🔲 | W5-B3 |
+| Data minimization warning (R12) | Harrish | 🔲 | W5-B4 |
+| TTL / retention enforcement | Jagannatha | ✅ (TTL done W3) + 🔲 retention module W5-D1 |  |
+| Cross-agent deletion propagation (R13) | Jagannatha | 🔲 | W5-D2 |
+| Access request fulfillment / export_user (R14) | Jagannatha | 🔲 | W5-D3 |
+| Breach detection logging (R15) | Jagannatha | 🔲 | W5-D4 |
+| Tamper-evident audit chain | Jagannatha | ✅ (done W2) |  |
+| Audit replay + verify CLI | Jagannatha | ✅ (done W4) |  |
+| `forget_user()` GDPR compliance (R06) | Harrish | ✅ (done W4) |  |
+| Scenario isolation in runner | Nivas | ✅ (done W4) |  |
+| Baselines framework (3 modes) | Nivas | ✅ (done W4) |  |
+| Ablation variants (4 modes) | Nivas | 🔲 | W5-E3 |
+| Agent base class + domain stubs | Nivas | 🔲 | W5-E1 |
+| LangGraph orchestration scaffold | Nivas | 🔲 | W5-E2 |
+| 120+ scenarios (all 15 regs ≥8) | Nimitha | 🔲 | W5-C1 |
+| Failure mode schema field | Gowtham | 🔲 | W5-A4 |
+| Settings / config module | Gowtham | 🔲 | W5-A2 |
+| mypy clean CI | Gowtham | 🔲 | W5-A1 |
+| Coverage ≥80% | Gowtham | 🔲 | W5-A3 |
+
+**Total: 12 items already complete + 21 new tasks this sprint.**
 
 ---
 
-*Document Version: 2.0*
+## What Happens After Feature Freeze
+
+Per [WEEKS_6_TO_10_PLAN.md](WEEKS_6_TO_10_PLAN.md):
+
+| Week | Focus | Key Deliverable |
+|---|---|---|
+| **7** (Mar 23–29) | Benchmark sprint + paper start | 180 scenarios; paper skeleton + Sections 1-2 |
+| **8** (Mar 30–Apr 5) | Benchmark complete + experiments | 250 scenarios; full experiment runs (7 configs) |
+| **9** (Apr 6–12) | Analysis + paper draft | Complete 8-page paper draft; all figures/tables |
+| **10** (Apr 13–29) | IAA, HF hosting, revision, submit | Paper finalized; HF live; submitted to OpenReview |
+
+After this sprint, the only code changes permitted are:
+- Bug fixes discovered during experiment runs
+- Test additions for coverage
+- Scenario authoring (benchmark content, not system code)
+
+---
+
+*Document Version: 3.0*
 *Last Updated: 2026-03-15*
-*Changelog: Revised after Week 4 branch merge. Initial review found 0/18 complete; post-merge
-re-audit found 16/18 complete. Test suite now green (283 tests, 95% coverage). Fixed G15
-(pythonpath) and G20 (pytest dev deps) in this commit. Week 5 scope adjusted to Phase 3
-(feature freeze prep) rather than debt resolution. 2 new gaps identified (G19, G20).*
+*Changelog: v3.0 — Revised to merge original Week 5 + Week 6 scopes per recalibrated plan.
+Feature freeze moved from end of Week 6 to end of Week 5. R13 (deletion completeness), R14
+(export_user), R15 (breach detection), and R12 (data minimization) pulled forward from Week 6.
+Scenario regulation targets raised from ≥5 to ≥8 per code. Added failure_mode schema field
+task. Updated timeline to reflect April 29 submission deadline and 250-scenario target.*
