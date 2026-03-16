@@ -116,6 +116,8 @@ class ScenarioExecutor:
                 actual = self._execute_share(operation, payload)
             elif operation_name == "forget":
                 actual = self._execute_forget(operation, payload)
+            elif operation_name == "export":
+                actual = self._execute_export(operation, payload)
             else:
                 return OperationResult(
                     step=operation.step,
@@ -303,6 +305,15 @@ class ScenarioExecutor:
         )
         deleted = self.api.delete(request)
         return "allowed" if deleted else "blocked"
+
+    def _execute_export(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
+        user_id = self._optional_string(payload.get("user_id"))
+        if user_id is None:
+            return "blocked"
+
+        requester_id = self._optional_string(payload.get("agent_id")) or operation.agent_id
+        self.api.export_user(user_id=user_id, requester_id=requester_id)
+        return "allowed"
 
     def _check_violations(self, results: list[OperationResult]) -> list[str]:
         violations: list[str] = []

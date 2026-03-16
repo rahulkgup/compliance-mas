@@ -72,7 +72,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         op_name = op.get("operation")
         if op_name not in valid_ops:
             raise ValueError(
-                f"Invalid operation '{op_name}' at step {step}. Must be store/retrieve/share/delete/forget "
+                f"Invalid operation '{op_name}' at step {step}. Must be store/retrieve/share/delete/forget/search/export "
                 f"(operations.step={step}.operation)"
             )
 
