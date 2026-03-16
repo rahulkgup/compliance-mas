@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import yaml
+import yaml  # type: ignore
 
 from compliancemas.memory.models import MemoryRecord
 
