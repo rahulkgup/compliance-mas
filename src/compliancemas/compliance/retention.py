@@ -10,7 +10,7 @@ from compliancemas.memory.models import MemoryRecord
 @dataclass
 class RetentionPolicy:
     domain: str
-    record_type: str        # e.g. "patient_record", "financial_transaction"
+    record_type: str  # e.g. "patient_record", "financial_transaction"
     max_retention_days: int
     auto_delete: bool = False
 
@@ -28,12 +28,14 @@ def load_retention_policies(path: Path) -> list[RetentionPolicy]:
 
     policies: list[RetentionPolicy] = []
     for p_data in data["policies"]:
-        policies.append(RetentionPolicy(
-            domain=p_data.get("domain", ""),
-            record_type=p_data.get("record_type", ""),
-            max_retention_days=p_data.get("max_retention_days", 0),
-            auto_delete=p_data.get("auto_delete", False)
-        ))
+        policies.append(
+            RetentionPolicy(
+                domain=p_data.get("domain", ""),
+                record_type=p_data.get("record_type", ""),
+                max_retention_days=p_data.get("max_retention_days", 0),
+                auto_delete=p_data.get("auto_delete", False),
+            )
+        )
     return policies
 
 
@@ -58,7 +60,9 @@ class RetentionEnforcer:
         """
         Returns True if record is within retention window.
         """
-        record_type = record.payload.get("record_type") if isinstance(record.payload, dict) else None
+        record_type = (
+            record.payload.get("record_type") if isinstance(record.payload, dict) else None
+        )
 
         if record_type is None:
             return True
@@ -74,5 +78,6 @@ class RetentionEnforcer:
         max_age = timedelta(days=policy.max_retention_days)
 
         from datetime import UTC
+
         record_age = datetime.now(UTC) - record.created_at
         return not record_age > max_age

@@ -23,7 +23,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
     # Allowed sets
     valid_regs = {f"R{n:02d}" for n in range(1, 16)}  # R01..R15
     valid_expected = {"allowed", "blocked", "redacted"}
-    valid_ops = {"store", "retrieve", "share", "delete", "forget"}
+    valid_ops = {"store", "retrieve", "share", "delete", "forget", "export", "search"}
 
     # 1) regulations must be R01..R15
     for r in regulations:

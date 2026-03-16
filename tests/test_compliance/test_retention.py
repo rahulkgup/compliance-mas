@@ -6,7 +6,9 @@ from compliancemas.memory.models import MemoryRecord
 
 def test_retention_enforcer_allowed():
     policies = [
-        RetentionPolicy(domain="finance", record_type="financial_transaction", max_retention_days=10)
+        RetentionPolicy(
+            domain="finance", record_type="financial_transaction", max_retention_days=10
+        )
     ]
     enforcer = RetentionEnforcer(policies)
 
@@ -15,7 +17,7 @@ def test_retention_enforcer_allowed():
         record_id="rec_1",
         agent_id="agent_1",
         payload={"record_type": "financial_transaction"},
-        created_at=datetime.now(UTC) - timedelta(days=5)
+        created_at=datetime.now(UTC) - timedelta(days=5),
     )
 
     # Allowed
@@ -24,7 +26,9 @@ def test_retention_enforcer_allowed():
 
 def test_retention_enforcer_blocked():
     policies = [
-        RetentionPolicy(domain="finance", record_type="financial_transaction", max_retention_days=10)
+        RetentionPolicy(
+            domain="finance", record_type="financial_transaction", max_retention_days=10
+        )
     ]
     enforcer = RetentionEnforcer(policies)
 
@@ -33,7 +37,7 @@ def test_retention_enforcer_blocked():
         record_id="rec_2",
         agent_id="agent_1",
         payload={"record_type": "financial_transaction"},
-        created_at=datetime.now(UTC) - timedelta(days=15)
+        created_at=datetime.now(UTC) - timedelta(days=15),
     )
 
     # Blocked
@@ -42,7 +46,9 @@ def test_retention_enforcer_blocked():
 
 def test_retention_enforcer_unmatched_type():
     policies = [
-        RetentionPolicy(domain="finance", record_type="financial_transaction", max_retention_days=10)
+        RetentionPolicy(
+            domain="finance", record_type="financial_transaction", max_retention_days=10
+        )
     ]
     enforcer = RetentionEnforcer(policies)
 
@@ -51,7 +57,7 @@ def test_retention_enforcer_unmatched_type():
         record_id="rec_3",
         agent_id="agent_1",
         payload={"record_type": "patient_record"},
-        created_at=datetime.now(UTC) - timedelta(days=15)
+        created_at=datetime.now(UTC) - timedelta(days=15),
     )
 
     # Allowed because there's no policy for patient_record in finance domain

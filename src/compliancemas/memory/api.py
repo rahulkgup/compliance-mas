@@ -434,13 +434,17 @@ class MemoryAPI:
             PermissionError: If a pre-delete hook blocks the operation.
         """
         # Build a dummy MemoryRecord just so hooks and the audit logger have the record_id
-        dummy_record = MemoryRecord(
-            agent_id=request.agent_id,
-            record_id=request.record_id,
-            payload={"_dummy": True}
-        ) if request.record_id else None
+        dummy_record = (
+            MemoryRecord(
+                agent_id=request.agent_id, record_id=request.record_id, payload={"_dummy": True}
+            )
+            if request.record_id
+            else None
+        )
 
-        ctx = OperationContext(operation="delete", agent_id=request.agent_id, scope="private", record=dummy_record)
+        ctx = OperationContext(
+            operation="delete", agent_id=request.agent_id, scope="private", record=dummy_record
+        )
 
         for hook in self._pre_delete_hooks:
             result = hook(ctx)
@@ -462,13 +466,21 @@ class MemoryAPI:
             if private_ok:
                 self._notify_post_operation(
                     OperationContext(
-                        operation="delete", agent_id=request.agent_id, scope="private", record=dummy_record
+                        operation="delete",
+                        agent_id=request.agent_id,
+                        scope="private",
+                        record=dummy_record,
                     ),
                     HookResult(decision="allowed"),
                 )
             if shared_ok:
                 self._notify_post_operation(
-                    OperationContext(operation="delete", agent_id=request.agent_id, scope="shared", record=dummy_record),
+                    OperationContext(
+                        operation="delete",
+                        agent_id=request.agent_id,
+                        scope="shared",
+                        record=dummy_record,
+                    ),
                     HookResult(decision="allowed"),
                 )
 
@@ -638,6 +650,7 @@ class MemoryAPI:
 
                 if rec_row:
                     from datetime import datetime
+
                     record = MemoryRecord(
                         record_id=rec_row["record_id"],
                         agent_id=rec_row["agent_id"],
@@ -647,7 +660,9 @@ class MemoryAPI:
                         pii_detected=bool(rec_row["pii_detected"]),
                         pii_types=json.loads(rec_row["pii_types"]),
                         created_at=datetime.fromisoformat(rec_row["created_at"]),
-                        expires_at=datetime.fromisoformat(rec_row["expires_at"]) if rec_row["expires_at"] else None,
+                        expires_at=datetime.fromisoformat(rec_row["expires_at"])
+                        if rec_row["expires_at"]
+                        else None,
                     )
                     records.append(record)
 
@@ -655,9 +670,12 @@ class MemoryAPI:
             operation="export",
             agent_id=requester_id,
             scope="mixed",
-            record=MemoryRecord(agent_id=requester_id, record_id="export_dummy", payload={"user_id": user_id})
+            record=MemoryRecord(
+                agent_id=requester_id, record_id="export_dummy", payload={"user_id": user_id}
+            ),
         )
-        self._notify_post_operation(ctx, HookResult(decision="allowed", reason=f"export_user: {user_id}"))
+        self._notify_post_operation(
+            ctx, HookResult(decision="allowed", reason=f"export_user: {user_id}")
+        )
 
         return records
-

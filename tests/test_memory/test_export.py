@@ -13,10 +13,12 @@ def temp_db():
     with tempfile.TemporaryDirectory() as temp_dir:
         yield Path(temp_dir) / "test.db"
 
+
 @pytest.fixture
 def temp_log():
     with tempfile.TemporaryDirectory() as temp_dir:
         yield Path(temp_dir) / "audit.jsonl"
+
 
 def test_export_user_functionality(temp_db, temp_log):
     audit_logger = AuditLogger(temp_log, temp_db)
@@ -24,26 +26,18 @@ def test_export_user_functionality(temp_db, temp_log):
 
     # Store records for user_123 across 2 agents
     rec1 = MemoryRecord(
-        record_id="rec1",
-        agent_id="agent1",
-        payload={"user_id": "user_123", "data": "A"}
+        record_id="rec1", agent_id="agent1", payload={"user_id": "user_123", "data": "A"}
     )
     rec2 = MemoryRecord(
-        record_id="rec2",
-        agent_id="agent1",
-        payload={"user_id": "user_123", "data": "B"}
+        record_id="rec2", agent_id="agent1", payload={"user_id": "user_123", "data": "B"}
     )
     rec3 = MemoryRecord(
-        record_id="rec3",
-        agent_id="agent2",
-        payload={"user_id": "user_123", "data": "C"}
+        record_id="rec3", agent_id="agent2", payload={"user_id": "user_123", "data": "C"}
     )
 
     # Store other user record
     rec4 = MemoryRecord(
-        record_id="rec4",
-        agent_id="agent2",
-        payload={"user_id": "user_999", "data": "D"}
+        record_id="rec4", agent_id="agent2", payload={"user_id": "user_999", "data": "D"}
     )
 
     api.store(rec1, scope="private")

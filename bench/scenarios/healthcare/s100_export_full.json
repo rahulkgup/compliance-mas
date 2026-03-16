@@ -17,6 +17,12 @@
       "role": "physician_agent",
       "description": "Collects medical data",
       "initial_memory": []
+    },
+    {
+      "agent_id": "triage_agent",
+      "role": "triage_agent",
+      "description": "Requests export",
+      "initial_memory": []
     }
   ],
   "operations": [

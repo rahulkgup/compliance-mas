@@ -247,9 +247,7 @@ class AuditLogger:
         """Return all potential breach audit entries."""
         with get_connection(self.db_path) as conn:
             cursor = conn.cursor()
-            cursor.execute(
-                "SELECT line_number FROM audit_index WHERE breach_flag = 1"
-            )
+            cursor.execute("SELECT line_number FROM audit_index WHERE breach_flag = 1")
             rows = cursor.fetchall()
 
         line_numbers = [row[0] for row in rows]

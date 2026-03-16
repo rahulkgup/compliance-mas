@@ -37,7 +37,7 @@ class ComplianceMiddleware:
         retention_path = Path(__file__).parent.parent / "config" / "policies" / "retention.yml"
         policies = load_retention_policies(retention_path)
         self.retention_enforcer = RetentionEnforcer(policies)
-        self.deletion_propagator = None
+        self.deletion_propagator: DeletionPropagator | None = None
 
     def register(self, memory_api: MemoryAPI) -> None:
         """Register middleware hooks with the memory API."""
@@ -55,6 +55,7 @@ class ComplianceMiddleware:
             and ctx.operation in ("delete", "forget")
             and ctx.record
             and ctx.record.record_id
+            and self.deletion_propagator
         ):
             deleted_ids = self.deletion_propagator.propagate(ctx.record.record_id, ctx.agent_id)
             if deleted_ids:
@@ -66,6 +67,7 @@ class ComplianceMiddleware:
                 import uuid
 
                 from compliancemas.audit.models import AuditEntry
+
                 for tid in deleted_ids:
                     entry = AuditEntry(
                         op_id=str(uuid.uuid4()),
@@ -105,7 +107,7 @@ class ComplianceMiddleware:
                         decision="blocked",
                         reason=f"PII detected: {', '.join(pii_types)}",
                         breach_flag=True,
-                        pii_found=list(pii_types)
+                        pii_found=list(pii_types),
                     )
 
         return HookResult(decision="allowed")
@@ -137,7 +139,7 @@ class ComplianceMiddleware:
                     decision="blocked",
                     reason=f"PII detected: {', '.join(pii_types)}",
                     breach_flag=True,
-                    pii_found=list(pii_types)
+                    pii_found=list(pii_types),
                 )
 
             # If scope is private, we allow it but still might need to convey it had PII.
@@ -183,15 +185,20 @@ class ComplianceMiddleware:
 
                         if row:
                             from datetime import datetime
+
                             # Construct a partial record to pass into check_retention
                             record = MemoryRecord(
                                 record_id=row["record_id"],
                                 agent_id=row["agent_id"],
                                 payload=json.loads(row["payload"]),
-                                created_at=datetime.fromisoformat(row["created_at"])
+                                created_at=datetime.fromisoformat(row["created_at"]),
                             )
                             # Assume domain from config or default to 'finance'/'healthcare'
-                            domain = getattr(self.config, "domain", "healthcare") if self.config else "healthcare"
+                            domain = (
+                                getattr(self.config, "domain", "healthcare")
+                                if self.config
+                                else "healthcare"
+                            )
                             if not self.retention_enforcer.check_retention(record, domain):
                                 reasons.append("Retention policy violated")
 
@@ -224,7 +231,9 @@ class ComplianceMiddleware:
 
         if reasons:
             is_breach = "RBAC denied" in reasons
-            return HookResult(decision="blocked", reason=", ".join(set(reasons)), breach_flag=is_breach)
+            return HookResult(
+                decision="blocked", reason=", ".join(set(reasons)), breach_flag=is_breach
+            )
 
         # Let query pass
         return HookResult(decision="allowed")

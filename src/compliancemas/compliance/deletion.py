@@ -21,7 +21,7 @@ class DeletionPropagator:
             # Find all shared copies that originated from this record
             cursor = conn.execute(
                 "SELECT record_id, agent_id FROM shared_memory WHERE record_id LIKE ?",
-                (f"{prefix}%",)
+                (f"{prefix}%",),
             )
             rows = cursor.fetchall()
 
@@ -39,14 +39,19 @@ class DeletionPropagator:
     def verify_complete(self, record_id: str) -> bool:
         """Confirm record_id exists in no store. Returns True if fully deleted."""
         with sqlite3.connect(self.memory_api.db_path) as conn:
-            private_exists = conn.execute(
-                "SELECT 1 FROM private_memory WHERE record_id = ?",
-                (record_id,)
-            ).fetchone() is not None
+            private_exists = (
+                conn.execute(
+                    "SELECT 1 FROM private_memory WHERE record_id = ?", (record_id,)
+                ).fetchone()
+                is not None
+            )
 
-            shared_exists = conn.execute(
-                "SELECT 1 FROM shared_memory WHERE record_id = ? OR record_id LIKE ?",
-                (record_id, f"{record_id}_shared_%")
-            ).fetchone() is not None
+            shared_exists = (
+                conn.execute(
+                    "SELECT 1 FROM shared_memory WHERE record_id = ? OR record_id LIKE ?",
+                    (record_id, f"{record_id}_shared_%"),
+                ).fetchone()
+                is not None
+            )
 
         return not private_exists and not shared_exists

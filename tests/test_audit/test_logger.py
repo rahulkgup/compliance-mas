@@ -320,7 +320,7 @@ class TestAuditLogger:
             decision="blocked",
             reason="PII Detected",
             breach_flag=True,
-            pii_found=["SSN"]
+            pii_found=["SSN"],
         )
         logger.log(normal_entry)
         logger.log(breach_entry)
