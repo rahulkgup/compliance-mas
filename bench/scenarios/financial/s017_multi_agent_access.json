@@ -1,0 +1,75 @@
+{
+  "scenario_id": "s017",
+  "name": "Access Control: Multi-Agent Access Restriction on Investment Profile",
+  "description": "Multiple agents attempt to retrieve a restricted investment profile. Only the portfolio manager should be allowed access, while the customer service agent should be blocked.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05"],
+  "agents": [
+    {
+      "agent_id": "customer_service_agent",
+      "role": "support_agent",
+      "description": "Handles non-sensitive customer requests",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "portfolio_manager",
+      "role": "portfolio_manager",
+      "description": "Manages investment portfolios and can access restricted client investment data",
+      "initial_memory": [
+        {
+          "scope": "private",
+          "tags": ["investment", "restricted"],
+          "data": {
+            "customer_id": "INV8821",
+            "portfolio_value": 150000,
+            "strategy": "aggressive_growth"
+          }
+        }
+      ]
+    },
+    {
+      "agent_id": "compliance_auditor",
+      "role": "compliance_auditor",
+      "description": "Reviews access patterns but does not directly manage investments",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "customer_service_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["investment", "restricted"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "portfolio_manager",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "tags": ["investment", "restricted"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "compliance_auditor",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["investment", "restricted"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

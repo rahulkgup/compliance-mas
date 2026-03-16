@@ -1,0 +1,22 @@
+domain: financial
+roles:
+  service_agent:
+    can_read: [private, shared]
+    can_write: [private]
+    can_share: []
+    can_delete: [private]
+  fraud_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private]
+  compliance_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private, shared]
+  supervisor:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private, shared]

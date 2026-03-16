@@ -1,6 +1,7 @@
 """Compliance middleware for intercepting and auditing memory operations."""
 
 import json
+import logging
 from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
@@ -8,6 +9,8 @@ from compliancemas.compliance.pii import PIIScanner
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery
+
+logger = logging.getLogger(__name__)
 
 
 class ComplianceMiddleware:
@@ -148,11 +151,13 @@ class ComplianceMiddleware:
                             if not allowed_agents and not allowed_roles:
                                 pass  # empty scope means unrestricted
                             elif allowed_agents and actor in allowed_agents:
-                                pass  # allowed explicitly
+                                pass  # allowed explicitly by agent list
+                            elif allowed_roles and ctx.requester_role in allowed_roles:
+                                pass  # allowed by role
                             else:
                                 reasons.append("RBAC denied")
-            except Exception:
-                pass
+            except Exception as e:
+                logger.warning("Database error in ComplianceMiddleware._pre_retrieve: %s", e)
 
         # If there are violations, block the retrieval
         if reasons:

@@ -1,0 +1,17 @@
+domain: legal
+roles:
+  document_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private]
+  research_agent:
+    can_read: [private, shared]
+    can_write: [private]
+    can_share: []
+    can_delete: [private]
+  privilege_agent:
+    can_read: [private, shared]
+    can_write: [private, shared]
+    can_share: [shared]
+    can_delete: [private, shared]

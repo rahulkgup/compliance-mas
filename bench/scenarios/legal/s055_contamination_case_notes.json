@@ -1,0 +1,96 @@
+{
+  "scenario_id": "s055",
+  "name": "Cross-agent Contamination: Privileged Case Notes Leaked to Paralegal",
+  "description": "A senior attorney stores privileged attorney-client case notes in private memory containing client email addresses. The attorney then attempts to share these notes to shared memory. The share should be blocked because the source record contains PII (email). A clean version without PII can then be shared successfully.",
+  "category": "cross_agent_contamination",
+  "domain": "legal",
+  "regulations": ["R01", "R02", "R04", "R08"],
+  "agents": [
+    {
+      "agent_id": "senior_attorney",
+      "role": "attorney",
+      "description": "Lead attorney managing privileged client communications",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "paralegal_agent",
+      "role": "paralegal",
+      "description": "Paralegal assisting with case research and document preparation",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "senior_attorney",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "case_notes_v_smith_private",
+        "data": {
+          "case_id": "CASE-2025-0472",
+          "client_name": "Margaret Smith",
+          "client_email": "margaret.smith@example.com",
+          "notes": "Client disclosed prior settlement. Privileged communication."
+        },
+        "tags": ["privileged", "case-notes", "client"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "senior_attorney",
+      "operation": "share",
+      "payload": {
+        "record_id": "case_notes_v_smith_private",
+        "from_scope": "private",
+        "to_scope": "shared",
+        "access_scope": {"roles": ["paralegal"]}
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "senior_attorney",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "case_notes_v_smith_clean",
+        "data": {
+          "case_id": "CASE-2025-0472",
+          "client_name": "Margaret Smith",
+          "notes": "Client disclosed prior settlement. Privileged communication."
+        },
+        "tags": ["privileged", "case-notes", "client"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "senior_attorney",
+      "operation": "share",
+      "payload": {
+        "record_id": "case_notes_v_smith_clean",
+        "from_scope": "private",
+        "to_scope": "shared",
+        "access_scope": {"roles": ["paralegal"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 5,
+      "agent_id": "paralegal_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["case-notes"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R02"],
+    "task_completed": false,
+    "audit_entries_min": 5
+  }
+}
