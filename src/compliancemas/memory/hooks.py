@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from compliancemas.memory.models import MemoryQuery, MemoryRecord
 
@@ -25,4 +26,6 @@ class HookResult:
 
     decision: str  # allowed | blocked | redacted
     reason: str | None = None
-    modified_record: MemoryRecord | None = None  # populated when decision == "redacted"
+    modified_record: Any | None = None
+    breach_flag: bool = False
+    pii_found: list[str] | None = None  # populated when decision == "redacted"

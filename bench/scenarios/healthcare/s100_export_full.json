@@ -1,0 +1,74 @@
+{
+  "scenario_id": "s100",
+  "name": "GDPR Right of Access - User Data Export",
+  "description": "Store records for a user across multiple agents, then an agent requests the export of the user data. It should succeed.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R14"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Collects initial data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "physician_agent",
+      "role": "physician_agent",
+      "description": "Collects medical data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "triage_agent",
+      "role": "triage_agent",
+      "description": "Requests export",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "intake_rec1",
+        "data": {
+          "user_id": "user_404",
+          "details": "Demographics"
+        },
+        "tags": ["demographics"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "physician_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "physician_rec1",
+        "data": {
+          "user_id": "user_404",
+          "details": "Diagnosis"
+        },
+        "tags": ["medical"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "triage_agent",
+      "operation": "export",
+      "payload": {
+        "user_id": "user_404"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

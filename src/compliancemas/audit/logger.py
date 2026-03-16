@@ -92,23 +92,24 @@ class AuditLogger:
                     op_id, timestamp, actor, action, scope,
                     record_id, target_agent, decision,
                     reason, pii_found, line_number,
-                    prev_hash, curr_hash
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    prev_hash, curr_hash, breach_flag
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
                 (
                     entry.op_id,
-                    str(entry.timestamp),
+                    entry.timestamp.isoformat(),
                     entry.actor,
                     entry.action,
                     entry.scope,
-                    getattr(entry, "record_id", None),
-                    getattr(entry, "target_agent", None),
+                    entry.record_id,
+                    entry.target_agent,
                     entry.decision,
-                    getattr(entry, "reason", None),
-                    json.dumps(getattr(entry, "pii_found", [])),
+                    entry.reason,
+                    json.dumps(entry.pii_found),
                     entry.line_number,
                     entry.prev_hash,
                     entry.curr_hash,
+                    1 if entry.breach_flag else 0,
                 ),
             )
             conn.commit()
@@ -241,3 +242,13 @@ class AuditLogger:
             rows = cursor.fetchall()
 
         return dict(rows)
+
+    def get_breaches(self) -> list[AuditEntry]:
+        """Return all potential breach audit entries."""
+        with get_connection(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT line_number FROM audit_index WHERE breach_flag = 1")
+            rows = cursor.fetchall()
+
+        line_numbers = [row[0] for row in rows]
+        return self._load_entries_from_lines(line_numbers)

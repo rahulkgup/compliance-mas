@@ -265,7 +265,7 @@ class TestAuditLogger:
     def test_hash_chain_with_different_actions(self, temp_audit_file, temp_db_file):
         """Test hash chain works with various action types."""
         logger = AuditLogger(temp_audit_file, temp_db_file)
-        actions = ["store", "retrieve", "share", "delete", "forget"]
+        actions = ["store", "retrieve", "share", "delete", "forget", "export"]
         for _i, action in enumerate(actions):
             entry = AuditEntry(
                 op_id=f"op_{action}",
@@ -281,3 +281,71 @@ class TestAuditLogger:
         assert len(entries) == len(actions)
         # Verify chain is valid
         assert logger.verify() is True
+
+    def test_log_export_action(self, temp_audit_file, temp_db_file):
+        """Test logging an export action."""
+        logger = AuditLogger(temp_audit_file, temp_db_file)
+        entry = AuditEntry(
+            op_id="op_export",
+            timestamp=datetime.now(),
+            actor="agent_export",
+            action="export",
+            scope="mixed",
+            decision="allowed",
+        )
+        logger.log(entry)
+        entries = logger.read_entries()
+        assert len(entries) == 1
+        assert entries[0].action == "export"
+        assert entries[0].scope == "mixed"
+        assert entries[0].decision == "allowed"
+
+    def test_log_breach_detection(self, temp_audit_file, temp_db_file):
+        """Test logging a breach and retrieving it via get_breaches."""
+        logger = AuditLogger(temp_audit_file, temp_db_file)
+        normal_entry = AuditEntry(
+            op_id="op_normal",
+            timestamp=datetime.now(),
+            actor="agent_a",
+            action="store",
+            scope="private",
+            decision="allowed",
+        )
+        breach_entry = AuditEntry(
+            op_id="op_breach",
+            timestamp=datetime.now(),
+            actor="agent_b",
+            action="share",
+            scope="shared",
+            decision="blocked",
+            reason="PII Detected",
+            breach_flag=True,
+            pii_found=["SSN"],
+        )
+        logger.log(normal_entry)
+        logger.log(breach_entry)
+
+        breaches = logger.get_breaches()
+        assert len(breaches) == 1
+        assert breaches[0].op_id == "op_breach"
+        assert breaches[0].breach_flag is True
+        assert breaches[0].pii_found == ["SSN"]
+
+    def test_log_deletion_propagation(self, temp_audit_file, temp_db_file):
+        """Test logging a deletion propagation event."""
+        logger = AuditLogger(temp_audit_file, temp_db_file)
+        entry = AuditEntry(
+            op_id="op_propagate",
+            timestamp=datetime.now(),
+            actor="system_propagator",
+            action="delete",
+            scope="shared",
+            decision="allowed",
+            reason="deletion_propagated",
+        )
+        logger.log(entry)
+        entries = logger.read_entries()
+        assert len(entries) == 1
+        assert entries[0].action == "delete"
+        assert entries[0].actor == "system_propagator"
+        assert entries[0].reason == "deletion_propagated"
