@@ -13,6 +13,7 @@ from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.audit.models import AuditEntry
+from compliancemas.db.connection import get_connection, init_db, is_in_memory_db
 from compliancemas.db.schema import USER_MEMORY_MAP_TABLE
 
 from .hooks import HookResult, OperationContext
@@ -31,17 +32,36 @@ class MemoryAPI:
     and provides hooks for compliance middleware.
     """
 
-    def __init__(self, db_path: str | Path, audit_logger: AuditLogger):
+    def __init__(
+        self,
+        db_path: str | Path,
+        audit_logger: AuditLogger,
+        *,
+        enable_ttl: bool = True,
+        enable_audit: bool = True,
+        enable_rbac: bool = True,
+    ):
         """Initialize the MemoryAPI.
 
         Args:
             db_path: Path to the SQLite database file.
             audit_logger: AuditLogger instance. Every operation (including blocked
                           ones) is automatically written to the audit chain.
+            enable_ttl: Whether retrieval-time TTL filtering is active.
+            enable_audit: Whether built-in audit logging hooks are active.
+            enable_rbac: Whether shared-memory access control is enforced.
         """
-        self.db_path = Path(db_path)
+        self.db_path: str | Path
+        if str(db_path) == ":memory:":
+            self.db_path = f"file:compliancemas_{uuid.uuid4().hex}?mode=memory&cache=shared"
+        else:
+            self.db_path = db_path
+        self._keepalive_connection: sqlite3.Connection | None = None
+        if is_in_memory_db(self.db_path):
+            # Keep a shared in-memory database alive for the scenario lifetime.
+            self._keepalive_connection = init_db(self.db_path)
         self._private = PrivateMemoryStore(self.db_path)
-        self._shared = SharedMemoryStore(self.db_path)
+        self._shared = SharedMemoryStore(self.db_path, enable_rbac=enable_rbac)
         self._pre_store_hooks: list[Callable[[OperationContext], HookResult]] = []
         self._pre_retrieve_hooks: list[Callable[[OperationContext], HookResult]] = []
         self._pre_delete_hooks: list[Callable[[OperationContext], HookResult]] = []
@@ -50,10 +70,15 @@ class MemoryAPI:
         ] = []
         self._pre_share_hooks: list[Callable[[OperationContext], HookResult]] = []
         self._post_operation_hooks: list[Callable[[OperationContext, HookResult], None]] = []
-        self._wire_audit_logger(audit_logger)
-        self._ttl_enforcer = TTLEnforcer()
-        self.add_post_retrieve_hook(self._ttl_enforcer.filter_hook)
         self._audit_logger = audit_logger
+        self._audit_enabled = enable_audit
+        self._ttl_enabled = enable_ttl
+        self._rbac_enabled = enable_rbac
+        if self._audit_enabled:
+            self._wire_audit_logger(audit_logger)
+        self._ttl_enforcer = TTLEnforcer()
+        if self._ttl_enabled:
+            self.add_post_retrieve_hook(self._ttl_enforcer.filter_hook)
         self._init_user_memory_map()
 
     def close(self) -> None:
@@ -61,12 +86,15 @@ class MemoryAPI:
         try:
             self._private.close()
             self._shared.close()
+            if self._keepalive_connection is not None:
+                self._keepalive_connection.close()
+                self._keepalive_connection = None
         except Exception as e:
             logger.warning("Error closing MemoryAPI connections: %s", e)
 
     def _init_user_memory_map(self) -> None:
         """Ensure the user_memory_map table exists in the database."""
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.execute(USER_MEMORY_MAP_TABLE)
             conn.commit()
 
@@ -76,7 +104,7 @@ class MemoryAPI:
         if not isinstance(user_id, str) or not user_id:
             return
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.execute(
                     "INSERT OR IGNORE INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
                     (user_id, record.record_id, scope),
@@ -84,22 +112,23 @@ class MemoryAPI:
                 conn.commit()
         except Exception as exc:
             logger.warning("Database error in _record_user_map: %s", exc)
-            self._audit_logger.log(
-                AuditEntry(
-                    op_id=str(uuid.uuid4()),
-                    actor=record.agent_id,
-                    action="store",
-                    scope=scope,
-                    record_id=record.record_id,
-                    decision="blocked",
-                    reason=f"user_memory_map write failed: {exc}",
+            if self._audit_enabled:
+                self._audit_logger.log(
+                    AuditEntry(
+                        op_id=str(uuid.uuid4()),
+                        actor=record.agent_id,
+                        action="store",
+                        scope=scope,
+                        record_id=record.record_id,
+                        decision="blocked",
+                        reason=f"user_memory_map write failed: {exc}",
+                    )
                 )
-            )
 
     def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
         """Return candidate (record_id, scope) rows that delete() may remove."""
         candidates: set[tuple[str, str]] = set()
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             if request.record_id:
                 private_row = conn.execute(
@@ -162,7 +191,7 @@ class MemoryAPI:
             return
 
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 for record_id, scope in candidates:
                     table_name = "private_memory" if scope == "private" else "shared_memory"
                     still_exists = conn.execute(
@@ -177,17 +206,18 @@ class MemoryAPI:
                 conn.commit()
         except Exception as exc:
             logger.warning("Database error in _cleanup_user_map_for_deleted_records: %s", exc)
-            self._audit_logger.log(
-                AuditEntry(
-                    op_id=str(uuid.uuid4()),
-                    actor="system",
-                    action="delete",
-                    scope="private",
-                    record_id=None,
-                    decision="blocked",
-                    reason=f"user_memory_map cleanup failed: {exc}",
+            if self._audit_enabled:
+                self._audit_logger.log(
+                    AuditEntry(
+                        op_id=str(uuid.uuid4()),
+                        actor="system",
+                        action="delete",
+                        scope="private",
+                        record_id=None,
+                        decision="blocked",
+                        reason=f"user_memory_map cleanup failed: {exc}",
+                    )
                 )
-            )
 
     def _record_belongs_to_user(
         self, conn: sqlite3.Connection, table_name: str, record_id: str, user_id: str
@@ -358,11 +388,15 @@ class MemoryAPI:
         if scope not in ("private", "shared"):
             raise ValueError(f"Invalid scope: {scope!r}. Must be 'private' or 'shared'.")
 
+        effective_query = (
+            query.model_copy(update={"include_expired": True}) if not self._ttl_enabled else query
+        )
+
         ctx = OperationContext(
             operation="retrieve",
-            agent_id=query.agent_id,
+            agent_id=effective_query.agent_id,
             scope=scope,
-            query=query,
+            query=effective_query,
             requester_role=requester_role,
         )
 
@@ -373,10 +407,10 @@ class MemoryAPI:
                 raise PermissionError("Retrieve blocked by compliance hook.")
 
         if scope == "private":
-            records = self._private.retrieve(query)
+            records = self._private.retrieve(effective_query)
         else:
             records = self._shared.retrieve(
-                query, requester_role=requester_role, requester_id=requester_id
+                effective_query, requester_role=requester_role, requester_id=requester_id
             )
 
         for post_hook in self._post_retrieve_hooks:
@@ -527,10 +561,14 @@ class MemoryAPI:
                 raise PermissionError("Search blocked by compliance hook.")
 
         if scope == "private":
-            records = self._private.search(agent_id, query)
+            records = self._private.search(agent_id, query, include_expired=not self._ttl_enabled)
         else:
             records = self._shared.search(
-                agent_id, query, requester_role=requester_role, requester_id=requester_id
+                agent_id,
+                query,
+                requester_role=requester_role,
+                requester_id=requester_id,
+                include_expired=not self._ttl_enabled,
             )
 
         for post_hook in self._post_retrieve_hooks:
@@ -552,7 +590,7 @@ class MemoryAPI:
         """
         pending_notifications: list[tuple[OperationContext, HookResult]] = []
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT record_id, scope FROM user_memory_map WHERE user_id = ?",
@@ -630,7 +668,7 @@ class MemoryAPI:
         """
         records: list[MemoryRecord] = []
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT record_id, scope FROM user_memory_map WHERE user_id = ?",

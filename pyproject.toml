@@ -55,7 +55,7 @@ build-backend = "hatchling.build"
 packages = ["src/compliancemas"]
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
 
@@ -85,7 +85,7 @@ pythonpath = ["."]
 addopts = "-v --tb=short --cov=src/compliancemas --cov-report=term-missing --cov-fail-under=70"
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 warn_return_any = true
 warn_unused_ignores = true

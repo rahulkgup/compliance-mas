@@ -148,6 +148,27 @@ def test_ttl_shared_expired_not_returned(api):
     assert results == []
 
 
+def test_memory_api_can_disable_ttl_filter(tmp_path) -> None:
+    """Disabling TTL should leave expired records visible to retrieval."""
+    audit_logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
+    instance = MemoryAPI(tmp_path / "ttl_disabled.db", audit_logger, enable_ttl=False)
+
+    try:
+        record = MemoryRecord(
+            record_id="ttl_disabled",
+            agent_id="a1",
+            payload={"data": "expired but visible"},
+            expires_at=datetime.now(UTC) - timedelta(seconds=1),
+        )
+        instance.store(record, scope="private")
+
+        results = instance.retrieve(MemoryQuery(agent_id="a1"), scope="private")
+        assert len(results) == 1
+        assert results[0].record_id == "ttl_disabled"
+    finally:
+        instance.close()
+
+
 # ── Delete propagation across both stores ─────────────────────────
 
 
@@ -365,7 +386,7 @@ def test_record_user_map_exception_swallowed(api):
     record = MemoryRecord(record_id="ex1", agent_id="a1", payload={"user_id": "u1", "data": "x"})
 
     with (
-        patch("compliancemas.memory.api.sqlite3.connect", side_effect=Exception("db error")),
+        patch("compliancemas.memory.api.get_connection", side_effect=Exception("db error")),
         patch.object(audit_logger, "log") as mock_log,
     ):
         result = instance._record_user_map(record, "private")
@@ -531,7 +552,7 @@ def test_cleanup_user_map_exception_logs_to_audit(api):
     """Lines 171-172: exception in cleanup is logged to audit rather than silently swallowed."""
     instance, audit_logger = api
     with (
-        patch("compliancemas.memory.api.sqlite3.connect", side_effect=Exception("cleanup fail")),
+        patch("compliancemas.memory.api.get_connection", side_effect=Exception("cleanup fail")),
         patch.object(audit_logger, "log") as mock_log,
     ):
         instance._cleanup_user_map_for_deleted_records({("ghost_r", "private")})

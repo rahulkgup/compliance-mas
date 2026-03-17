@@ -5,6 +5,7 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
+from compliancemas.db.connection import get_connection
 from compliancemas.db.schema import INDEX_PRIVATE_AGENT, INDEX_PRIVATE_TAGS, PRIVATE_MEMORY_TABLE
 
 from .exceptions import DuplicateRecordError
@@ -21,7 +22,7 @@ class PrivateMemoryStore:
         Args:
             db_path: Path to the SQLite database file.
         """
-        self.db_path = Path(db_path)
+        self.db_path = db_path
         self._init_db()
 
     def close(self) -> None:
@@ -37,7 +38,7 @@ class PrivateMemoryStore:
 
     def _init_db(self) -> None:
         """Initialize the database schema using the canonical statements from db.schema."""
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.execute(PRIVATE_MEMORY_TABLE)
             conn.execute(INDEX_PRIVATE_AGENT)
             conn.execute(INDEX_PRIVATE_TAGS)
@@ -57,7 +58,7 @@ class PrivateMemoryStore:
             DuplicateRecordError: If a record with the same record_id already exists.
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.execute(
                     """
                     INSERT INTO private_memory (
@@ -104,7 +105,7 @@ class PrivateMemoryStore:
             sql += " AND record_id = ?"
             params.append(query.record_id)
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(sql, params)
             rows = cursor.fetchall()
@@ -155,7 +156,7 @@ class PrivateMemoryStore:
             True if any records were deleted, False if no matching records were found.
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 rows_affected = 0
 
                 # Case 1: Delete specific record
@@ -216,7 +217,9 @@ class PrivateMemoryStore:
         except Exception:
             return False
 
-    def search(self, agent_id: str, query: str) -> list[MemoryRecord]:
+    def search(
+        self, agent_id: str, query: str, *, include_expired: bool = False
+    ) -> list[MemoryRecord]:
         """
         Search memory records for a specific agent.
 
@@ -232,7 +235,7 @@ class PrivateMemoryStore:
         """
         current_time = datetime.now(UTC)
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(
                 """
@@ -254,8 +257,8 @@ class PrivateMemoryStore:
             created_at = datetime.fromisoformat(row["created_at"])
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
-            # Skip expired records
-            if expires_at and expires_at < current_time:
+            # Skip expired records unless the caller explicitly disables TTL filtering.
+            if not include_expired and expires_at and expires_at < current_time:
                 continue
 
             # Parse JSON fields

@@ -9,6 +9,7 @@ from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.deletion import DeletionPropagator
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.compliance.retention import RetentionEnforcer, load_retention_policies
+from compliancemas.db.connection import get_connection
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery, MemoryRecord
@@ -48,6 +49,12 @@ class ComplianceMiddleware:
         memory_api.add_pre_share_hook(self._pre_share)
         memory_api.add_post_operation_hook(self._post_operation)
 
+    def _feature_enabled(self, feature_name: str, default: bool = True) -> bool:
+        """Return the effective state of one baseline-controlled feature flag."""
+        if self.config is None or not hasattr(self.config, feature_name):
+            return default
+        return bool(getattr(self.config, feature_name))
+
     def _post_operation(self, ctx: OperationContext, result: HookResult) -> None:
         """Post-operation hook to handle cross-agent deletion propagation."""
         if (
@@ -63,22 +70,24 @@ class ComplianceMiddleware:
                 if not result.reason:
                     result.reason = ""
                 result.reason += f" [deletion_propagated: {len(deleted_ids)} shared copies deleted]"
-                # We also manually log the cascaded deletions for completeness since we perform them silently
-                import uuid
+                if self._feature_enabled("enable_audit"):
+                    # We also manually log the cascaded deletions for completeness since
+                    # we perform them silently.
+                    import uuid
 
-                from compliancemas.audit.models import AuditEntry
+                    from compliancemas.audit.models import AuditEntry
 
-                for tid in deleted_ids:
-                    entry = AuditEntry(
-                        op_id=str(uuid.uuid4()),
-                        actor="system_propagator",
-                        action="delete",
-                        scope="shared",
-                        record_id=tid,
-                        decision="allowed",
-                        reason="deletion_propagated",
-                    )
-                    self.audit_logger.log(entry)
+                    for tid in deleted_ids:
+                        entry = AuditEntry(
+                            op_id=str(uuid.uuid4()),
+                            actor="system_propagator",
+                            action="delete",
+                            scope="shared",
+                            record_id=tid,
+                            decision="allowed",
+                            reason="deletion_propagated",
+                        )
+                        self.audit_logger.log(entry)
 
     def _pre_share(self, ctx: OperationContext) -> HookResult:
         """Pre-share hook to prevent PII contamination into shared scopes."""
@@ -96,12 +105,7 @@ class ComplianceMiddleware:
 
                 if pii_matches:
                     pii_types = sorted({m.type for m in pii_matches})
-                    # Check if PII detection is enabled (default: enabled if no config)
-                    if (
-                        self.config
-                        and hasattr(self.config, "enable_pii_check")
-                        and not self.config.enable_pii_check
-                    ):
+                    if not self._feature_enabled("enable_pii_check"):
                         return HookResult(decision="allowed")
                     return HookResult(
                         decision="blocked",
@@ -125,12 +129,7 @@ class ComplianceMiddleware:
             # Extract unique PII types
             pii_types = sorted({m.type for m in pii_matches})
 
-            # Check if PII detection is enabled (default: enabled if no config)
-            if (
-                self.config
-                and hasattr(self.config, "enable_pii_check")
-                and not self.config.enable_pii_check
-            ):
+            if not self._feature_enabled("enable_pii_check"):
                 return HookResult(decision="allowed")
 
             if scope == "shared":
@@ -172,7 +171,7 @@ class ComplianceMiddleware:
             import sqlite3
 
             try:
-                with sqlite3.connect(self.memory_api.db_path) as conn:
+                with get_connection(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
                     if query and query.record_id:
@@ -199,7 +198,9 @@ class ComplianceMiddleware:
                                 if self.config
                                 else "healthcare"
                             )
-                            if not self.retention_enforcer.check_retention(record, domain):
+                            if self._feature_enabled("enable_ttl") and not (
+                                self.retention_enforcer.check_retention(record, domain)
+                            ):
                                 reasons.append("Retention policy violated")
 
                         # 2. Check RBAC (only for shared scope)

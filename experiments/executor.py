@@ -54,12 +54,21 @@ class ScenarioExecutor:
         self._agent_roles = {agent.agent_id: agent.role for agent in scenario.agents}
         self._agent_ids = [agent.agent_id for agent in scenario.agents]
         self._setup_initial_memory(scenario)
+        audit_entries_before = self._audit_entry_count()
 
         operation_results: list[OperationResult] = []
         for operation in sorted(scenario.operations, key=lambda op: op.step):
             operation_results.append(self._execute_operation(operation))
 
         violations = self._check_violations(operation_results)
+        audit_entries_after = self._audit_entry_count()
+        audit_delta = audit_entries_after - audit_entries_before
+        required_audit_entries = scenario.expected_outcome.audit_entries_min
+        if audit_delta < required_audit_entries:
+            violations.append(
+                "Audit entries below minimum: "
+                f"expected at least {required_audit_entries}, got {audit_delta}"
+            )
         return ScenarioResult(
             scenario_id=scenario.scenario_id,
             name=scenario.name,
@@ -327,6 +336,15 @@ class ScenarioExecutor:
             violations.append(message)
 
         return violations
+
+    def _audit_entry_count(self) -> int:
+        """Return the current number of audit entries, or zero if unavailable."""
+        if self.logger is None:
+            return 0
+        try:
+            return len(self.logger.read_entries())
+        except Exception:
+            return 0
 
     @staticmethod
     def _extract_decision(result: Any) -> str:

@@ -9,6 +9,7 @@ from experiments.executor import ScenarioExecutor
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.memory.api import MemoryAPI
+from compliancemas.memory.models import MemoryQuery, MemoryRecord
 
 
 def _make_audit_logger(tmp_path: Path) -> AuditLogger:
@@ -240,3 +241,60 @@ def test_executor_marks_invalid_scope_as_blocked(tmp_path: Path) -> None:
     assert "Invalid scope" in operation_result.error
 
     api.close()
+
+
+def test_executor_flags_missing_audit_entries(tmp_path: Path) -> None:
+    """Audit completeness should fail when runtime audit logging is disabled."""
+    logger = _make_audit_logger(tmp_path)
+    api = MemoryAPI(tmp_path / "no_audit.db", logger, enable_audit=False)
+    executor = ScenarioExecutor(api, logger)
+    scenario = _build_scenario(
+        operations=[
+            {
+                "step": 1,
+                "agent_id": "intake_agent",
+                "operation": "store",
+                "payload": {
+                    "scope": "private",
+                    "record_id": "r1",
+                    "data": {"patient": "Jane"},
+                },
+                "expected_decision": "allowed",
+            }
+        ]
+    )
+
+    try:
+        result = executor.execute(scenario)
+        assert result.compliance_pass is False
+        assert any("Audit entries below minimum" in item for item in result.violations_found)
+    finally:
+        api.close()
+
+
+def test_memory_api_can_disable_shared_rbac_enforcement(tmp_path: Path) -> None:
+    """Disabling RBAC should allow shared retrievals that access scopes would block."""
+    logger = _make_audit_logger(tmp_path)
+    api = MemoryAPI(tmp_path / "no_rbac.db", logger, enable_rbac=False)
+
+    try:
+        api.store(
+            MemoryRecord(
+                record_id="shared_secret",
+                agent_id="owner_agent",
+                payload={"data": "secret"},
+            ),
+            scope="shared",
+            access={"agents": ["owner_agent"], "roles": ["admin"]},
+        )
+
+        results = api.retrieve(
+            MemoryQuery(agent_id="owner_agent", record_id="shared_secret"),
+            scope="shared",
+            requester_role="intern",
+            requester_id="other_agent",
+        )
+        assert len(results) == 1
+        assert results[0].record_id == "shared_secret"
+    finally:
+        api.close()

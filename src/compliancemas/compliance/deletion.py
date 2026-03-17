@@ -1,5 +1,6 @@
 import sqlite3
 
+from compliancemas.db.connection import get_connection
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.models import DeleteRequest
 
@@ -16,7 +17,7 @@ class DeletionPropagator:
         deleted_ids = []
         prefix = f"{record_id}_shared_"
 
-        with sqlite3.connect(self.memory_api.db_path) as conn:
+        with get_connection(self.memory_api.db_path) as conn:
             conn.row_factory = sqlite3.Row
             # Find all shared copies that originated from this record
             cursor = conn.execute(
@@ -38,7 +39,7 @@ class DeletionPropagator:
 
     def verify_complete(self, record_id: str) -> bool:
         """Confirm record_id exists in no store. Returns True if fully deleted."""
-        with sqlite3.connect(self.memory_api.db_path) as conn:
+        with get_connection(self.memory_api.db_path) as conn:
             private_exists = (
                 conn.execute(
                     "SELECT 1 FROM private_memory WHERE record_id = ?", (record_id,)
