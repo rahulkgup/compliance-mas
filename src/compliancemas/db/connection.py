@@ -18,9 +18,7 @@ def uses_sqlite_uri(db_path: str | Path) -> bool:
 def is_in_memory_db(db_path: str | Path) -> bool:
     """Return True for SQLite in-memory databases, including shared-cache URIs."""
     db_path_str = str(db_path)
-    return db_path_str == ":memory:" or (
-        uses_sqlite_uri(db_path) and "mode=memory" in db_path_str
-    )
+    return db_path_str == ":memory:" or (uses_sqlite_uri(db_path) and "mode=memory" in db_path_str)
 
 
 def _configure_connection(connection: sqlite3.Connection) -> None:
