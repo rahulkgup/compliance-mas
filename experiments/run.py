@@ -5,6 +5,7 @@ from __future__ import annotations
 import inspect
 import json
 import re
+import uuid
 from pathlib import Path
 from typing import Annotated, Any, cast
 
@@ -15,11 +16,12 @@ from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeEl
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.memory.api import MemoryAPI
-from experiments.baselines import get_baseline
+from experiments.ablations import get_ablation, list_ablations
+from experiments.baselines import BaselineConfig, get_baseline, list_baselines
 from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResult
 from experiments.writer import write_results
 
-ALLOWED_BASELINES = {"none", "rbac", "full"}
+ALLOWED_BASELINES = frozenset((*list_baselines(), *list_ablations()))
 SUMMARY_FIELDS = (
     "scenario_id",
     "baseline",
@@ -49,22 +51,48 @@ def _normalize_baseline(value: str) -> str:
     return normalized
 
 
+def _resolve_baseline_config(name: str) -> BaselineConfig:
+    """Return a baseline or ablation configuration by name."""
+    try:
+        return get_baseline(name)
+    except ValueError:
+        return get_ablation(name)
+
+
 def _build_audit_logger(audit_path: Path, audit_db_path: Path) -> AuditLogger:
     """Construct AuditLogger across one-arg and two-arg branch variants."""
     audit_logger_cls: Any = AuditLogger
     try:
-        return audit_logger_cls(audit_path, audit_db_path)
+        return cast(AuditLogger, audit_logger_cls(audit_path, audit_db_path))
     except TypeError:
-        return audit_logger_cls(audit_path)
+        return cast(AuditLogger, audit_logger_cls(audit_path))
 
 
-def _build_memory_api(db_path: Path, audit_logger: AuditLogger) -> MemoryAPI:
+def _build_memory_api(
+    db_path: str | Path,
+    audit_logger: AuditLogger,
+    baseline_config: BaselineConfig,
+) -> MemoryAPI:
     """Construct MemoryAPI across one-arg and two-arg branch variants."""
     memory_api_cls: Any = MemoryAPI
+    feature_flags = {
+        "enable_ttl": baseline_config.enable_ttl,
+        "enable_audit": baseline_config.enable_audit,
+        "enable_rbac": baseline_config.enable_rbac,
+    }
     try:
-        return memory_api_cls(db_path, audit_logger)
+        return cast(MemoryAPI, memory_api_cls(db_path, audit_logger, **feature_flags))
     except TypeError:
-        return memory_api_cls(db_path)
+        try:
+            return cast(MemoryAPI, memory_api_cls(db_path, audit_logger))
+        except TypeError:
+            return cast(MemoryAPI, memory_api_cls(db_path))
+
+
+def _build_runtime_db_uri(scenario_id: str) -> str:
+    """Return a unique shared-cache in-memory SQLite URI for one scenario run."""
+    token = uuid.uuid4().hex
+    return f"file:compliancemas_{scenario_id}_{token}?mode=memory&cache=shared"
 
 
 def _uses_legacy_middleware_hooks(middleware: Any) -> bool:
@@ -123,7 +151,7 @@ def _register_legacy_middleware_hooks(memory_api: MemoryAPI, middleware: Any) ->
         maybe_request = middleware._pre_share(request)
         if maybe_request is None:
             raise PermissionError("Share blocked by compliance hook.")
-        return cast(bool, original_share(maybe_request))
+        return original_share(maybe_request)
 
     memory_api_any.share = share_with_legacy_hook
     memory_api_any._legacy_share_wrapper_registered = True
@@ -216,13 +244,13 @@ def run(
         typer.Option(
             "--baseline",
             "-b",
-            help="Baseline: none|rbac|full",
+            help=f"Baseline: {'|'.join(sorted(ALLOWED_BASELINES))}",
         ),
     ] = "full",
 ) -> None:
     """Run compliance benchmark scenarios."""
     normalized_baseline = _normalize_baseline(baseline)
-    baseline_config = get_baseline(normalized_baseline)
+    baseline_config = _resolve_baseline_config(normalized_baseline)
 
     if scenario and scenario_dir:
         raise typer.BadParameter("Use either --scenario or --scenario-dir, not both.")
@@ -268,11 +296,8 @@ def run(
                 ),
             )
 
-            db_path = out / f"runtime_{scenario_item.scenario_id}.db"
-            if db_path.exists():
-                db_path.unlink()
-
-            memory_api = _build_memory_api(db_path, audit_logger)
+            db_path = _build_runtime_db_uri(scenario_item.scenario_id)
+            memory_api = _build_memory_api(db_path, audit_logger, baseline_config)
             try:
                 _register_compliance_middleware(memory_api, audit_logger, baseline_config)
 
@@ -289,8 +314,6 @@ def run(
                 scenario_results.append(failed_result)
             finally:
                 memory_api.close()
-                if db_path.exists():
-                    db_path.unlink()
                 progress.advance(task_id)
 
     write_results(out, scenario_results, baseline=normalized_baseline)

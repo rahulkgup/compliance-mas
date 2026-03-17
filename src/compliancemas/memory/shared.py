@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from compliancemas.db.connection import get_connection
 from compliancemas.db.schema import INDEX_SHARED_AGENT, INDEX_SHARED_TAGS, SHARED_MEMORY_TABLE
 
 from .exceptions import DuplicateRecordError, RecordNotFoundError
@@ -15,19 +16,21 @@ from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 class SharedMemoryStore:
     """Shared memory store with role-based access control and SQLite persistence."""
 
-    def __init__(self, db_path: str | Path):
+    def __init__(self, db_path: str | Path, *, enable_rbac: bool = True):
         """
         Initialize the shared memory store.
 
         Args:
             db_path: Path to the SQLite database file.
+            enable_rbac: Whether shared-memory access control is enforced.
         """
-        self.db_path = Path(db_path)
+        self.db_path = db_path
+        self._rbac_enabled = enable_rbac
         self._init_db()
 
     def _init_db(self) -> None:
         """Initialize the database schema using db/schema."""
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.execute(SHARED_MEMORY_TABLE)
             conn.execute(INDEX_SHARED_AGENT)
             conn.execute(INDEX_SHARED_TAGS)
@@ -67,7 +70,7 @@ class SharedMemoryStore:
             access_scope = {}
 
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.execute(
                     """
                     INSERT INTO shared_memory (
@@ -123,7 +126,7 @@ class SharedMemoryStore:
             sql += " AND record_id = ?"
             params.append(query.record_id)
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(sql, params)
             rows = cursor.fetchall()
@@ -150,7 +153,7 @@ class SharedMemoryStore:
                 continue
 
             # Apply access control
-            if requester_role is not None and not self._check_access(
+            if self._rbac_enabled and requester_role is not None and not self._check_access(
                 access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
             ):
                 continue
@@ -188,7 +191,7 @@ class SharedMemoryStore:
             DuplicateRecordError: If a shared copy for the target agent already exists.
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
 
                 # Fetch the source record
@@ -245,7 +248,7 @@ class SharedMemoryStore:
             True if deletion was successful, False otherwise.
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 rows_affected = 0
 
                 # Case 1: Delete specific record
@@ -303,6 +306,8 @@ class SharedMemoryStore:
         query: str,
         requester_role: str | None = None,
         requester_id: str | None = None,
+        *,
+        include_expired: bool = False,
     ) -> list[MemoryRecord]:
         """
         Search shared memory records by text query.
@@ -318,7 +323,7 @@ class SharedMemoryStore:
         """
         current_time = datetime.now(UTC)
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(
                 """
@@ -338,11 +343,11 @@ class SharedMemoryStore:
             created_at = datetime.fromisoformat(row["created_at"])
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
-            if expires_at and expires_at < current_time:
+            if not include_expired and expires_at and expires_at < current_time:
                 continue
 
             access_scope = json.loads(row["access_scope"])
-            if requester_role is not None and not self._check_access(
+            if self._rbac_enabled and requester_role is not None and not self._check_access(
                 access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
             ):
                 continue

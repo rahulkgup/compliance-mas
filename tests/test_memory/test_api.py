@@ -48,6 +48,24 @@ def test_store_private(api):
     assert results[0].payload == {"x": 1}
 
 
+def test_store_private_with_shared_in_memory_uri(tmp_path: Path):
+    """Shared-cache in-memory SQLite URIs work across MemoryAPI's multiple connections."""
+    audit_logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
+    db_uri = f"file:{tmp_path.name}_scenario?mode=memory&cache=shared"
+    instance = MemoryAPI(db_uri, audit_logger)
+
+    try:
+        record = MemoryRecord(record_id="r1", agent_id="a1", payload={"x": 1})
+        rid = instance.store(record, scope="private")
+        results = instance.retrieve(MemoryQuery(agent_id="a1"), scope="private")
+    finally:
+        instance.close()
+
+    assert rid == "r1"
+    assert len(results) == 1
+    assert results[0].payload == {"x": 1}
+
+
 def test_store_shared(api):
     record = MemoryRecord(record_id="r2", agent_id="a1", payload={"y": 2})
     rid = api.store(record, scope="shared", access={"roles": ["triage"]})
