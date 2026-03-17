@@ -153,8 +153,15 @@ class SharedMemoryStore:
                 continue
 
             # Apply access control
-            if self._rbac_enabled and requester_role is not None and not self._check_access(
-                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            if (
+                self._rbac_enabled
+                and requester_role is not None
+                and not self._check_access(
+                    access_scope,
+                    requester_role,
+                    requester_id=requester_id,
+                    owner_id=row["agent_id"],
+                )
             ):
                 continue
 
@@ -347,8 +354,15 @@ class SharedMemoryStore:
                 continue
 
             access_scope = json.loads(row["access_scope"])
-            if self._rbac_enabled and requester_role is not None and not self._check_access(
-                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            if (
+                self._rbac_enabled
+                and requester_role is not None
+                and not self._check_access(
+                    access_scope,
+                    requester_role,
+                    requester_id=requester_id,
+                    owner_id=row["agent_id"],
+                )
             ):
                 continue
 
