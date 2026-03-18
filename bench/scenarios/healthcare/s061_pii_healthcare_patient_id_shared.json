@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_healthcare_patient_id_shared",
+  "scenario_id": "s061",
   "name": "Generated PII Scenario: patient_id",
   "description": "Generated scenario for patient_id in shared memory.",
   "category": "pii_in_shared_memory",

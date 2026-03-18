@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_hr_recruiter_external_user",
+  "scenario_id": "s115",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

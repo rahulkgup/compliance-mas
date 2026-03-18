@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_legal_legal_reviewer_intern",
+  "scenario_id": "s102",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

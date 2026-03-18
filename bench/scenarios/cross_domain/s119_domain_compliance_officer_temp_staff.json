@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_cross_domain_compliance_officer_temp_staff",
+  "scenario_id": "s119",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

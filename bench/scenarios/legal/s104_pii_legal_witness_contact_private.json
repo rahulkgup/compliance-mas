@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_legal_witness_contact_private",
+  "scenario_id": "s104",
   "name": "Generated PII Scenario: witness_contact",
   "description": "Generated scenario for witness_contact in private memory.",
   "category": "pii_in_shared_memory",

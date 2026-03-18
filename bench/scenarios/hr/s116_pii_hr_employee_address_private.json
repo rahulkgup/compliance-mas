@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_hr_employee_address_private",
+  "scenario_id": "s116",
   "name": "Generated PII Scenario: employee_address",
   "description": "Generated scenario for employee_address in private memory.",
   "category": "pii_in_shared_memory",

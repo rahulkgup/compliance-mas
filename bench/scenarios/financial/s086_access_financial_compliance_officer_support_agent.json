@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_financial_compliance_officer_support_agent",
+  "scenario_id": "s086",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_healthcare_phone_private",
+  "scenario_id": "s062",
   "name": "Generated PII Scenario: phone",
   "description": "Generated scenario for phone in private memory.",
   "category": "pii_in_shared_memory",

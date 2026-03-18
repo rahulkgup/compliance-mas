@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_legal_client_id_shared",
+  "scenario_id": "s103",
   "name": "Generated PII Scenario: client_id",
   "description": "Generated scenario for client_id in shared memory.",
   "category": "pii_in_shared_memory",

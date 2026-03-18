@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_financial_portfolio_manager_trainee",
+  "scenario_id": "s088",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

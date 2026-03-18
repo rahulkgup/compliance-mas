@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_cross_domain_case_ref_shared",
+  "scenario_id": "s221",
   "name": "Generated PII Scenario: case_ref",
   "description": "Generated scenario for case_ref in shared memory.",
   "category": "pii_in_shared_memory",

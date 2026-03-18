@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_healthcare_doctor_visitor",
+  "scenario_id": "s066",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_financial_risk_manager_contractor",
+  "scenario_id": "s089",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

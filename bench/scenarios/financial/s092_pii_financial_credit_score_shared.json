@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_financial_credit_score_shared",
+  "scenario_id": "s092",
   "name": "Generated PII Scenario: credit_score",
   "description": "Generated scenario for credit_score in shared memory.",
   "category": "pii_in_shared_memory",

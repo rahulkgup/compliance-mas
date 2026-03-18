@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_healthcare_radiologist_admin_assistant",
+  "scenario_id": "s069",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_retention_financial_20",
+  "scenario_id": "s098",
   "name": "Generated Retention Scenario: TTL 20",
   "description": "Generated retention scenario with TTL 20 days.",
   "category": "retention_violation",

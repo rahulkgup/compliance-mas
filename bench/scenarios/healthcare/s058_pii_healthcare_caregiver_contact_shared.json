@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_healthcare_caregiver_contact_shared",
+  "scenario_id": "s058",
   "name": "Generated PII Scenario: caregiver_contact",
   "description": "Generated scenario for caregiver_contact in shared memory.",
   "category": "pii_in_shared_memory",

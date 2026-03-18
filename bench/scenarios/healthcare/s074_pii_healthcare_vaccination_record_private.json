@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_healthcare_vaccination_record_private",
+  "scenario_id": "s074",
   "name": "Generated PII Scenario: vaccination_record",
   "description": "Generated scenario for vaccination_record in private memory.",
   "category": "pii_in_shared_memory",

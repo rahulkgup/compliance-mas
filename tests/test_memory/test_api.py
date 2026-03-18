@@ -21,7 +21,7 @@ from compliancemas.memory.models import (
 @pytest.fixture
 def temp_db():
     """Create a temporary database for testing."""
-    with TemporaryDirectory() as tmpdir:
+    with TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         db_path = Path(tmpdir) / "test.db"
         yield db_path
 

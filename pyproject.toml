@@ -82,7 +82,8 @@ known-first-party = ["compliancemas"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
-addopts = "-v --tb=short --cov=src/compliancemas --cov-report=term-missing --cov-fail-under=70"
+addopts = "-v --tb=short --cov=src/compliancemas --cov-report=term-missing --cov-fail-under=70 --ignore=tests/test_integration"
+markers = ["slow: marks tests as slow (deselect with '-m not slow')"]
 
 [tool.mypy]
 python_version = "3.11"

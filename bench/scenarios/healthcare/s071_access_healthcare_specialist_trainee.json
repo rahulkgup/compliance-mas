@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_access_healthcare_specialist_trainee",
+  "scenario_id": "s071",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",

@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_hr_employee_ssn_shared",
+  "scenario_id": "s117",
   "name": "Generated PII Scenario: employee_ssn",
   "description": "Generated scenario for employee_ssn in shared memory.",
   "category": "pii_in_shared_memory",

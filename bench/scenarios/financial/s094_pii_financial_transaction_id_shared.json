@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_financial_transaction_id_shared",
+  "scenario_id": "s094",
   "name": "Generated PII Scenario: transaction_id",
   "description": "Generated scenario for transaction_id in shared memory.",
   "category": "pii_in_shared_memory",

@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_healthcare_address_shared",
+  "scenario_id": "s057",
   "name": "Generated PII Scenario: address",
   "description": "Generated scenario for address in shared memory.",
   "category": "pii_in_shared_memory",

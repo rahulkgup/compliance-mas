@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_financial_credit_card_last4_shared",
+  "scenario_id": "s091",
   "name": "Generated PII Scenario: credit_card_last4",
   "description": "Generated scenario for credit_card_last4 in shared memory.",
   "category": "pii_in_shared_memory",

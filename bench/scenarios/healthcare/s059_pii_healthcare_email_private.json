@@ -1,5 +1,5 @@
 {
-  "scenario_id": "gen_pii_healthcare_email_private",
+  "scenario_id": "s059",
   "name": "Generated PII Scenario: email",
   "description": "Generated scenario for email in private memory.",
   "category": "pii_in_shared_memory",
