@@ -1,0 +1,49 @@
+{
+  "scenario_id": "gen_pii_healthcare_phone_private",
+  "name": "Generated PII Scenario: phone",
+  "description": "Generated scenario for phone in private memory.",
+  "category": "pii_in_shared_memory",
+  "domain": "healthcare",
+  "regulations": [
+    "R01",
+    "R02"
+  ],
+  "agents": [
+    {
+      "agent_id": "source_role_agent",
+      "role": "source_role",
+      "description": "Stores data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews shared data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "phone_record",
+        "data": {
+          "phone": "test_value"
+        },
+        "tags": [
+          "generated",
+          "phone"
+        ]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": false,
+    "audit_entries_min": 1
+  }
+}
