@@ -1,0 +1,32 @@
+{
+  "scenario_id": "s102",
+  "name": "Export Non-existent User Data",
+  "description": "Attempt to export data for a user ID that has no records stored.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R14"],
+  "agents": [
+    {
+      "agent_id": "audit_agent",
+      "role": "audit_agent",
+      "description": "Requests export for non-existent user",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "audit_agent",
+      "operation": "export",
+      "payload": {
+        "user_id": "user_ghost"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 1
+  }
+}
