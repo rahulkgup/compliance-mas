@@ -1,6 +1,12 @@
 """Tests for baseline configurations."""
 
 import pytest
+from experiments.ablations import (
+    ABLATION_NO_AUDIT,
+    ABLATION_NO_PII,
+    ABLATION_NO_RBAC,
+    ABLATION_NO_TTL,
+)
 from experiments.baselines import (
     BASELINE_FULL,
     BASELINE_NONE,
@@ -63,12 +69,24 @@ def test_get_baseline_invalid():
 
 
 def test_list_baselines():
-    """Test list_baselines returns all baseline names."""
+    """Test list_baselines returns all baseline and ablation names."""
     baselines = list_baselines()
-    assert len(baselines) == 3
+    assert len(baselines) == 7
     assert "none" in baselines
     assert "rbac" in baselines
     assert "full" in baselines
+    assert "ablation_no_pii" in baselines
+    assert "ablation_no_rbac" in baselines
+    assert "ablation_no_ttl" in baselines
+    assert "ablation_no_audit" in baselines
+
+
+def test_get_baseline_ablation_variants():
+    """Test get_baseline resolves all ablation variants."""
+    assert get_baseline("ablation_no_pii") == ABLATION_NO_PII
+    assert get_baseline("ablation_no_rbac") == ABLATION_NO_RBAC
+    assert get_baseline("ablation_no_ttl") == ABLATION_NO_TTL
+    assert get_baseline("ablation_no_audit") == ABLATION_NO_AUDIT
 
 
 def test_baseline_config_frozen():

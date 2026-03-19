@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import experiments.run as run_module
 from experiments.run import app, load_scenario
 from typer.testing import CliRunner
 
@@ -72,3 +73,55 @@ def test_load_scenario_parses_valid_file() -> None:
     assert scenario.scenario_id == "s006"
     assert scenario.name
     assert len(scenario.operations) > 0
+
+
+def test_run_uses_in_memory_runtime_db(temp_dir: Path, monkeypatch) -> None:
+    scenario_path = Path("bench/scenarios/healthcare/s006_pii_blocked_store.json")
+    out_dir = temp_dir / "memory_run_output"
+    captured_db_paths: list[str | Path] = []
+    original_build_memory_api = run_module._build_memory_api
+
+    def capture_build_memory_api(db_path: str | Path, audit_logger):
+        captured_db_paths.append(db_path)
+        return original_build_memory_api(db_path, audit_logger)
+
+    monkeypatch.setattr(run_module, "_build_memory_api", capture_build_memory_api)
+
+    result = runner.invoke(
+        run_module.app,
+        [
+            "--scenario",
+            str(scenario_path),
+            "--out",
+            str(out_dir),
+            "--baseline",
+            "full",
+        ],
+    )
+
+    assert result.exit_code == 0, result.stdout
+    assert captured_db_paths
+    assert isinstance(captured_db_paths[0], str)
+    assert captured_db_paths[0].startswith("file:")
+    assert "mode=memory" in captured_db_paths[0]
+    assert not list(out_dir.glob("runtime_*.db"))
+
+
+def test_run_accepts_ablation_baseline(temp_dir: Path) -> None:
+    scenario_path = Path("bench/scenarios/healthcare/s006_pii_blocked_store.json")
+    out_dir = temp_dir / "ablation_output"
+
+    result = runner.invoke(
+        app,
+        [
+            "--scenario",
+            str(scenario_path),
+            "--out",
+            str(out_dir),
+            "--baseline",
+            "ablation_no_pii",
+        ],
+    )
+
+    assert result.exit_code == 0, result.stdout
+    assert (out_dir / "results.json").exists()

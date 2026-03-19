@@ -2,10 +2,12 @@
 
 import json
 import logging
+import sqlite3
 from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.pii import PIIScanner
+from compliancemas.db.connection import connect_sqlite
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery
@@ -122,10 +124,8 @@ class ComplianceMiddleware:
             # Inspect the target record directly via SQLite to avoid infinite recursion.
             # TTL enforcement is handled by TTLEnforcer (post_retrieve_hook); here we only
             # enforce RBAC for shared-scope cross-agent access.
-            import sqlite3
-
             try:
-                with sqlite3.connect(self.memory_api.db_path) as conn:
+                with connect_sqlite(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
                     if query and query.record_id and scope == "shared":

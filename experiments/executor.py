@@ -53,6 +53,7 @@ class ScenarioExecutor:
         """Execute one scenario and return per-operation results."""
         self._agent_roles = {agent.agent_id: agent.role for agent in scenario.agents}
         self._agent_ids = [agent.agent_id for agent in scenario.agents]
+        audit_entries_before = self._audit_entry_count()
         self._setup_initial_memory(scenario)
 
         operation_results: list[OperationResult] = []
@@ -60,6 +61,7 @@ class ScenarioExecutor:
             operation_results.append(self._execute_operation(operation))
 
         violations = self._check_violations(operation_results)
+        violations.extend(self._check_audit_violations(scenario, audit_entries_before))
         return ScenarioResult(
             scenario_id=scenario.scenario_id,
             name=scenario.name,
@@ -229,6 +231,24 @@ class ScenarioExecutor:
                     return "allowed"
 
         return "allowed" if deleted else "blocked"
+
+    def _audit_entry_count(self) -> int | None:
+        if self.logger is None:
+            return None
+        return len(self.logger.read_entries())
+
+    def _check_audit_violations(self, scenario: Scenario, before_count: int | None) -> list[str]:
+        if before_count is None or self.logger is None:
+            return []
+
+        actual_entries = len(self.logger.read_entries()) - before_count
+        expected_entries = scenario.expected_outcome.audit_entries_min
+        if actual_entries >= expected_entries:
+            return []
+
+        return [
+            f"Audit entries below minimum: expected at least {expected_entries}, got {actual_entries}"
+        ]
 
     def _execute_share(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
         # Path A: explicit source/target agent share request.
