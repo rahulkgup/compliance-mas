@@ -14,7 +14,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
@@ -55,7 +54,7 @@ build-backend = "hatchling.build"
 packages = ["src/compliancemas"]
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py311"
 line-length = 100
 src = ["src", "tests"]
 
@@ -85,7 +84,7 @@ pythonpath = ["."]
 addopts = "-v --tb=short --cov=src/compliancemas --cov-report=term-missing --cov-fail-under=70"
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.11"
 strict = true
 warn_return_any = true
 warn_unused_ignores = true
