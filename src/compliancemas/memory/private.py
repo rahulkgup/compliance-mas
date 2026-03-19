@@ -123,7 +123,12 @@ class PrivateMemoryStore:
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Filter expired records unless explicitly requested
-            if self._ttl_enabled and not query.include_expired and expires_at and expires_at < current_time:
+            if (
+                self._ttl_enabled
+                and not query.include_expired
+                and expires_at
+                and expires_at < current_time
+            ):
                 continue
 
             # Parse JSON fields

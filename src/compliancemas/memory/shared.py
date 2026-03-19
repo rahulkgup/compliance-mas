@@ -147,7 +147,12 @@ class SharedMemoryStore:
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Filter expired records unless explicitly requested
-            if self._ttl_enabled and not query.include_expired and expires_at and expires_at < current_time:
+            if (
+                self._ttl_enabled
+                and not query.include_expired
+                and expires_at
+                and expires_at < current_time
+            ):
                 continue
 
             # Parse JSON fields
@@ -161,8 +166,15 @@ class SharedMemoryStore:
                 continue
 
             # Apply access control
-            if self._access_control_enabled and requester_role is not None and not self._check_access(
-                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            if (
+                self._access_control_enabled
+                and requester_role is not None
+                and not self._check_access(
+                    access_scope,
+                    requester_role,
+                    requester_id=requester_id,
+                    owner_id=row["agent_id"],
+                )
             ):
                 continue
 
@@ -353,8 +365,15 @@ class SharedMemoryStore:
                 continue
 
             access_scope = json.loads(row["access_scope"])
-            if self._access_control_enabled and requester_role is not None and not self._check_access(
-                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            if (
+                self._access_control_enabled
+                and requester_role is not None
+                and not self._check_access(
+                    access_scope,
+                    requester_role,
+                    requester_id=requester_id,
+                    owner_id=row["agent_id"],
+                )
             ):
                 continue
 

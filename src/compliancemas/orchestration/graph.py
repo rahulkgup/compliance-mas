@@ -79,10 +79,14 @@ def _build_agent_node(
         outputs[agent.agent_id] = result
         trace.append(f"{agent.agent_id}: processed")
         next_task = result.get("next_task")
-        updated_task = next_task if isinstance(next_task, dict) else {
-            **task,
-            "previous_output": result,
-        }
+        updated_task = (
+            next_task
+            if isinstance(next_task, dict)
+            else {
+                **task,
+                "previous_output": result,
+            }
+        )
 
         updates: ComplianceGraphState = {
             "outputs": outputs,
