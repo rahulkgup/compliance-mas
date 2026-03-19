@@ -252,7 +252,6 @@ class MemoryAPI:
                 record_id=ctx.record.record_id if ctx.record else None,
                 decision=result.decision,
                 reason=result.reason,
-                breach_flag=getattr(result, "breach_flag", False),
                 pii_found=getattr(result, "pii_found", None) or [],
             )
             logger.log(entry)
