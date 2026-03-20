@@ -12,7 +12,7 @@ from compliancemas.memory.models import MemoryQuery, MemoryRecord
 class OperationContext:
     """Context passed to every compliance hook describing the operation in flight."""
 
-    operation: str  # store | retrieve | share | delete
+    operation: str  # store | retrieve | share | delete | forget | export
     agent_id: str
     scope: str  # private | shared
     record: MemoryRecord | None = None
