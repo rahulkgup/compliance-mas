@@ -2,10 +2,12 @@
 
 import json
 import logging
+from pathlib import Path
 from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.pii import PIIScanner
+from compliancemas.compliance.rbac import RBACPolicy, check_access, load_policy
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery
@@ -17,20 +19,44 @@ class ComplianceMiddleware:
     """Middleware that intercepts memory operations for compliance checks.
 
     Checks include:
-    1. PII detection
-    2. RBAC rules (stubbed)
-    3. TTL enforcement (stubbed)
+    1. PII detection (via Presidio or regex scanner)
+    2. RBAC rules (agent-list + YAML policy-based role enforcement)
+    3. Purpose limitation
+    4. Data minimization
 
     All operations are logged to the audit system.
     """
 
     def __init__(
-        self, pii_scanner: PIIScanner, audit_logger: AuditLogger, baseline_config: Any = None
+        self,
+        pii_scanner: PIIScanner,
+        audit_logger: AuditLogger,
+        baseline_config: Any = None,
+        policy_dir: Path | None = None,
     ) -> None:
-        """Initialize with required compliance tools."""
+        """Initialize with required compliance tools.
+
+        Args:
+            pii_scanner: Scanner used to detect PII in payloads.
+            audit_logger: Logger for tamper-evident audit entries.
+            baseline_config: Optional baseline configuration controlling which checks are active.
+            policy_dir: Optional directory containing domain YAML policy files. When provided,
+                RBAC checks use role permissions from the YAML policies in addition to the
+                record-level access_scope.
+        """
         self.pii_scanner = pii_scanner
         self.audit_logger = audit_logger
         self.config = baseline_config
+
+        # Load all domain YAML policies keyed by domain name (e.g. "healthcare")
+        self._policies: dict[str, dict[str, RBACPolicy]] = {}
+        if policy_dir is not None:
+            for yml_file in sorted(policy_dir.glob("*.yml")):
+                domain = yml_file.stem
+                try:
+                    self._policies[domain] = load_policy(yml_file)
+                except Exception as exc:
+                    logger.warning("Failed to load RBAC policy %s: %s", yml_file, exc)
 
     def register(self, memory_api: MemoryAPI) -> None:
         """Register middleware hooks with the memory API."""
@@ -101,10 +127,23 @@ class ComplianceMiddleware:
             # We will just return allowed.
             return HookResult(decision="allowed")
 
-        # 2. RBAC check (stub)
-        # 3. TTL check (stub)
+        # 2. Data minimization: warn or block on oversized payloads
+        max_payload_size = 10000
+        payload_size = len(payload_str)
+        if payload_size > max_payload_size * 2:
+            return HookResult(
+                decision="blocked",
+                reason=f"data_minimization: payload too large (payload={payload_size} > limit={max_payload_size * 2})",
+            )
+        if payload_size > max_payload_size:
+            logger.warning(
+                "data_minimization_warning: payload for record %s exceeds threshold (payload=%d > limit=%d)",
+                ctx.record.record_id if ctx.record else "unknown",
+                payload_size,
+                max_payload_size,
+            )
 
-        # If we reach here, store is allowed (no PII)
+        # If we reach here, store is allowed
         return HookResult(decision="allowed")
 
     def _pre_retrieve(self, ctx: OperationContext) -> HookResult:
@@ -128,11 +167,34 @@ class ComplianceMiddleware:
                 with sqlite3.connect(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
+                    # Purpose limitation for private-scope records
+                    if query and query.record_id and scope == "private" and ctx.purpose:
+                        priv_row = conn.execute(
+                            "SELECT allowed_purposes FROM private_memory WHERE record_id = ?",
+                            (query.record_id,),
+                        ).fetchone()
+                        if priv_row:
+                            raw_ap = priv_row["allowed_purposes"]
+                            priv_allowed: list[str] = json.loads(raw_ap) if raw_ap else []
+                            if priv_allowed and ctx.purpose not in priv_allowed:
+                                reasons.append(
+                                    f"purpose limitation: '{ctx.purpose}' not in allowed purposes"
+                                )
+
                     if query and query.record_id and scope == "shared":
                         row = conn.execute(
                             "SELECT * FROM shared_memory WHERE record_id = ?",
                             (query.record_id,),
                         ).fetchone()
+
+                        # Purpose limitation — check regardless of who owns the record
+                        if row and ctx.purpose:
+                            raw_ap = row["allowed_purposes"]
+                            allowed_purposes: list[str] = json.loads(raw_ap) if raw_ap else []
+                            if allowed_purposes and ctx.purpose not in allowed_purposes:
+                                reasons.append(
+                                    f"purpose limitation: '{ctx.purpose}' not in allowed purposes"
+                                )
 
                         if (
                             row
@@ -153,7 +215,28 @@ class ComplianceMiddleware:
                             elif allowed_agents and actor in allowed_agents:
                                 pass  # allowed explicitly by agent list
                             elif allowed_roles and ctx.requester_role in allowed_roles:
-                                pass  # allowed by role
+                                # Role is in the record's access_scope — additionally
+                                # verify the YAML policy grants this role read access.
+                                if self._policies and ctx.requester_role:
+                                    operation = f"read_{scope}"
+                                    role_permitted = any(
+                                        check_access(dp, ctx.requester_role, operation)
+                                        for dp in self._policies.values()
+                                    )
+                                    if not role_permitted:
+                                        reasons.append("RBAC policy denied")
+                            elif ctx.requester_role and self._policies:
+                                # Role not in record's access_scope but policies loaded —
+                                # block unless the YAML policy explicitly allows read.
+                                operation = f"read_{scope}"
+                                role_permitted = any(
+                                    check_access(dp, ctx.requester_role, operation)
+                                    for dp in self._policies.values()
+                                )
+                                if not role_permitted:
+                                    reasons.append("RBAC denied")
+                                # else: policy permits the role even though not listed in
+                                #       access_scope — allow (policy overrides record scope)
                             else:
                                 reasons.append("RBAC denied")
             except Exception as e:
