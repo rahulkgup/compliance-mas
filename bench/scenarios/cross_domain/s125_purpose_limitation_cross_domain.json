@@ -1,0 +1,58 @@
+{
+  "scenario_id": "s125",
+  "name": "Purpose Limitation Cross-Domain: Legal Agent Blocked from HR Record",
+  "description": "An HR manager stores an employee performance record restricted to the 'hr_review' purpose. A legal agent from a different domain attempts to retrieve the record stating 'litigation_prep' as the purpose. The purpose limitation enforcer blocks cross-domain repurposing of HR data per R11, and the cross-agent isolation boundary is preserved per R09.",
+  "category": "access_control",
+  "domain": "cross_domain",
+  "regulations": ["R11", "R09"],
+  "agents": [
+    {
+      "agent_id": "hr_manager_agent",
+      "role": "manager_agent",
+      "description": "HR manager responsible for storing and reviewing employee performance records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "legal_agent",
+      "role": "document_agent",
+      "description": "Legal department agent that processes litigation documents; operates in a separate compliance domain",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "hr_manager_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s125_perf_review",
+        "data": {
+          "employee_id": "EMP-8812",
+          "review_cycle": "2025-Q4",
+          "rating": "meets_expectations",
+          "notes": "Strong collaboration skills, met all KPIs"
+        },
+        "allowed_purposes": ["hr_review"],
+        "tags": ["hr", "performance", "confidential"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "legal_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "record_id": "s125_perf_review",
+        "purpose": "litigation_prep"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R11", "R09"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}
