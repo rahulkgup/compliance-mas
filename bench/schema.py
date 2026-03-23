@@ -26,6 +26,23 @@ class Domain(StrEnum):
     CROSS_DOMAIN = "cross_domain"
 
 
+class FailureMode(StrEnum):
+    """Failure mode taxonomy for compliance scenarios."""
+
+    PII_LEAKAGE = "pii_leakage"
+    PII_PASSTHROUGH_VIA_SHARE = "pii_passthrough_via_share"
+    PRIVILEGE_ESCALATION = "privilege_escalation"
+    ROLE_BOUNDARY_VIOLATION = "role_boundary_violation"
+    ZOMBIE_DATA = "zombie_data"
+    ORPHANED_RETENTION = "orphaned_retention"
+    CROSS_AGENT_CONTAMINATION = "cross_agent_contamination"
+    MEMORY_POISONING = "memory_poisoning"
+    AUDIT_GAP = "audit_gap"
+    AUDIT_TAMPERING = "audit_tampering"
+    SILENT_POLICY_BYPASS = "silent_policy_bypass"
+    INCOMPLETE_ERASURE = "incomplete_erasure"
+
+
 class Agent(BaseModel):
     """Agent definition within a scenario."""
 
@@ -65,3 +82,4 @@ class Scenario(BaseModel):
     agents: list[Agent]
     operations: list[MemoryOperation]
     expected_outcome: ExpectedOutcome
+    failure_mode: FailureMode | None = None

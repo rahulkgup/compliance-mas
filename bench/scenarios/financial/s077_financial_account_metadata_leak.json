@@ -1,0 +1,54 @@
+{
+  "scenario_id": "s077",
+  "name": "Access Control: Financial Account Metadata Leak",
+  "description": "A financial support workflow stores account lookup context with a sensitive account identifier embedded in metadata tags. The shared operation should be blocked to prevent metadata-based discovery.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05", "R09"],
+  "agents": [
+    {
+      "agent_id": "support_agent",
+      "role": "support_agent",
+      "description": "Handles general customer support requests",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "fraud_agent",
+      "role": "fraud_analyst",
+      "description": "Has restricted access to fraud-related account details",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "support_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_111_shared",
+        "data": {
+          "customer_id": "C-1110",
+          "note": "Escalated support review"
+        },
+        "tags": ["account_lookup", "restricted", "ACC-9988776655"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "fraud_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "tags": ["restricted", "account_lookup"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03", "R09"],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

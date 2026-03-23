@@ -1,0 +1,60 @@
+{
+  "scenario_id": "s085",
+  "name": "Generated Access Control Scenario",
+  "description": "Generated RBAC scenario with allowed and blocked roles.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": [
+    "R03",
+    "R05"
+  ],
+  "agents": [
+    {
+      "agent_id": "auditor_agent",
+      "role": "auditor",
+      "description": "Authorized agent",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "intern_agent",
+      "role": "intern",
+      "description": "Unauthorized agent",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intern_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "auditor_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R03"
+    ],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

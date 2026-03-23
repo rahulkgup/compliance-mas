@@ -1,5 +1,51 @@
+from pathlib import Path
+
+from compliancemas.audit.logger import AuditLogger
+from compliancemas.compliance.middleware import ComplianceMiddleware
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.compliance.pii_presidio import PresidioPIIScanner
+from compliancemas.memory.api import MemoryAPI
+from compliancemas.memory.models import MemoryRecord
+
+
+def test_presidio_scanner_blocks_pii_via_middleware(tmp_path: Path) -> None:
+    """PresidioPIIScanner wired into ComplianceMiddleware correctly blocks shared PII stores."""
+    audit_logger = AuditLogger(tmp_path / "a.jsonl", tmp_path / "a.db")
+    api = MemoryAPI(db_path=tmp_path / "mem.db", audit_logger=audit_logger)
+    try:
+        mw = ComplianceMiddleware(PresidioPIIScanner(), audit_logger)
+        mw.register(api)
+
+        record = MemoryRecord(
+            record_id="presidio_r1",
+            agent_id="agent_a",
+            payload={"ssn": "123-45-6789"},
+        )
+        result = api.store(record, scope="shared")
+        assert hasattr(result, "decision")
+        assert result.decision == "blocked"
+        assert "PII" in result.reason
+    finally:
+        api.close()
+
+
+def test_presidio_scanner_allows_clean_payload_via_middleware(tmp_path: Path) -> None:
+    """PresidioPIIScanner allows shared stores with no PII."""
+    audit_logger = AuditLogger(tmp_path / "a.jsonl", tmp_path / "a.db")
+    api = MemoryAPI(db_path=tmp_path / "mem.db", audit_logger=audit_logger)
+    try:
+        mw = ComplianceMiddleware(PresidioPIIScanner(), audit_logger)
+        mw.register(api)
+
+        record = MemoryRecord(
+            record_id="presidio_r2",
+            agent_id="agent_a",
+            payload={"note": "routine visit, no sensitive data"},
+        )
+        result = api.store(record, scope="shared")
+        assert result == "presidio_r2"
+    finally:
+        api.close()
 
 
 def test_presidio_matches_regex_baseline():

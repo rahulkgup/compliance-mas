@@ -365,7 +365,7 @@ def test_record_user_map_exception_swallowed(api):
     record = MemoryRecord(record_id="ex1", agent_id="a1", payload={"user_id": "u1", "data": "x"})
 
     with (
-        patch("compliancemas.memory.api.sqlite3.connect", side_effect=Exception("db error")),
+        patch("compliancemas.memory.api.get_connection", side_effect=Exception("db error")),
         patch.object(audit_logger, "log") as mock_log,
     ):
         result = instance._record_user_map(record, "private")
@@ -531,7 +531,7 @@ def test_cleanup_user_map_exception_logs_to_audit(api):
     """Lines 171-172: exception in cleanup is logged to audit rather than silently swallowed."""
     instance, audit_logger = api
     with (
-        patch("compliancemas.memory.api.sqlite3.connect", side_effect=Exception("cleanup fail")),
+        patch("compliancemas.memory.api.get_connection", side_effect=Exception("cleanup fail")),
         patch.object(audit_logger, "log") as mock_log,
     ):
         instance._cleanup_user_map_for_deleted_records({("ghost_r", "private")})

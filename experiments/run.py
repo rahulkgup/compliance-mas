@@ -289,8 +289,16 @@ def run(
                 scenario_results.append(failed_result)
             finally:
                 memory_api.close()
-                if db_path.exists():
-                    db_path.unlink()
+                import gc
+
+                gc.collect()
+                for suffix in ("", "-wal", "-shm", "-journal"):
+                    p = Path(str(db_path) + suffix)
+                    try:
+                        if p.exists():
+                            p.unlink()
+                    except OSError:
+                        pass
                 progress.advance(task_id)
 
     write_results(out, scenario_results, baseline=normalized_baseline)
@@ -316,9 +324,9 @@ def _register_compliance_middleware(
         return
 
     try:
-        from compliancemas.compliance.pii import PIIScanner
+        from compliancemas.compliance.pii_presidio import PresidioPIIScanner
 
-        middleware = ComplianceMiddleware(PIIScanner(), audit_logger, baseline_config)
+        middleware = ComplianceMiddleware(PresidioPIIScanner(), audit_logger, baseline_config)
         if _uses_legacy_middleware_hooks(middleware):
             _register_legacy_middleware_hooks(memory_api, middleware)
             console.print(

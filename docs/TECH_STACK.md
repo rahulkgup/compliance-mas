@@ -51,8 +51,12 @@ This document defines all technology choices, dependencies, and configurations f
 
 | Component | Version | Purpose |
 |-----------|---------|---------|
-| presidio-analyzer | 2.2+ | Entity recognition |
+| presidio-analyzer | 2.2+ | Entity recognition (**production scanner** via `PresidioPIIScanner`) |
 | presidio-anonymizer | 2.2+ | Entity redaction |
+
+> **Note:** `PresidioPIIScanner` (`compliance/pii_presidio.py`) is the active production PII scanner
+> wired into `ComplianceMiddleware` via `experiments/run.py`. The regex-only `PIIScanner`
+> (`compliance/pii.py`) is retained for unit tests and offline use.
 
 ### LLM Inference
 

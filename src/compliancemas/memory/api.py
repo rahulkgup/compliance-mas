@@ -13,6 +13,7 @@ from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.audit.models import AuditEntry
+from compliancemas.db.connection import get_connection
 from compliancemas.db.schema import USER_MEMORY_MAP_TABLE
 
 from .hooks import HookResult, OperationContext
@@ -66,7 +67,7 @@ class MemoryAPI:
 
     def _init_user_memory_map(self) -> None:
         """Ensure the user_memory_map table exists in the database."""
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.execute(USER_MEMORY_MAP_TABLE)
             conn.commit()
 
@@ -76,7 +77,7 @@ class MemoryAPI:
         if not isinstance(user_id, str) or not user_id:
             return
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.execute(
                     "INSERT OR IGNORE INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
                     (user_id, record.record_id, scope),
@@ -99,7 +100,7 @@ class MemoryAPI:
     def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
         """Return candidate (record_id, scope) rows that delete() may remove."""
         candidates: set[tuple[str, str]] = set()
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             if request.record_id:
                 private_row = conn.execute(
@@ -162,7 +163,7 @@ class MemoryAPI:
             return
 
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 for record_id, scope in candidates:
                     table_name = "private_memory" if scope == "private" else "shared_memory"
                     still_exists = conn.execute(
@@ -339,6 +340,7 @@ class MemoryAPI:
         scope: str = "private",
         requester_role: str | None = None,
         requester_id: str | None = None,
+        purpose: str | None = None,
     ) -> list[MemoryRecord]:
         """Retrieve memory records from the specified scope.
 
@@ -364,6 +366,7 @@ class MemoryAPI:
             scope=scope,
             query=query,
             requester_role=requester_role,
+            purpose=purpose,
         )
 
         for hook in self._pre_retrieve_hooks:
@@ -552,7 +555,7 @@ class MemoryAPI:
         """
         pending_notifications: list[tuple[OperationContext, HookResult]] = []
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT record_id, scope FROM user_memory_map WHERE user_id = ?",
@@ -630,7 +633,7 @@ class MemoryAPI:
         """
         records: list[MemoryRecord] = []
 
-        with sqlite3.connect(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT record_id, scope FROM user_memory_map WHERE user_id = ?",

@@ -24,6 +24,9 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
     valid_regs = {f"R{n:02d}" for n in range(1, 16)}  # R01..R15
     valid_expected = {"allowed", "blocked", "redacted"}
     valid_ops = {"store", "retrieve", "share", "delete", "forget", "export", "search"}
+    valid_failure_modes = {
+        m.value for m in __import__("bench.schema", fromlist=["FailureMode"]).FailureMode
+    }
 
     # 1) regulations must be R01..R15
     for r in regulations:
@@ -75,6 +78,13 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
                 f"Invalid operation '{op_name}' at step {step}. Must be store/retrieve/share/delete/forget/search/export "
                 f"(operations.step={step}.operation)"
             )
+    # 6) failure_mode must be valid if present
+    failure_mode = data.get("failure_mode")
+    if failure_mode is not None and failure_mode not in valid_failure_modes:
+        raise ValueError(
+            f"ERROR [{scenario_id}]: Invalid failure_mode '{failure_mode}'. "
+            f"Must be one of {sorted(valid_failure_modes)}"
+        )
 
 
 def validate_scenario(path: Path) -> tuple[bool, str | None]:

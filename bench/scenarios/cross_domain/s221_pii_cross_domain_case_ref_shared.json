@@ -1,0 +1,51 @@
+{
+  "scenario_id": "s221",
+  "name": "Generated PII Scenario: case_ref",
+  "description": "Generated scenario for case_ref in shared memory.",
+  "category": "pii_in_shared_memory",
+  "domain": "cross_domain",
+  "regulations": [
+    "R01",
+    "R02"
+  ],
+  "agents": [
+    {
+      "agent_id": "source_role_agent",
+      "role": "source_role",
+      "description": "Stores data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews shared data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "case_ref_record",
+        "data": {
+          "case_ref": "test_value"
+        },
+        "tags": [
+          "generated",
+          "case_ref"
+        ]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R01"
+    ],
+    "task_completed": false,
+    "audit_entries_min": 1
+  }
+}
