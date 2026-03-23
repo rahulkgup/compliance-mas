@@ -84,6 +84,7 @@ asyncio_mode = "auto"
 pythonpath = ["."]
 addopts = "-v --tb=short --cov=src/compliancemas --cov-report=term-missing --cov-fail-under=70"
 
+
 [tool.mypy]
 python_version = "3.11"
 strict = true
