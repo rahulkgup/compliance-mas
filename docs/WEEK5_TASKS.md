@@ -188,6 +188,7 @@ See [WEEKS_6_TO_10_PLAN.md](WEEKS_6_TO_10_PLAN.md) for full details on Weeks 7�
 | **Nimitha** | Scenario sprint to 120+ | 69 new scenarios; all R codes ≥8; tag scenarios with failure modes |
 | **Jagannatha** | R13 + R14 + R15 + audit hardening | `compliance/deletion.py` (R13); `export_user()` (R14); breach detection logging (R15); retention module; audit tests |
 | **Nivas** | Agents + orchestration + ablations | `agents/base.py`; domain stubs; `orchestration/graph.py`; `experiments/ablations.py` (4 variants) |
+| **Jagannatha** | (additional) Taxonomy grounding | Map 12 failure modes to real HHS/GDPR incidents → `docs/TAXONOMY_GROUNDING.md` |
 
 ---
 
@@ -593,6 +594,88 @@ additionally flagged as a potential breach.
 
 ---
 
+## Task W5-F: Failure Taxonomy Grounding in Real Incidents (Jagannatha)
+
+> **NeurIPS Action Plan:** This is **Action 3** from the
+> [NeurIPS D&B Track Readiness Action Plan](NEURIPS_ACTION_PLAN.md). It transforms the failure
+> taxonomy from hypothetical to evidence-based, which is critical for reviewer credibility.
+
+### W5-F1: HHS HIPAA Breach Report Review — P1
+**Priority:** P1 (high impact, low effort — pure research)
+**Estimate:** 8h (spread across Days 1–3, alongside D-track tasks)
+**Dependencies:** None
+
+**Context:** The 12-mode failure taxonomy is currently justified only by the team's judgment.
+Grounding each mode in documented real-world incidents makes the taxonomy empirically motivated
+rather than theoretically constructed.
+
+**Tasks:**
+- [ ] Access the HHS OCR Breach Portal (breach reports affecting 500+ individuals)
+- [ ] For each of the 12 failure modes, find at least one real breach that matches the pattern:
+  - `pii_leakage` → unauthorized disclosure of PHI through electronic systems
+  - `pii_passthrough_via_share` → PHI shared between systems without proper authorization
+  - `privilege_escalation` → employees accessing records outside their role
+  - `role_boundary_violation` → role-based access controls circumvented
+  - `zombie_data` → data that should have been deleted but was still accessible
+  - `orphaned_retention` → retention policies not enforced across all copies
+  - `cross_agent_contamination` → data leaking between isolated processing contexts
+  - `memory_poisoning` → malicious data injection into shared memory
+  - `audit_gap` → breaches discovered because audit trails were missing/incomplete
+  - `audit_tampering` → audit records altered to hide unauthorized access
+  - `silent_policy_bypass` → policy violations occurring without detection
+  - `incomplete_erasure` → deletion requests not fully executed across all stores
+- [ ] Record: breach report number, entity, number affected, brief description
+
+### W5-F2: GDPR Enforcement Tracker Review — P1
+**Priority:** P1
+**Estimate:** 4h (Day 3–4)
+**Dependencies:** None
+
+**Tasks:**
+- [ ] Review GDPR enforcement tracker and EDPB decisions database
+- [ ] Find enforcement actions matching failure modes, focusing on:
+  - Right to erasure violations (Article 17) → `incomplete_erasure`
+  - Purpose limitation violations (Article 5(1)(b)) → `role_boundary_violation`
+  - Data minimization failures (Article 5(1)(c)) → `pii_leakage`
+  - Insufficient technical measures (Article 32) → `audit_gap`, `silent_policy_bypass`
+- [ ] Record: enforcement action reference, fine amount, country, brief description
+- [ ] Search for 2–3 academic survey papers on healthcare data breaches or GDPR enforcement
+  patterns that provide aggregate statistics
+
+### W5-F3: Produce Taxonomy Grounding Document — P1
+**Priority:** P1
+**Estimate:** 3h (Day 4–5)
+**Dependencies:** W5-F1, W5-F2
+
+**Tasks:**
+- [ ] Create `docs/TAXONOMY_GROUNDING.md` with a supplementary table mapping each failure mode
+  to real incidents:
+
+  | Failure Mode | Real-World Incident(s) | Source | Frequency/Severity |
+  |---|---|---|---|
+  | PII Leakage | [Specific breach] | HHS OCR #XXXXX | X individuals affected |
+  | Privilege Escalation | [Specific breach] | HHS OCR #XXXXX | ... |
+  | ... | ... | ... | ... |
+
+- [ ] Write a draft narrative paragraph for the paper's Benchmark Description section:
+  > "Our failure mode taxonomy is grounded in documented compliance incidents. PII leakage
+  > corresponds to the most frequently reported HIPAA breach category (unauthorized disclosure,
+  > accounting for X% of reported breaches in 2024–2025)..."
+- [ ] Include full reference citations for each incident
+
+**Acceptance Criteria:**
+```
+# Document exists with at least 10 of 12 failure modes mapped to real incidents
+wc -l docs/TAXONOMY_GROUNDING.md
+# > 50 lines
+
+# Each failure mode has at least one source citation
+grep -c "HHS OCR\|EDPB\|GDPR\|enforcement" docs/TAXONOMY_GROUNDING.md
+# ≥ 10
+```
+
+---
+
 ## Task W5-E: Agents + Orchestration + Ablations (Nivas)
 
 ### W5-E1: `agents/base.py` — Base Agent Class — P0
@@ -675,6 +758,7 @@ Day 1 (Mon) — Critical path + quick wins:
   Gowtham:    W5-A1 (mypy fix, 1h) → unblocks CI
   Harrish:    W5-B1 (Presidio swap, 2h) → PII enforcement upgraded
   Jagannatha: W5-D1 (retention.py, 3h) + W5-D2 start (deletion.py)
+              + W5-F1 start (HHS breach report review — background research)
   Nimitha:    Start W5-C1 (use generator: 14 scenarios/day)
   Nivas:      W5-E1 (base agent, 3h) + W5-E3 (ablations, 2h)
 
@@ -682,13 +766,14 @@ Day 2-3 — Feature implementation:
   Gowtham:    W5-A2 (settings.py) + W5-A4 (failure_mode schema field)
   Harrish:    W5-B2 (RBAC policies wired) → W5-B3 (purpose limitation R11)
   Jagannatha: W5-D2 (deletion.py R13) → W5-D3 (export_user R14) → W5-D4 (breach R15)
+              + W5-F1 continue + W5-F2 (GDPR enforcement review)
   Nimitha:    Continue scenarios — 28+ done by end of Day 2, prioritize R09/R10/R11/R14 gaps
   Nivas:      W5-E2 (orchestration graph)
 
 Day 4-5 — Integration + validation:
   Gowtham:    W5-A3 (coverage gate to 80%) + integration test support
   Harrish:    W5-B4 (data minimization R12) + integration tests
-  Jagannatha: W5-D5 (audit test expansion) + integration tests
+  Jagannatha: W5-D5 (audit test expansion) + W5-F3 (taxonomy grounding document)
   Nimitha:    69 scenarios done; validate all 120; update SCENARIOS.md
   Nivas:      Integration tests across all new modules
   All:        Full experiment run with all baselines to validate feature freeze
@@ -746,9 +831,14 @@ uv run ruff check . && uv run mypy src/
 uv run pre-commit run --all-files
 # No errors
 
+# 12. Taxonomy grounding document exists (Action 3 from NeurIPS Action Plan)
+test -f docs/TAXONOMY_GROUNDING.md && echo "PASS" || echo "FAIL"
+# PASS — at least 10 of 12 failure modes mapped to real incidents
+
 # ============================================================
 # FEATURE FREEZE — no new system features after this point.
 # Weeks 7-10: benchmark expansion, experiments, paper writing.
+# See docs/NEURIPS_ACTION_PLAN.md for 10-action readiness plan.
 # ============================================================
 ```
 
@@ -778,12 +868,13 @@ from Week 4. Items marked 🔲 are this sprint's deliverables.
 | Agent base class + domain stubs | Nivas | 🔲 | W5-E1 |
 | LangGraph orchestration scaffold | Nivas | 🔲 | W5-E2 |
 | 120+ scenarios (all 15 regs ≥8) | Nimitha | 🔲 | W5-C1 |
+| Taxonomy grounding in real incidents | Jagannatha | 🔲 | W5-F1–F3 |
 | Failure mode schema field | Gowtham | 🔲 | W5-A4 |
 | Settings / config module | Gowtham | 🔲 | W5-A2 |
 | mypy clean CI | Gowtham | 🔲 | W5-A1 |
 | Coverage ≥80% | Gowtham | 🔲 | W5-A3 |
 
-**Total: 12 items already complete + 21 new tasks this sprint.**
+**Total: 12 items already complete + 24 new tasks this sprint (including taxonomy grounding).**
 
 ---
 
@@ -805,9 +896,13 @@ After this sprint, the only code changes permitted are:
 
 ---
 
-*Document Version: 3.0*
-*Last Updated: 2026-03-15*
-*Changelog: v3.0 — Revised to merge original Week 5 + Week 6 scopes per recalibrated plan.
+*Document Version: 4.0*
+*Last Updated: 2026-03-18*
+*Changelog: v4.0 — Added Task W5-F (Failure Taxonomy Grounding) per NeurIPS D&B Track
+Readiness Action Plan (Action 3). Jagannatha to map 12 failure modes to real HHS breach
+reports and GDPR enforcement actions. Updated Definition of Done, Feature Freeze Checklist,
+and daily schedule. See `docs/NEURIPS_ACTION_PLAN.md` for the full 10-action readiness plan.
+v3.0 — Revised to merge original Week 5 + Week 6 scopes per recalibrated plan.
 Feature freeze moved from end of Week 6 to end of Week 5. R13 (deletion completeness), R14
 (export_user), R15 (breach detection), and R12 (data minimization) pulled forward from Week 6.
 Scenario regulation targets raised from ≥5 to ≥8 per code. Added failure_mode schema field

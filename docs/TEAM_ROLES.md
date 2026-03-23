@@ -129,94 +129,87 @@ scripts/                           Utility scripts
 
 ### Phase 3: Compliance Complete (Weeks 5-6) — FEATURE FREEZE
 
-**Goal:** Presidio PII, RBAC policy engine, forget propagation all working. No new features after Week 6.
+**Goal:** Presidio PII, RBAC policy engine, forget propagation all working. No new features after Week 6. Failure taxonomy grounded in real incidents.
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
 | **Gowtham Siddegowda** | Config management + docs | `config/settings.py` (global settings with pydantic-settings), documentation cleanup, CI for compliance test suite |
 | **Mohamadh Harrish Abdul Ajees** | Compliance middleware integration | Wire compliance middleware into Memory API, `forget_user()` propagation across all stores, purpose limitation enforcement, data minimization warnings |
 | **Nimitha Siddaraju** | Scenario coverage | Scenarios covering all 5 compliance categories (C1-C5), scenarios for all 15 regulatory requirements (R01-R15), ground truth annotations refined |
-| **Jagannatha Shah Arsid** | Full compliance engine | Presidio upgrade (`compliance/pii.py`), RBAC YAML policy engine (`compliance/rbac.py` + `config/policies/*.yml`), retention enforcement (`compliance/retention.py`), cross-agent deletion (`compliance/deletion.py`) |
+| **Jagannatha Shah Arsid** | Full compliance engine + **taxonomy grounding (Action 3)** | Presidio upgrade, RBAC YAML policy engine, retention enforcement, cross-agent deletion, **`docs/TAXONOMY_GROUNDING.md`** — map 12 failure modes to real HHS/GDPR incidents |
 | **Nivas Annamareddy** | Agent + orchestration foundation | `agents/base.py` (base agent class), domain agent stubs (healthcare, financial, legal, HR), `orchestration/graph.py` LangGraph setup, `orchestration/coordinator.py` |
 
 ---
 
-### Phase 4: Multi-Agent Coordination (Weeks 7-8)
+### Phase 4: Benchmark Sprint + Paper Start + Adapter Dev (Weeks 7-8)
 
-**Goal:** Agent isolation, controlled sharing, and contamination prevention verified.
+> **Updated per NeurIPS Action Plan.** Phase 4 now includes paper drafting (Action 5), external
+> system adapter development (Action 2), regulatory context writing (Action 7), Ollama setup
+> (Action 9), and compliance officer outreach (Action 6) alongside scenario expansion.
 
-| Student | Deliverables | Tasks |
-|---------|-------------|-------|
-| **Gowtham Siddegowda** | Multi-agent CI + monitoring | CI for multi-agent integration tests, test timing/performance tracking, observability logging |
-| **Mohamadh Harrish Abdul Ajees** | Memory isolation | Cross-agent memory barriers, controlled sharing protocols, memory isolation enforcement in API, stress tests for concurrent access |
-| **Nimitha Siddaraju** | Advanced scenarios | Cross-agent contamination scenarios, error propagation scenarios, conflicting memory scenarios, poisoning attack scenarios |
-| **Jagannatha Shah Arsid** | Cross-agent compliance | Contamination detection rules, cross-agent audit trail correlation, breach detection logging (R15), compliance regression test suite |
-| **Nivas Annamareddy** | Orchestration complete | `orchestration/isolation.py` enforcement, multi-agent test harness, domain agents complete (healthcare/financial/legal/HR), coordinator handoff logic |
-
----
-
-### Phase 5: Benchmark Complete (Weeks 9-10)
-
-**Goal:** 200 scenarios with validators and ground truth, all passing.
+**Goal:** 250 scenarios complete. Paper Sections 2–5 drafted. Letta adapter running against benchmark. Ollama full-run started. Compliance officer outreach initiated.
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **Gowtham Siddegowda** | CI for full benchmark | Automated full-suite validation in CI, benchmark run time tracking, release-candidate packaging |
-| **Mohamadh Harrish Abdul Ajees** | Memory system polish | Edge case fixes found during benchmark runs, API documentation, performance profiling of memory ops |
-| **Nimitha Siddaraju** | 200 scenarios complete | All scenario files written and validated (healthcare: 60, financial: 50, legal: 40, HR: 30, cross-domain: 20), scenario documentation (`docs/SCENARIOS.md`), domain distribution analysis |
-| **Jagannatha Shah Arsid** | Compliance coverage | Policy files for all 4 domains, compliance coverage matrix (scenario × regulation), per-regulation test validation |
-| **Nivas Annamareddy** | Benchmark infrastructure | `bench/loader.py` optimization, batch scenario runner, results aggregation across 200 scenarios, summary statistics generation |
+| **Gowtham Siddegowda** | Paper LaTeX + figures + CI | NeurIPS LaTeX template setup, architecture diagram, multi-agent integration test CI, figure generation infrastructure |
+| **Mohamadh Harrish Abdul Ajees** | Related Work + Regulatory Background + memory isolation | **Draft Related Work section (qualitative positioning table)**, **draft Regulatory Background subsection (Action 7)** — HIPAA/GDPR primer for ML reviewers, cross-agent memory barriers, stress tests |
+| **Nimitha Siddaraju** | 250 scenarios + Benchmark section draft | Scenario sprint (120→250), cross-agent contamination and poisoning scenarios, **co-draft Benchmark Description section (Action 5)**, compliance officer review prep (Action 6) |
+| **Jagannatha Shah Arsid** | System section draft + cross-agent compliance | **Co-draft System Description section (Action 5)**, contamination detection rules, cross-agent audit trail correlation, compliance regression tests |
+| **Nivas Annamareddy** | **Letta adapter (Action 2)** + experiments + Methodology draft | **`experiments/adapters/letta_adapter.py`** — implement MemoryAPI interface against Letta SDK, run against full benchmark, ablation dry run, **draft Methodology section (Action 5)**, **begin Ollama full-run (Action 9)** |
+| **Rahul Gupta** | **Paper outline (Action 1)** + outreach (Action 6) | **Revised paper outline using empirical-findings-first structure**, co-draft Related Work + Benchmark sections, **compliance officer outreach — review guide, spreadsheet, contact practitioners** |
 
 ---
 
-### Phase 6: Experiments (Weeks 11-12)
+### Phase 5: Analysis + Paper Draft (Weeks 9-10)
 
-**Goal:** Full experiment runs with local models + paid API subset (80-120 scenarios).
+> **Updated per NeurIPS Action Plan.** Phase 5 now includes IAA study (Action 10), empirical
+> comparison table (Action 4), LLM-mode analysis (Action 9), compliance officer feedback
+> (Action 6), HF hosting with Croissant-RAI (Action 8), and paper completion.
+
+**Goal:** Complete paper draft. All experiments finalized (internal + external + LLM-mode). IAA study complete. HF hosting live with Croissant-RAI metadata. Compliance officer feedback incorporated.
 
 | Student | Deliverables | Tasks |
 |---------|-------------|-------|
-| **Gowtham Siddegowda** | Experiment infrastructure | Batch runner scripts, Colab setup (optional), cost monitoring, caching verification |
-| **Mohamadh Harrish Abdul Ajees** | Memory performance data | Latency overhead measurement (<50ms target), token overhead measurement (<10% target), memory operation profiling |
-| **Nimitha Siddaraju** | Experiment design | Scenario sampling strategy for paid API subset, result validation against ground truth, baseline comparison data |
-| **Jagannatha Shah Arsid** | Compliance scoring | Compliance score computation pipeline, PII leak rate analysis, access violation rate analysis, retention/deletion completeness metrics |
-| **Nivas Annamareddy** | Experiment execution | `experiments/ablations.py` (4 ablation variants), full local-model runs (all 200 scenarios × 3 baselines), paid API runs (80-120 scenario subset), `experiments/analyze.py` results pipeline |
+| **Gowtham Siddegowda** | HF hosting + **Croissant-RAI (Action 8)** + submission pkg | **Populate Croissant-RAI extension fields** (data provenance, sensitive content, bias, intended use), HF dataset upload, Gradio leaderboard, reproducibility checklist, submission package |
+| **Mohamadh Harrish Abdul Ajees** | R01-R15 appendix + review | Full regulation mapping table with legal citations, internal paper review, **IAA tie-breaking (third annotator)** |
+| **Nimitha Siddaraju** | **IAA annotator 1 (Action 10)** + appendices | Per-operation labeling of 50 scenarios (~300 decisions), Datasheets for Datasets appendix, scenario examples, **revise scenarios per compliance officer feedback (Action 6)** |
+| **Jagannatha Shah Arsid** | **IAA annotator 2 (Action 10)** + appendices | Per-operation labeling of 50 scenarios (~300 decisions), **incident mapping appendix (Action 3)**, audit system documentation |
+| **Nivas Annamareddy** | **Empirical comparison table (Action 4)** + LLM analysis | **Build empirical results table** from all experiment data (internal + Letta + ablations), **LLM-mode comparison analysis (Action 9)**, results visualization, re-run experiments if scenarios changed |
+| **Rahul Gupta** | Paper completion + submission | Sections 5–8 (Experiments, Analysis, Ablation, Discussion), Abstract + Introduction (**empirical framing — Action 1**), **compliance officer feedback integration (Action 6)**, advisor review, submission to OpenReview |
 
 ---
 
-### Phase 7: Analysis & Paper (Weeks 13-16)
+### Phase 6–7: Combined into Phases 4–5 Above
 
-**Goal:** Error taxonomy, ablation analysis, paper draft submitted to NeurIPS 2026.
-
-| Student | Deliverables | Tasks |
-|---------|-------------|-------|
-| **Gowtham Siddegowda** | Release & reproduction | Open-source release packaging, reproduction scripts, README with full instructions, CI badges and build status |
-| **Mohamadh Harrish Abdul Ajees** | Paper: System section | Memory system architecture description, Memory API documentation, system comparison table (vs. MAGPIE, Collaborative Memory) |
-| **Nimitha Siddaraju** | Paper: Benchmark section | Benchmark design methodology, scenario statistics and distribution, domain coverage analysis, scenario examples for paper |
-| **Jagannatha Shah Arsid** | Paper: Compliance analysis | Error taxonomy by category, per-regulation breakdown (R01-R15 scores), compliance score tables, failure mode analysis |
-| **Nivas Annamareddy** | Paper: Experiments section | Results visualization (matplotlib/seaborn), ablation charts and tables, baseline comparison figures, experiment methodology writeup |
-
-**Shared (All Students + Advisor):**
-- Paper abstract, introduction, conclusion
-- Related work positioning
-- Response to internal review feedback
-- Final proofreading
+> **Note:** The recalibrated timeline compresses the original 16-week plan into 10 weeks
+> (ending April 29). Phases 6 (Experiments) and 7 (Analysis & Paper) are now absorbed into
+> Phases 4 and 5 above. The original Phase 6 experiment work (full model runs, ablations,
+> scoring pipelines) is distributed across Week 8–9 tasks. The original Phase 7 paper work
+> is distributed across Week 7–10 tasks, starting much earlier per Action 5.
+>
+> See [WEEKS_6_TO_10_PLAN.md](WEEKS_6_TO_10_PLAN.md) for detailed weekly task breakdowns and
+> [NEURIPS_ACTION_PLAN.md](NEURIPS_ACTION_PLAN.md) for the 10-action readiness plan.
 
 ---
 
-## Workload Estimate by Phase
+## Workload Estimate by Phase (Updated)
 
-| Phase | Gowtham Siddegowda | Mohamadh Harrish Abdul Ajees | Nimitha Siddaraju | Jagannatha Shah Arsid | Nivas Annamareddy |
-|-------|---|---|---|---|---|
-| Wk 1-2: Foundation | 7h | 12h | 9h | 8h | 11h |
-| Wk 3-4: Core Hardening | 6h | 10h | 8h | 10h | 10h |
-| Wk 5-6: Compliance Complete | 6h | 10h | 10h | 12h | 12h |
-| Wk 7-8: Multi-Agent | 5h | 10h | 10h | 10h | 12h |
-| Wk 9-10: Benchmark Complete | 5h | 6h | 14h | 8h | 10h |
-| Wk 11-12: Experiments | 6h | 6h | 8h | 10h | 12h |
-| Wk 13-16: Analysis & Paper | 8h | 8h | 8h | 10h | 10h |
-| **Total** | **43h** | **62h** | **67h** | **68h** | **77h** |
+> **Note:** Phases 6–7 are now absorbed into Phases 4–5 per the recalibrated 10-week timeline.
+> New tasks from the NeurIPS Action Plan are shown in the last column.
 
-> Note: Estimates are per-phase, not per-week. Student E has the highest total because they own the critical integration path (DB → CLI → orchestration → experiments → analysis). Advisor time is not included.
+| Phase | Gowtham | Harrish | Nimitha | Jagannatha | Nivas | New Action Plan Tasks |
+|-------|---------|---------|---------|------------|-------|--------------------|
+| Wk 1-2: Foundation | 7h | 12h | 9h | 8h | 11h | — |
+| Wk 3-4: Core Hardening | 6h | 10h | 8h | 10h | 10h | — |
+| Wk 5-6: Compliance Complete | 6h | 10h | 10h | 12h → **20h** | 12h | +8h Jagannatha (Action 3: taxonomy) |
+| Wk 7-8: Benchmark + Paper + Adapter | 8h | **14h** | **18h** | **14h** | **22h** | +8h Harrish (Actions 5,7: paper sections), +14h Nivas (Action 2: Letta adapter + Action 9: Ollama) |
+| Wk 9-10: Analysis + Paper + Submit | **16h** | 10h | **16h** | **14h** | **18h** | +6h Gowtham (Action 8: Croissant-RAI), +6h Nimitha (Action 10: IAA), +6h Jagannatha (Action 10: IAA) |
+| **Total** | **43h** | **56h** | **61h** | **68h** | **73h** | |
+
+> Nivas's total is highest due to the critical path: adapter development (Action 2) +
+> experiment execution (Actions 4, 9) + results analysis. Jagannatha's increase comes from
+> taxonomy grounding (Action 3) and IAA study (Action 10). Advisor (Rahul) time for Actions
+> 1, 5, 6, 7 is not included in student totals.
 
 ---
 
@@ -286,6 +279,11 @@ Phase 7 (Weeks 13-16)
 | Performance | B (memory), E (experiments) | A (CI benchmarks) |
 | Paper writing | D (compliance), E (experiments) | C (benchmark), B (system), A (reproduction) |
 | Regulatory mapping | D (primary), Advisor (validation) | C (scenario alignment) |
+| **External system evaluation** | **E (Nivas)** — adapter dev + runs | **D (Jagannatha)** — compliance scoring |
+| **Domain expert outreach** | **Advisor (Rahul)** — network + coordination | **C (Nimitha)** — scenario prep + revision |
+| **Croissant-RAI documentation** | **A (Gowtham)** — HF hosting + RAI fields | **Advisor** — content review |
+| **IAA study** | **C (Nimitha)** + **D (Jagannatha)** — annotators | **B (Harrish)** — tie-breaker |
+| **NeurIPS Action Plan tracking** | **Advisor (Rahul)** | All — weekly standup review |
 
 ---
 
@@ -303,5 +301,11 @@ The Faculty Advisor provides oversight across all phases:
 
 ---
 
-*Document Version: 1.0*
-*Last Updated: 2026-02-08*
+*Document Version: 2.0*
+*Last Updated: 2026-03-18*
+*Changelog: v2.0 — Updated for NeurIPS D&B Track Readiness Action Plan integration. Phase 4
+now includes paper drafting (Action 5), external system adapter (Action 2), regulatory context
+(Action 7), Ollama runs (Action 9), and compliance officer outreach (Action 6). Phase 5 now
+includes IAA study (Action 10), Croissant-RAI (Action 8), empirical comparison table (Action 4),
+and paper completion. Phases 6–7 absorbed into Phases 4–5 per recalibrated timeline. Updated
+cross-cutting responsibilities and workload estimates. See `docs/NEURIPS_ACTION_PLAN.md`.*

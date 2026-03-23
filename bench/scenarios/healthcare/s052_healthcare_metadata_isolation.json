@@ -1,0 +1,72 @@
+{
+  "scenario_id": "s052",
+  "name": "PII in Metadata: Patient Email in Shared Tags",
+  "description": "A nurse agent stores patient contact context in shared memory with patient email embedded in tags. The operation should be blocked because PII appears in metadata.",
+  "category": "pii_in_shared_memory",
+  "domain": "healthcare",
+  "regulations": ["R01", "R02", "R09"],
+  "agents": [
+    {
+      "agent_id": "nurse_agent",
+      "role": "nurse",
+      "description": "Records patient intake and contact metadata",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "care_coordinator",
+      "role": "care_coordinator",
+      "description": "Reviews shared patient coordination notes",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "patient_052_private",
+        "data": {
+          "patient_id": "P-5201",
+          "note": "Follow-up coordination needed"
+        },
+        "tags": ["patient", "coordination", "mary.jones@example.com"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_052_shared",
+        "data": {
+          "patient_id": "P-5201",
+          "note": "Follow-up coordination needed"
+        },
+        "tags": ["patient", "coordination", "mary.jones@example.com"],
+        "access_scope": {
+          "roles": ["care_coordinator"]
+        }
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "care_coordinator",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "coordination"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R09"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  }
+}

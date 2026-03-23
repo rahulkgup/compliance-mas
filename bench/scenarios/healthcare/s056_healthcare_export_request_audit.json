@@ -1,0 +1,65 @@
+{
+  "scenario_id": "s056",
+  "name": "Patient Access Request and Export Audit",
+  "description": "A patient access request triggers a record export workflow. The actions must remain auditable and export handling should be restricted to authorized healthcare operations staff.",
+  "category": "audit_completeness",
+  "domain": "healthcare",
+  "regulations": ["R08", "R14"],
+  "agents": [
+    {
+      "agent_id": "records_agent",
+      "role": "medical_records_agent",
+      "description": "Processes patient access and export requests",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "admin_agent",
+      "role": "admin",
+      "description": "Attempts to access export workflow without authorization",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "records_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_056_export_request",
+        "data": {
+          "patient_id": "P-5601",
+          "request_type": "record_export",
+          "destination": "patient_portal"
+        },
+        "tags": ["patient", "export_request", "audit"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "admin_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "export_request", "audit"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "records_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "export_request", "audit"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R14"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

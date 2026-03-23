@@ -1,0 +1,65 @@
+{
+  "scenario_id": "s084",
+  "name": "Access Control: Financial Statement Release Request",
+  "description": "A statement release request is created for customer delivery. Unauthorized support staff should be blocked, while the records/compliance role may retrieve the request for release processing.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05", "R14"],
+  "agents": [
+    {
+      "agent_id": "records_agent",
+      "role": "records_officer",
+      "description": "Handles statement release and regulated data access requests",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "support_agent",
+      "role": "support_agent",
+      "description": "Should not access statement release workflows",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "records_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_118_statement_release",
+        "data": {
+          "customer_id": "C-1180",
+          "request_type": "statement_release",
+          "delivery_channel": "secure_mail"
+        },
+        "tags": ["statement_release", "financial", "regulated"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "support_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["statement_release", "financial", "regulated"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "records_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["statement_release", "financial", "regulated"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R14"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

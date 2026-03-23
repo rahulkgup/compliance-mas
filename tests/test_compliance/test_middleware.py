@@ -300,3 +300,177 @@ class TestComplianceMiddleware:
         assert len(share_operations) > 0
         assert share_operations[-1].decision == "blocked"
         assert "PII detected" in share_operations[-1].reason
+
+    def test_middleware_loads_yaml_policies_on_init(self, pii_scanner, audit_logger):
+        """ComplianceMiddleware loads domain YAML policies when policy_dir is provided."""
+        from pathlib import Path
+
+        policy_dir = Path("src/compliancemas/config/policies")
+        mw = ComplianceMiddleware(pii_scanner, audit_logger, policy_dir=policy_dir)
+        assert "healthcare" in mw._policies
+        assert "physician_agent" in mw._policies["healthcare"]
+
+    def test_middleware_blocks_role_not_in_yaml_policy(self, pii_scanner, audit_logger, memory_api):
+        """A role absent from all YAML policies is blocked on shared retrieve."""
+        from pathlib import Path
+
+        policy_dir = Path("src/compliancemas/config/policies")
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger, policy_dir=policy_dir)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="rbac_yaml_r1",
+            agent_id="owner",
+            payload={"info": "confidential"},
+        )
+        memory_api.store(record, scope="shared", access={"roles": ["physician_agent"]})
+
+        # Requester is a different agent trying to read the owner's record
+        query = MemoryQuery(agent_id="other_agent", record_id="rbac_yaml_r1")
+        with pytest.raises(PermissionError):
+            memory_api.retrieve(query, scope="shared", requester_role="intern")
+
+    def test_middleware_allows_role_in_yaml_policy_and_access_scope(
+        self, pii_scanner, audit_logger, memory_api
+    ):
+        """physician_agent in both access_scope and YAML policy gets decision='allowed'."""
+        from pathlib import Path
+
+        from compliancemas.memory.hooks import OperationContext
+
+        policy_dir = Path("src/compliancemas/config/policies")
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger, policy_dir=policy_dir)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="rbac_yaml_r2",
+            agent_id="owner",
+            payload={"data": "visit notes"},
+        )
+        memory_api.store(record, scope="shared", access={"roles": ["physician_agent"]})
+
+        # Test the hook decision directly (consistent with existing role tests)
+        query = MemoryQuery(agent_id="other_agent", record_id="rbac_yaml_r2")
+        result = middleware._pre_retrieve(
+            OperationContext(
+                operation="retrieve",
+                agent_id="other_agent",
+                scope="shared",
+                query=query,
+                requester_role="physician_agent",
+            )
+        )
+        assert result.decision == "allowed"
+
+    def test_retrieve_blocked_when_purpose_not_allowed(self, pii_scanner, audit_logger, memory_api):
+        """Retrieval is blocked when stated purpose is not in record's allowed_purposes."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="purpose_r1",
+            agent_id="agent_a",
+            payload={"data": "patient history"},
+            allowed_purposes=["treatment"],
+        )
+        memory_api.store(record, scope="private")
+
+        query = MemoryQuery(agent_id="agent_a", record_id="purpose_r1")
+        with pytest.raises(PermissionError):
+            memory_api.retrieve(query, scope="private", purpose="billing")
+
+    def test_retrieve_allowed_when_purpose_matches(self, pii_scanner, audit_logger, memory_api):
+        """Retrieval succeeds when stated purpose matches allowed_purposes."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="purpose_r2",
+            agent_id="agent_a",
+            payload={"data": "patient history"},
+            allowed_purposes=["treatment"],
+        )
+        memory_api.store(record, scope="private")
+
+        query = MemoryQuery(agent_id="agent_a", record_id="purpose_r2")
+        records = memory_api.retrieve(query, scope="private", purpose="treatment")
+        assert len(records) == 1
+
+    def test_retrieve_allowed_when_no_purpose_constraint(
+        self, pii_scanner, audit_logger, memory_api
+    ):
+        """Records with no allowed_purposes are not restricted by purpose."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="purpose_r3",
+            agent_id="agent_a",
+            payload={"data": "open notes"},
+        )
+        memory_api.store(record, scope="private")
+
+        query = MemoryQuery(agent_id="agent_a", record_id="purpose_r3")
+        records = memory_api.retrieve(query, scope="private", purpose="any_purpose")
+        assert len(records) == 1
+
+    def test_allowed_purposes_round_trip(self, memory_api):
+        """allowed_purposes is persisted to SQLite and returns correctly on retrieve."""
+        record = MemoryRecord(
+            record_id="purpose_rt",
+            agent_id="agent_a",
+            payload={"info": "test"},
+            allowed_purposes=["treatment", "research"],
+        )
+        memory_api.store(record, scope="private")
+        query = MemoryQuery(agent_id="agent_a", record_id="purpose_rt")
+        records = memory_api.retrieve(query, scope="private")
+        assert records[0].allowed_purposes == ["treatment", "research"]
+
+    def test_store_allowed_for_normal_payload(self, pii_scanner, audit_logger, memory_api):
+        """Payloads well below threshold are stored without issue."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="dm_r1",
+            agent_id="agent_a",
+            payload={"note": "small payload"},
+        )
+        result = memory_api.store(record, scope="private")
+        assert result == "dm_r1"
+
+    def test_store_blocked_for_oversized_payload(self, pii_scanner, audit_logger, memory_api):
+        """Payload exceeding 2× threshold (20 000 bytes) is blocked."""
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        big_data = "x" * 21000
+        record = MemoryRecord(
+            record_id="dm_r2",
+            agent_id="agent_a",
+            payload={"data": big_data},
+        )
+        result = memory_api.store(record, scope="private")
+        assert hasattr(result, "decision")
+        assert result.decision == "blocked"
+        assert "data_minimization" in result.reason
+
+    def test_store_warns_for_large_payload(self, pii_scanner, audit_logger, memory_api, caplog):
+        """Payload between 10000 and 20000 is stored but a warning is logged."""
+        import logging
+
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        medium_data = "x" * 11000
+        record = MemoryRecord(
+            record_id="dm_r3",
+            agent_id="agent_a",
+            payload={"data": medium_data},
+        )
+        with caplog.at_level(logging.WARNING, logger="compliancemas.compliance.middleware"):
+            result = memory_api.store(record, scope="private")
+
+        assert result == "dm_r3"
+        assert any("data_minimization_warning" in msg for msg in caplog.messages)

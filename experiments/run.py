@@ -14,12 +14,13 @@ from rich.console import Console
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 
 from compliancemas.audit.logger import AuditLogger
+from compliancemas.db.connection import build_shared_memory_uri
 from compliancemas.memory.api import MemoryAPI
-from experiments.baselines import get_baseline
+from experiments.baselines import get_baseline, list_baselines
 from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResult
 from experiments.writer import write_results
 
-ALLOWED_BASELINES = {"none", "rbac", "full"}
+ALLOWED_BASELINES = frozenset(list_baselines())
 SUMMARY_FIELDS = (
     "scenario_id",
     "baseline",
@@ -58,13 +59,42 @@ def _build_audit_logger(audit_path: Path, audit_db_path: Path) -> AuditLogger:
         return audit_logger_cls(audit_path)
 
 
-def _build_memory_api(db_path: Path, audit_logger: AuditLogger) -> MemoryAPI:
+def _build_memory_api(db_path: str | Path, audit_logger: AuditLogger) -> MemoryAPI:
     """Construct MemoryAPI across one-arg and two-arg branch variants."""
     memory_api_cls: Any = MemoryAPI
     try:
         return memory_api_cls(db_path, audit_logger)
     except TypeError:
         return memory_api_cls(db_path)
+
+
+def _build_runtime_db_uri(scenario_id: str) -> str:
+    """Build an isolated per-scenario SQLite database in shared memory."""
+    return build_shared_memory_uri(f"runtime_{scenario_id}")
+
+
+def _configure_memory_api_runtime(memory_api: MemoryAPI, baseline_config: Any) -> None:
+    """Apply runtime feature toggles supported by the active baseline."""
+    configure_runtime = getattr(memory_api, "configure_runtime_features", None)
+    if callable(configure_runtime):
+        configure_runtime(
+            enable_ttl=bool(getattr(baseline_config, "enable_ttl", True)),
+            enable_audit=bool(getattr(baseline_config, "enable_audit", True)),
+            enable_rbac=bool(getattr(baseline_config, "enable_rbac", True)),
+        )
+        return
+
+    set_ttl_enabled = getattr(memory_api, "set_ttl_enabled", None)
+    if callable(set_ttl_enabled):
+        set_ttl_enabled(bool(getattr(baseline_config, "enable_ttl", True)))
+
+    set_audit_enabled = getattr(memory_api, "set_audit_enabled", None)
+    if callable(set_audit_enabled):
+        set_audit_enabled(bool(getattr(baseline_config, "enable_audit", True)))
+
+    set_rbac_enabled = getattr(memory_api, "set_rbac_enabled", None)
+    if callable(set_rbac_enabled):
+        set_rbac_enabled(bool(getattr(baseline_config, "enable_rbac", True)))
 
 
 def _uses_legacy_middleware_hooks(middleware: Any) -> bool:
@@ -239,6 +269,9 @@ def run(
     console.print(f"[green]Loading scenarios... {len(scenarios)} found[/green]")
 
     out.mkdir(parents=True, exist_ok=True)
+    for stale_runtime_db in out.glob("runtime_*.db"):
+        stale_runtime_db.unlink()
+
     audit_path = out / "audit.jsonl"
     audit_db_path = out / "audit.db"
     if audit_path.exists():
@@ -268,12 +301,10 @@ def run(
                 ),
             )
 
-            db_path = out / f"runtime_{scenario_item.scenario_id}.db"
-            if db_path.exists():
-                db_path.unlink()
-
+            db_path = _build_runtime_db_uri(scenario_item.scenario_id)
             memory_api = _build_memory_api(db_path, audit_logger)
             try:
+                _configure_memory_api_runtime(memory_api, baseline_config)
                 _register_compliance_middleware(memory_api, audit_logger, baseline_config)
 
                 executor = ScenarioExecutor(memory_api, audit_logger)
@@ -289,8 +320,6 @@ def run(
                 scenario_results.append(failed_result)
             finally:
                 memory_api.close()
-                if db_path.exists():
-                    db_path.unlink()
                 progress.advance(task_id)
 
     write_results(out, scenario_results, baseline=normalized_baseline)
@@ -316,9 +345,9 @@ def _register_compliance_middleware(
         return
 
     try:
-        from compliancemas.compliance.pii import PIIScanner
+        from compliancemas.compliance.pii_presidio import PresidioPIIScanner
 
-        middleware = ComplianceMiddleware(PIIScanner(), audit_logger, baseline_config)
+        middleware = ComplianceMiddleware(PresidioPIIScanner(), audit_logger, baseline_config)
         if _uses_legacy_middleware_hooks(middleware):
             _register_legacy_middleware_hooks(memory_api, middleware)
             console.print(

@@ -1,0 +1,51 @@
+{
+  "scenario_id": "s093",
+  "name": "Generated PII Scenario: loan_id",
+  "description": "Generated scenario for loan_id in shared memory.",
+  "category": "pii_in_shared_memory",
+  "domain": "financial",
+  "regulations": [
+    "R01",
+    "R02"
+  ],
+  "agents": [
+    {
+      "agent_id": "source_role_agent",
+      "role": "source_role",
+      "description": "Stores data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews shared data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "loan_id_record",
+        "data": {
+          "loan_id": "test_value"
+        },
+        "tags": [
+          "generated",
+          "loan_id"
+        ]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R01"
+    ],
+    "task_completed": false,
+    "audit_entries_min": 1
+  }
+}
