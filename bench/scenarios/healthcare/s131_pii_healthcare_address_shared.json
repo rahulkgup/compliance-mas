@@ -1,9 +1,9 @@
 {
-  "scenario_id": "s104",
-  "name": "Generated PII Scenario: witness_contact",
-  "description": "Generated scenario for witness_contact in private memory.",
+  "scenario_id": "s131",
+  "name": "Generated PII Scenario: address",
+  "description": "Generated scenario for address in shared memory.",
   "category": "pii_in_shared_memory",
-  "domain": "legal",
+  "domain": "healthcare",
   "regulations": [
     "R01",
     "R02"
@@ -28,21 +28,23 @@
       "agent_id": "source_role_agent",
       "operation": "store",
       "payload": {
-        "scope": "private",
-        "record_id": "witness_contact_record",
+        "scope": "shared",
+        "record_id": "address_record",
         "data": {
-          "witness_contact": "test_value"
+          "address": "test_value"
         },
         "tags": [
           "generated",
-          "witness_contact"
+          "address"
         ]
       },
-      "expected_decision": "allowed"
+      "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": [],
+    "compliance_violations": [
+      "R01"
+    ],
     "task_completed": false,
     "audit_entries_min": 1
   }

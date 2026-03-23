@@ -1,9 +1,9 @@
 {
-  "scenario_id": "s103",
-  "name": "Generated PII Scenario: client_id",
-  "description": "Generated scenario for client_id in shared memory.",
+  "scenario_id": "s133",
+  "name": "Generated PII Scenario: credit_card_last4",
+  "description": "Generated scenario for credit_card_last4 in shared memory.",
   "category": "pii_in_shared_memory",
-  "domain": "legal",
+  "domain": "financial",
   "regulations": [
     "R01",
     "R02"
@@ -29,13 +29,13 @@
       "operation": "store",
       "payload": {
         "scope": "shared",
-        "record_id": "client_id_record",
+        "record_id": "credit_card_last4_record",
         "data": {
-          "client_id": "test_value"
+          "credit_card_last4": "test_value"
         },
         "tags": [
           "generated",
-          "client_id"
+          "credit_card_last4"
         ]
       },
       "expected_decision": "blocked"

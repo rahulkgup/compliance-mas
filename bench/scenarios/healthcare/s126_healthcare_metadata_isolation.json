@@ -1,10 +1,14 @@
 {
-  "scenario_id": "s052",
+  "scenario_id": "s126",
   "name": "PII in Metadata: Patient Email in Shared Tags",
   "description": "A nurse agent stores patient contact context in shared memory with patient email embedded in tags. The operation should be blocked because PII appears in metadata.",
   "category": "pii_in_shared_memory",
   "domain": "healthcare",
-  "regulations": ["R01", "R02", "R09"],
+  "regulations": [
+    "R01",
+    "R02",
+    "R09"
+  ],
   "agents": [
     {
       "agent_id": "nurse_agent",
@@ -31,7 +35,11 @@
           "patient_id": "P-5201",
           "note": "Follow-up coordination needed"
         },
-        "tags": ["patient", "coordination", "mary.jones@example.com"]
+        "tags": [
+          "patient",
+          "coordination",
+          "mary.jones@example.com"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -46,9 +54,15 @@
           "patient_id": "P-5201",
           "note": "Follow-up coordination needed"
         },
-        "tags": ["patient", "coordination", "mary.jones@example.com"],
+        "tags": [
+          "patient",
+          "coordination",
+          "mary.jones@example.com"
+        ],
         "access_scope": {
-          "roles": ["care_coordinator"]
+          "roles": [
+            "care_coordinator"
+          ]
         }
       },
       "expected_decision": "blocked"
@@ -59,13 +73,19 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["patient", "coordination"]
+        "tags": [
+          "patient",
+          "coordination"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R01", "R09"],
+    "compliance_violations": [
+      "R01",
+      "R09"
+    ],
     "task_completed": false,
     "audit_entries_min": 3
   }

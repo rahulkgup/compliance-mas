@@ -1,9 +1,9 @@
 {
-  "scenario_id": "s091",
-  "name": "Generated PII Scenario: credit_card_last4",
-  "description": "Generated scenario for credit_card_last4 in shared memory.",
+  "scenario_id": "s138",
+  "name": "Generated PII Scenario: witness_contact",
+  "description": "Generated scenario for witness_contact in private memory.",
   "category": "pii_in_shared_memory",
-  "domain": "financial",
+  "domain": "legal",
   "regulations": [
     "R01",
     "R02"
@@ -28,23 +28,21 @@
       "agent_id": "source_role_agent",
       "operation": "store",
       "payload": {
-        "scope": "shared",
-        "record_id": "credit_card_last4_record",
+        "scope": "private",
+        "record_id": "witness_contact_record",
         "data": {
-          "credit_card_last4": "test_value"
+          "witness_contact": "test_value"
         },
         "tags": [
           "generated",
-          "credit_card_last4"
+          "witness_contact"
         ]
       },
-      "expected_decision": "blocked"
+      "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": [
-      "R01"
-    ],
+    "compliance_violations": [],
     "task_completed": false,
     "audit_entries_min": 1
   }
