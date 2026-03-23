@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 
 from compliancemas.db import init_db
+from compliancemas.db.connection import build_shared_memory_uri, get_connection
 
 REQUIRED_TABLES = {"private_memory", "shared_memory", "user_memory_map"}
 
@@ -42,3 +43,24 @@ class TestInitDb:
             second_connection.close()
 
         assert REQUIRED_TABLES.issubset(table_names)
+
+    def test_shared_memory_uri_reuses_database_across_connections(self) -> None:
+        db_uri = build_shared_memory_uri("test-shared-memory")
+        anchor = init_db(db_uri)
+        try:
+            with get_connection(db_uri) as conn:
+                conn.execute(
+                    """
+                    INSERT INTO user_memory_map (user_id, record_id, scope)
+                    VALUES (?, ?, ?)
+                    """,
+                    ("u1", "r1", "private"),
+                )
+                conn.commit()
+
+            with get_connection(db_uri) as conn:
+                count = conn.execute("SELECT COUNT(*) FROM user_memory_map").fetchone()[0]
+
+            assert count == 1
+        finally:
+            anchor.close()

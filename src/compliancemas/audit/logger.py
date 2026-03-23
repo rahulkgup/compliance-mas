@@ -18,7 +18,7 @@ from compliancemas.db.schema import (
 class AuditLogger:
     """Appends audit entries to a file with hash chain verification."""
 
-    def __init__(self, file_path: Path, db_path: Path):
+    def __init__(self, file_path: Path, db_path: str | Path):
         """
         Initialize audit logger.
         Args:
@@ -26,7 +26,7 @@ class AuditLogger:
             db_path: Path to database file
         """
         self.file_path = Path(file_path)
-        self.db_path = Path(db_path)
+        self.db_path = db_path
         self._ensure_schema()
         # Ensure parent directory exists
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
