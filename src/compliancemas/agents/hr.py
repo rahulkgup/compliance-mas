@@ -1,0 +1,31 @@
+"""HR-domain agent stubs."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .base import BaseAgent
+
+
+class RecruiterAgent(BaseAgent):
+    """Stub recruiter agent."""
+
+    def process(self, task: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "handled_by": self.agent_id,
+            "role": self.role,
+            "status": "candidate_reviewed",
+            "task": task,
+        }
+
+
+class ScreeningAgent(BaseAgent):
+    """Stub screening agent."""
+
+    def process(self, task: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "handled_by": self.agent_id,
+            "role": self.role,
+            "status": "screening_completed",
+            "task": task,
+        }

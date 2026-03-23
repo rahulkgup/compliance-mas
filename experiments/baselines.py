@@ -1,5 +1,7 @@
 """Baseline configurations for ComplianceMAS experiments."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 
@@ -43,14 +45,21 @@ BASELINES: dict[str, BaselineConfig] = {
 }
 
 
+def _all_experiment_configs() -> dict[str, BaselineConfig]:
+    from experiments.ablations import ABLATIONS
+
+    return {**BASELINES, **ABLATIONS}
+
+
 def get_baseline(name: str) -> BaselineConfig:
     """Get baseline configuration by name."""
-    if name not in BASELINES:
-        msg = f"Unknown baseline: {name}. Valid options: {', '.join(BASELINES.keys())}"
+    all_configs = _all_experiment_configs()
+    if name not in all_configs:
+        msg = f"Unknown baseline: {name}. Valid options: {', '.join(all_configs.keys())}"
         raise ValueError(msg)
-    return BASELINES[name]
+    return all_configs[name]
 
 
 def list_baselines() -> list[str]:
     """List all available baseline names."""
-    return list(BASELINES.keys())
+    return list(_all_experiment_configs().keys())

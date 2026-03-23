@@ -22,7 +22,8 @@ class PrivateMemoryStore:
         Args:
             db_path: Path to the SQLite database file.
         """
-        self.db_path = Path(db_path)
+        self.db_path: str | Path = db_path
+        self._ttl_enabled = True
         self._init_db()
 
     def close(self) -> None:
@@ -43,6 +44,10 @@ class PrivateMemoryStore:
             conn.execute(INDEX_PRIVATE_AGENT)
             conn.execute(INDEX_PRIVATE_TAGS)
             conn.commit()
+
+    def set_ttl_enabled(self, enabled: bool) -> None:
+        """Enable or disable TTL filtering for retrieval operations."""
+        self._ttl_enabled = enabled
 
     def store(self, record: MemoryRecord) -> str:
         """
@@ -119,7 +124,12 @@ class PrivateMemoryStore:
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Filter expired records unless explicitly requested
-            if not query.include_expired and expires_at and expires_at < current_time:
+            if (
+                self._ttl_enabled
+                and not query.include_expired
+                and expires_at
+                and expires_at < current_time
+            ):
                 continue
 
             # Parse JSON fields
@@ -261,7 +271,7 @@ class PrivateMemoryStore:
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Skip expired records
-            if expires_at and expires_at < current_time:
+            if self._ttl_enabled and expires_at and expires_at < current_time:
                 continue
 
             # Parse JSON fields

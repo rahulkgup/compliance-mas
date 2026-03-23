@@ -23,7 +23,9 @@ class SharedMemoryStore:
         Args:
             db_path: Path to the SQLite database file.
         """
-        self.db_path = Path(db_path)
+        self.db_path: str | Path = db_path
+        self._access_control_enabled = True
+        self._ttl_enabled = True
         self._init_db()
 
     def _init_db(self) -> None:
@@ -33,6 +35,14 @@ class SharedMemoryStore:
             conn.execute(INDEX_SHARED_AGENT)
             conn.execute(INDEX_SHARED_TAGS)
             conn.commit()
+
+    def set_ttl_enabled(self, enabled: bool) -> None:
+        """Enable or disable TTL filtering for retrieval operations."""
+        self._ttl_enabled = enabled
+
+    def set_access_control_enabled(self, enabled: bool) -> None:
+        """Enable or disable shared-memory RBAC checks."""
+        self._access_control_enabled = enabled
 
     def close(self) -> None:
         """
@@ -138,7 +148,12 @@ class SharedMemoryStore:
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
             # Filter expired records unless explicitly requested
-            if not query.include_expired and expires_at and expires_at < current_time:
+            if (
+                self._ttl_enabled
+                and not query.include_expired
+                and expires_at
+                and expires_at < current_time
+            ):
                 continue
 
             # Parse JSON fields
@@ -152,8 +167,15 @@ class SharedMemoryStore:
                 continue
 
             # Apply access control
-            if requester_role is not None and not self._check_access(
-                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            if (
+                self._access_control_enabled
+                and requester_role is not None
+                and not self._check_access(
+                    access_scope,
+                    requester_role,
+                    requester_id=requester_id,
+                    owner_id=row["agent_id"],
+                )
             ):
                 continue
 
@@ -347,12 +369,19 @@ class SharedMemoryStore:
             created_at = datetime.fromisoformat(row["created_at"])
             expires_at = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
 
-            if expires_at and expires_at < current_time:
+            if self._ttl_enabled and expires_at and expires_at < current_time:
                 continue
 
             access_scope = json.loads(row["access_scope"])
-            if requester_role is not None and not self._check_access(
-                access_scope, requester_role, requester_id=requester_id, owner_id=row["agent_id"]
+            if (
+                self._access_control_enabled
+                and requester_role is not None
+                and not self._check_access(
+                    access_scope,
+                    requester_role,
+                    requester_id=requester_id,
+                    owner_id=row["agent_id"],
+                )
             ):
                 continue
 
