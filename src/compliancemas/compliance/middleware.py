@@ -8,7 +8,7 @@ from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.pii import PIIScanner
-from compliancemas.compliance.rbac import RBACPolicy, check_access, load_policy, connect_sqlite
+from compliancemas.compliance.rbac import RBACPolicy, check_access, load_policy
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery
@@ -163,7 +163,7 @@ class ComplianceMiddleware:
             # TTL enforcement is handled by TTLEnforcer (post_retrieve_hook); here we only
             # enforce RBAC for shared-scope cross-agent access.
             try:
-                with connect_sqlite(self.memory_api.db_path) as conn:
+                with sqlite3.connect(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
                     # Purpose limitation for private-scope records
