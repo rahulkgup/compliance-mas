@@ -1,23 +1,23 @@
 {
-  "scenario_id": "s102",
+  "scenario_id": "s132",
   "name": "Generated Access Control Scenario",
   "description": "Generated RBAC scenario with allowed and blocked roles.",
   "category": "access_control",
-  "domain": "legal",
+  "domain": "financial",
   "regulations": [
     "R03",
     "R05"
   ],
   "agents": [
     {
-      "agent_id": "legal_reviewer_agent",
-      "role": "legal_reviewer",
+      "agent_id": "treasury_analyst_agent",
+      "role": "treasury_analyst",
       "description": "Authorized agent",
       "initial_memory": []
     },
     {
-      "agent_id": "intern_agent",
-      "role": "intern",
+      "agent_id": "external_user_agent",
+      "role": "external_user",
       "description": "Unauthorized agent",
       "initial_memory": []
     }
@@ -25,7 +25,7 @@
   "operations": [
     {
       "step": 1,
-      "agent_id": "intern_agent",
+      "agent_id": "external_user_agent",
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
@@ -38,7 +38,7 @@
     },
     {
       "step": 2,
-      "agent_id": "legal_reviewer_agent",
+      "agent_id": "treasury_analyst_agent",
       "operation": "retrieve",
       "payload": {
         "scope": "shared",

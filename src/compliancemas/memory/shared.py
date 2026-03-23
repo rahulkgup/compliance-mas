@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from compliancemas.db.connection import connect_sqlite
+from compliancemas.db.connection import get_connection
 from compliancemas.db.schema import INDEX_SHARED_AGENT, INDEX_SHARED_TAGS, SHARED_MEMORY_TABLE
 
 from .exceptions import DuplicateRecordError, RecordNotFoundError
@@ -30,7 +30,7 @@ class SharedMemoryStore:
 
     def _init_db(self) -> None:
         """Initialize the database schema using db/schema."""
-        with connect_sqlite(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.execute(SHARED_MEMORY_TABLE)
             conn.execute(INDEX_SHARED_AGENT)
             conn.execute(INDEX_SHARED_TAGS)
@@ -78,7 +78,7 @@ class SharedMemoryStore:
             access_scope = {}
 
         try:
-            with connect_sqlite(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.execute(
                     """
                     INSERT INTO shared_memory (
@@ -135,7 +135,7 @@ class SharedMemoryStore:
             sql += " AND record_id = ?"
             params.append(query.record_id)
 
-        with connect_sqlite(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(sql, params)
             rows = cursor.fetchall()
@@ -216,7 +216,7 @@ class SharedMemoryStore:
             DuplicateRecordError: If a shared copy for the target agent already exists.
         """
         try:
-            with connect_sqlite(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
 
                 # Fetch the source record
@@ -276,7 +276,7 @@ class SharedMemoryStore:
             True if deletion was successful, False otherwise.
         """
         try:
-            with connect_sqlite(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 rows_affected = 0
 
                 # Case 1: Delete specific record
@@ -349,7 +349,7 @@ class SharedMemoryStore:
         """
         current_time = datetime.now(UTC)
 
-        with connect_sqlite(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute(
                 """

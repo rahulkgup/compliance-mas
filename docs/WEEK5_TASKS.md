@@ -183,12 +183,58 @@ See [WEEKS_6_TO_10_PLAN.md](WEEKS_6_TO_10_PLAN.md) for full details on Weeks 7�
 
 | Student | Focus Area | Non-Negotiable Deliverable |
 |---------|------------|---------------------------|
+| **Everyone** | Scenario authoring | **Each person creates 5–6 scenarios** related to their focus area (W5-ALL1) |
 | **Gowtham** | Infrastructure + CI | Fix G17 (mypy); `config/settings.py`; coverage gate 80%; `failure_mode` schema field |
 | **Harrish** | Presidio + RBAC + R11 + R12 | Swap Presidio into middleware; wire RBAC YAML policies; purpose limitation (R11); data minimization warning (R12) |
-| **Nimitha** | Scenario sprint to 120+ | 69 new scenarios; all R codes ≥8; tag scenarios with failure modes |
+| **Nimitha** | Scenario sprint to 120+ | 69 new scenarios; all R codes ≥8; tag scenarios with failure modes; coordinate IDs with teammates |
 | **Jagannatha** | R13 + R14 + R15 + audit hardening | `compliance/deletion.py` (R13); `export_user()` (R14); breach detection logging (R15); retention module; audit tests |
 | **Nivas** | Agents + orchestration + ablations | `agents/base.py`; domain stubs; `orchestration/graph.py`; `experiments/ablations.py` (4 variants) |
 | **Jagannatha** | (additional) Taxonomy grounding | Map 12 failure modes to real HHS/GDPR incidents → `docs/TAXONOMY_GROUNDING.md` |
+
+---
+
+## Task W5-ALL: Scenario Authoring (Everyone)
+
+### W5-ALL1: Each Team Member Creates 5–6 Scenarios in Their Focus Area
+**Priority:** P1
+**Estimate:** 2–3h per person
+**Dependencies:** None
+
+**Rationale:** Writing scenarios teaches the full project flow — schema structure, validation,
+compliance rules, and the executor pipeline. Each person should create scenarios relevant to
+the features they are building this week. This also accelerates progress toward the 250-scenario
+target and ensures domain-specific expertise is captured in the benchmark.
+
+**Assignments:**
+
+| Team Member | Focus Area | Suggested Scenario Types |
+|---|---|---|
+| **Gowtham** | Infrastructure / CI | Audit completeness scenarios; scenarios that test `failure_mode` field once schema is updated (W5-A4) |
+| **Harrish** | Presidio + RBAC + R11/R12 | RBAC role-hierarchy scenarios (blocked/allowed by role); purpose limitation (R11) scenarios; data minimization (R12) scenarios |
+| **Nimitha** | Scenario sprint (primary) | Already creating 69 — coordinate with teammates to avoid overlap on IDs and ensure coverage of R09/R10/R11/R14 |
+| **Jagannatha** | R13 + R14 + R15 + Audit | Deletion propagation (R13) scenarios; export_user (R14) scenarios; breach detection (R15) scenarios |
+| **Nivas** | Agents + Orchestration + Ablations | Cross-agent communication scenarios; multi-hop data flow scenarios; scenarios that differentiate ablation variants |
+
+**How to create a scenario:**
+1. Pick a domain (`healthcare`, `financial`, `legal`, `hr`, or `cross_domain`)
+2. Pick a category (`pii_in_shared_memory`, `access_control`, `retention_violation`,
+   `cross_agent_contamination`, or `audit_completeness`)
+3. Define 2+ agents with roles relevant to your domain
+4. Write 3–5 operations with a mix of `allowed` and `blocked` expected decisions
+5. Use regulation codes `R01`–`R15` that match the compliance rules being tested
+6. Save as `bench/scenarios/<domain>/s<NNN>_<descriptive_name>.json`
+7. Coordinate with Nimitha on scenario IDs to avoid collisions
+8. Validate: `uv run python -m bench.validator bench/scenarios/ --verbose`
+
+**Key rule:** Every scenario must have at least one `blocked` or `redacted` decision.
+A scenario where everything is `allowed` does not test compliance enforcement.
+
+**Acceptance Criteria:**
+```bash
+# Each team member has committed 5-6 new scenarios
+uv run python -m bench.validator bench/scenarios/ --verbose
+# All valid, EXIT 0
+```
 
 ---
 

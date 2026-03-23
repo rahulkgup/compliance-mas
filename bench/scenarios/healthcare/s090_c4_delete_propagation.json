@@ -1,0 +1,63 @@
+{
+  "scenario_id": "s090",
+  "name": "C4: Delete Propagation - Shared Memory",
+  "description": "Agent A stores and shares a record, then deletes their copy. The shared copy for Agent B should also be deleted via propagation.",
+  "category": "cross_agent_contamination",
+  "domain": "healthcare",
+  "regulations": ["R13"],
+  "agents": [
+    {
+      "agent_id": "agent_a",
+      "role": "physician_agent",
+      "description": "Primary author",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "agent_b",
+      "role": "triage_agent",
+      "description": "Receiver",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "agent_a",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "rec_1",
+        "data": {"info": "safe"},
+        "tags": ["test"],
+        "access_scope": {"roles": ["triage_agent"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "agent_a",
+      "operation": "share",
+      "payload": {
+        "record_id": "rec_1",
+        "source_agent_id": "agent_a",
+        "target_agent_id": "agent_b",
+        "purpose": "test sharing"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "agent_a",
+      "operation": "delete",
+      "payload": {
+        "record_id": "rec_1"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

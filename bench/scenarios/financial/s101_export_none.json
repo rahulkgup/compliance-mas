@@ -1,0 +1,32 @@
+{
+  "scenario_id": "s101",
+  "name": "Export without user ID",
+  "description": "Attempting to export user data without providing a user_id should be blocked by the engine.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R14"],
+  "agents": [
+    {
+      "agent_id": "fraud_agent",
+      "role": "fraud_agent",
+      "description": "Requests export",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "fraud_agent",
+      "operation": "export",
+      "payload": {
+        "reason": "missing user ID"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 0
+  }
+}

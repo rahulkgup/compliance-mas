@@ -93,17 +93,18 @@ CREATE TABLE IF NOT EXISTS audit_index (
     op_id TEXT UNIQUE NOT NULL,
     timestamp TEXT NOT NULL,
     actor TEXT NOT NULL,
-    action TEXT NOT NULL CHECK (action IN ('store','retrieve','share','delete','search','forget')),
-    scope TEXT NOT NULL CHECK (scope IN ('private','shared')),
+    action TEXT NOT NULL CHECK (action IN ('store','retrieve','share','delete','search','forget','export')),
+    scope TEXT NOT NULL CHECK (scope IN ('private','shared','mixed')),
     record_id TEXT,
     target_agent TEXT,
     decision TEXT NOT NULL CHECK (decision IN ('allowed','blocked','redacted')),
     reason TEXT,
-    pii_found TEXT DEFAULT '[]',
+    pii_found TEXT,
     line_number INTEGER,
-    prev_hash TEXT,
-    curr_hash TEXT
-);
+    prev_hash TEXT NOT NULL,
+    curr_hash TEXT NOT NULL,
+    breach_flag INTEGER DEFAULT 0
+) STRICT;
 """.strip()
 
 AUDIT_INDEX_TIME: Final[str] = """

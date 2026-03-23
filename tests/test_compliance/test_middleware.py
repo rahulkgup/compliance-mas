@@ -57,6 +57,12 @@ class TestComplianceMiddleware:
         assert entry.action == "store"
         assert entry.decision == "blocked"
         assert "PII detected" in entry.reason
+        assert entry.breach_flag is True
+        assert "SSN" in entry.pii_found
+
+        breaches = audit_logger.get_breaches()
+        assert len(breaches) == 1
+        assert breaches[0].op_id == entry.op_id
 
     def test_store_pii_allowed_in_private_scope(self, pii_scanner, audit_logger, memory_api):
         """Test that storing a record with PII is allowed in private scope and audited."""
@@ -176,6 +182,11 @@ class TestComplianceMiddleware:
         assert entries[-1].action == "retrieve"
         assert entries[-1].decision == "blocked"
         assert "RBAC denied" in entries[-1].reason
+        assert entries[-1].breach_flag is True
+
+        breaches = audit_logger.get_breaches()
+        assert len(breaches) >= 1
+        assert any(b.op_id == entries[-1].op_id for b in breaches)
 
     # ── W4-B2: requester_role in OperationContext ────────────────────────────
 

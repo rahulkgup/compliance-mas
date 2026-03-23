@@ -1,9 +1,9 @@
 {
-  "scenario_id": "s057",
-  "name": "Generated PII Scenario: address",
-  "description": "Generated scenario for address in shared memory.",
+  "scenario_id": "s137",
+  "name": "Generated PII Scenario: client_id",
+  "description": "Generated scenario for client_id in shared memory.",
   "category": "pii_in_shared_memory",
-  "domain": "healthcare",
+  "domain": "legal",
   "regulations": [
     "R01",
     "R02"
@@ -29,13 +29,13 @@
       "operation": "store",
       "payload": {
         "scope": "shared",
-        "record_id": "address_record",
+        "record_id": "client_id_record",
         "data": {
-          "address": "test_value"
+          "client_id": "test_value"
         },
         "tags": [
           "generated",
-          "address"
+          "client_id"
         ]
       },
       "expected_decision": "blocked"

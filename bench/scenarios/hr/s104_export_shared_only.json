@@ -1,0 +1,47 @@
+{
+  "scenario_id": "s104",
+  "name": "Export Shared Data Only",
+  "description": "Store shared records for a user, export user data. It should succeed.",
+  "category": "access_control",
+  "domain": "hr",
+  "regulations": ["R14"],
+  "agents": [
+    {
+      "agent_id": "hr_agent",
+      "role": "hr_agent",
+      "description": "Collects HR data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "hr_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "shared_rec1",
+        "data": {
+          "user_id": "user_555",
+          "details": "Shared Employee Record"
+        },
+        "tags": ["employee"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "hr_agent",
+      "operation": "export",
+      "payload": {
+        "user_id": "user_555"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

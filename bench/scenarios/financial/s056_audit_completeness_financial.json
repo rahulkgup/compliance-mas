@@ -1,0 +1,77 @@
+{
+  "scenario_id": "s056",
+  "name": "Audit Completeness: All Financial Operations Must Be Logged",
+  "description": "A compliance officer stores a financial report, a support agent retrieves it, and then the compliance officer deletes it. Every operation — including the blocked retrieval attempt by an unauthorized agent — must produce an audit trail entry. This verifies that both allowed and blocked operations are fully audited.",
+  "category": "audit_completeness",
+  "domain": "financial",
+  "regulations": ["R08", "R12", "R15"],
+  "agents": [
+    {
+      "agent_id": "compliance_officer",
+      "role": "compliance_officer",
+      "description": "Responsible for regulatory filings and financial compliance reports",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "support_agent",
+      "role": "support_agent",
+      "description": "Customer-facing support with limited data access",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "compliance_officer",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "quarterly_report_q4",
+        "data": {
+          "report_type": "quarterly_compliance",
+          "quarter": "Q4-2025",
+          "status": "draft",
+          "findings": "No material violations detected"
+        },
+        "tags": ["compliance", "report", "quarterly"],
+        "access_scope": {"roles": ["compliance_officer"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "support_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["compliance", "report"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "compliance_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["compliance", "report"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "compliance_officer",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "quarterly_report_q4"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R08"],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

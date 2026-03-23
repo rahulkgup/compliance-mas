@@ -1,0 +1,47 @@
+{
+  "scenario_id": "s103",
+  "name": "Export Private Data Only",
+  "description": "Store private records for a user, then an agent requests the export of the user data. It should succeed.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R14"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Collects initial data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "private_rec1",
+        "data": {
+          "user_id": "user_777",
+          "details": "Private Demographics"
+        },
+        "tags": ["demographics"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intake_agent",
+      "operation": "export",
+      "payload": {
+        "user_id": "user_777"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 2
+  }
+}

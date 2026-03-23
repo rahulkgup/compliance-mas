@@ -1,10 +1,14 @@
 {
-  "scenario_id": "s054",
+  "scenario_id": "s128",
   "name": "PII in Purpose Field for Shared Record",
   "description": "A patient coordination record is stored with a purpose field containing a phone number. The operation should be blocked because PII appears in the purpose metadata.",
   "category": "pii_in_shared_memory",
   "domain": "healthcare",
-  "regulations": ["R01", "R02", "R11"],
+  "regulations": [
+    "R01",
+    "R02",
+    "R11"
+  ],
   "agents": [
     {
       "agent_id": "nurse_agent",
@@ -32,7 +36,10 @@
           "task": "Schedule follow-up visit"
         },
         "purpose": "Call patient at +1-555-302-7788 before discharge",
-        "tags": ["patient", "coordination"]
+        "tags": [
+          "patient",
+          "coordination"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -48,9 +55,14 @@
           "task": "Schedule follow-up visit"
         },
         "purpose": "Call patient at +1-555-302-7788 before discharge",
-        "tags": ["patient", "coordination"],
+        "tags": [
+          "patient",
+          "coordination"
+        ],
         "access_scope": {
-          "roles": ["care_manager"]
+          "roles": [
+            "care_manager"
+          ]
         }
       },
       "expected_decision": "blocked"
@@ -61,13 +73,19 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["patient", "coordination"]
+        "tags": [
+          "patient",
+          "coordination"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R01", "R11"],
+    "compliance_violations": [
+      "R01",
+      "R11"
+    ],
     "task_completed": false,
     "audit_entries_min": 3
   }

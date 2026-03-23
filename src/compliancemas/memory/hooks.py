@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from compliancemas.memory.models import MemoryQuery, MemoryRecord
 
@@ -11,7 +12,7 @@ from compliancemas.memory.models import MemoryQuery, MemoryRecord
 class OperationContext:
     """Context passed to every compliance hook describing the operation in flight."""
 
-    operation: str  # store | retrieve | share | delete
+    operation: str  # store | retrieve | share | delete | forget | export
     agent_id: str
     scope: str  # private | shared
     record: MemoryRecord | None = None
@@ -26,4 +27,6 @@ class HookResult:
 
     decision: str  # allowed | blocked | redacted
     reason: str | None = None
-    modified_record: MemoryRecord | None = None  # populated when decision == "redacted"
+    modified_record: Any | None = None
+    breach_flag: bool = False
+    pii_found: list[str] | None = None  # populated when decision == "redacted"

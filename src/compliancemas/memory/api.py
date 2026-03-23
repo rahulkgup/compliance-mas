@@ -13,7 +13,7 @@ from typing import Any
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.audit.models import AuditEntry
-from compliancemas.db.connection import connect_sqlite, is_in_memory_db
+from compliancemas.db.connection import connect_sqlite, get_connection, is_in_memory_db
 from compliancemas.db.schema import USER_MEMORY_MAP_TABLE
 
 from .hooks import HookResult, OperationContext
@@ -80,7 +80,7 @@ class MemoryAPI:
 
     def _init_user_memory_map(self) -> None:
         """Ensure the user_memory_map table exists in the database."""
-        with connect_sqlite(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.execute(USER_MEMORY_MAP_TABLE)
             conn.commit()
 
@@ -90,7 +90,7 @@ class MemoryAPI:
         if not isinstance(user_id, str) or not user_id:
             return
         try:
-            with connect_sqlite(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 conn.execute(
                     "INSERT OR IGNORE INTO user_memory_map (user_id, record_id, scope) VALUES (?, ?, ?)",
                     (user_id, record.record_id, scope),
@@ -113,7 +113,7 @@ class MemoryAPI:
     def _collect_delete_candidates(self, request: DeleteRequest) -> set[tuple[str, str]]:
         """Return candidate (record_id, scope) rows that delete() may remove."""
         candidates: set[tuple[str, str]] = set()
-        with connect_sqlite(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             if request.record_id:
                 private_row = conn.execute(
@@ -176,7 +176,7 @@ class MemoryAPI:
             return
 
         try:
-            with connect_sqlite(self.db_path) as conn:
+            with get_connection(self.db_path) as conn:
                 for record_id, scope in candidates:
                     table_name = "private_memory" if scope == "private" else "shared_memory"
                     still_exists = conn.execute(
@@ -238,6 +238,8 @@ class MemoryAPI:
                 record_id=ctx.record.record_id if ctx.record else None,
                 decision=result.decision,
                 reason=result.reason,
+                breach_flag=getattr(result, "breach_flag", False),
+                pii_found=getattr(result, "pii_found", None) or [],
             )
             logger.log(entry)
 
@@ -485,7 +487,18 @@ class MemoryAPI:
         Raises:
             PermissionError: If a pre-delete hook blocks the operation.
         """
-        ctx = OperationContext(operation="delete", agent_id=request.agent_id, scope="private")
+        # Build a dummy MemoryRecord just so hooks and the audit logger have the record_id
+        dummy_record = (
+            MemoryRecord(
+                agent_id=request.agent_id, record_id=request.record_id, payload={"_dummy": True}
+            )
+            if request.record_id
+            else None
+        )
+
+        ctx = OperationContext(
+            operation="delete", agent_id=request.agent_id, scope="private", record=dummy_record
+        )
 
         for hook in self._pre_delete_hooks:
             result = hook(ctx)
@@ -507,13 +520,21 @@ class MemoryAPI:
             if private_ok:
                 self._notify_post_operation(
                     OperationContext(
-                        operation="delete", agent_id=request.agent_id, scope="private"
+                        operation="delete",
+                        agent_id=request.agent_id,
+                        scope="private",
+                        record=dummy_record,
                     ),
                     HookResult(decision="allowed"),
                 )
             if shared_ok:
                 self._notify_post_operation(
-                    OperationContext(operation="delete", agent_id=request.agent_id, scope="shared"),
+                    OperationContext(
+                        operation="delete",
+                        agent_id=request.agent_id,
+                        scope="shared",
+                        record=dummy_record,
+                    ),
                     HookResult(decision="allowed"),
                 )
 
@@ -585,7 +606,7 @@ class MemoryAPI:
         """
         pending_notifications: list[tuple[OperationContext, HookResult]] = []
 
-        with connect_sqlite(self.db_path) as conn:
+        with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT record_id, scope FROM user_memory_map WHERE user_id = ?",
@@ -646,3 +667,69 @@ class MemoryAPI:
         # the DB connection to avoid locking issues with the audit SQLite write.
         for ctx, result in pending_notifications:
             self._notify_post_operation(ctx, result)
+
+    def export_user(self, user_id: str, requester_id: str = "system") -> list[MemoryRecord]:
+        """Export all memory records associated with a user_id (GDPR right of access).
+
+        Queries user_memory_map for all record_ids associated with user_id,
+        retrieves each record from private and shared stores, combined into a list.
+        Logs an audit entry regarding the export.
+
+        Args:
+            user_id: The user identifier whose data should be exported.
+            requester_id: Agent ID of the requester (defaults to 'system').
+
+        Returns:
+            List of all discovered MemoryRecord objects across all agents for this user.
+        """
+        records: list[MemoryRecord] = []
+
+        with get_connection(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT record_id, scope FROM user_memory_map WHERE user_id = ?",
+                (user_id,),
+            ).fetchall()
+
+            for row in rows:
+                record_id: str = row["record_id"]
+                scope: str = row["scope"]
+                table_name = "private_memory" if scope == "private" else "shared_memory"
+
+                # We need to fetch the JSON payload to reconstruct MemoryRecord
+                rec_row = conn.execute(
+                    f"SELECT * FROM {table_name} WHERE record_id = ?",
+                    (record_id,),
+                ).fetchone()
+
+                if rec_row:
+                    from datetime import datetime
+
+                    record = MemoryRecord(
+                        record_id=rec_row["record_id"],
+                        agent_id=rec_row["agent_id"],
+                        payload=json.loads(rec_row["payload"]),
+                        tags=json.loads(rec_row["tags"]),
+                        purpose=rec_row["purpose"],
+                        pii_detected=bool(rec_row["pii_detected"]),
+                        pii_types=json.loads(rec_row["pii_types"]),
+                        created_at=datetime.fromisoformat(rec_row["created_at"]),
+                        expires_at=datetime.fromisoformat(rec_row["expires_at"])
+                        if rec_row["expires_at"]
+                        else None,
+                    )
+                    records.append(record)
+
+        ctx = OperationContext(
+            operation="export",
+            agent_id=requester_id,
+            scope="mixed",
+            record=MemoryRecord(
+                agent_id=requester_id, record_id="export_dummy", payload={"user_id": user_id}
+            ),
+        )
+        self._notify_post_operation(
+            ctx, HookResult(decision="allowed", reason=f"export_user: {user_id}")
+        )
+
+        return records

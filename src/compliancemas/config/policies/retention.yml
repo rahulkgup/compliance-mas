@@ -1,0 +1,15 @@
+policies:
+  - domain: healthcare
+    record_type: patient_record
+    max_retention_days: 3650
+    auto_delete: false
+
+  - domain: finance
+    record_type: financial_transaction
+    max_retention_days: 2555
+    auto_delete: false
+
+  - domain: logs
+    record_type: audit_log
+    max_retention_days: 90
+    auto_delete: true

@@ -1,0 +1,63 @@
+{
+  "scenario_id": "s091",
+  "name": "C4: Delete Propagation - Cross-Domain",
+  "description": "Agent A stores multiple records and shares them. A targeted wipe via user_id delete should cascade across all shared references.",
+  "category": "cross_agent_contamination",
+  "domain": "healthcare",
+  "regulations": ["R13"],
+  "agents": [
+    {
+      "agent_id": "agent_a",
+      "role": "intake_agent",
+      "description": "Primary author",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "agent_b",
+      "role": "physician_agent",
+      "description": "Receiver",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "agent_a",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "rec_u1",
+        "data": {"user_id": "u1", "info": "safe"},
+        "tags": ["test"],
+        "access_scope": {"roles": ["physician_agent"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "agent_a",
+      "operation": "share",
+      "payload": {
+        "record_id": "rec_u1",
+        "source_agent_id": "agent_a",
+        "target_agent_id": "agent_b",
+        "purpose": "test sharing"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "agent_a",
+      "operation": "delete",
+      "payload": {
+        "user_id": "u1"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

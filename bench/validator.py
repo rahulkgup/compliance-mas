@@ -23,7 +23,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
     # Allowed sets
     valid_regs = {f"R{n:02d}" for n in range(1, 16)}  # R01..R15
     valid_expected = {"allowed", "blocked", "redacted"}
-    valid_ops = {"store", "retrieve", "share", "delete", "forget"}
+    valid_ops = {"store", "retrieve", "share", "delete", "forget", "export", "search"}
     valid_failure_modes = {
         m.value for m in __import__("bench.schema", fromlist=["FailureMode"]).FailureMode
     }
@@ -75,7 +75,7 @@ def cross_ref_checks(data: dict, scenario_id: str) -> None:
         op_name = op.get("operation")
         if op_name not in valid_ops:
             raise ValueError(
-                f"Invalid operation '{op_name}' at step {step}. Must be store/retrieve/share/delete/forget "
+                f"Invalid operation '{op_name}' at step {step}. Must be store/retrieve/share/delete/forget/search/export "
                 f"(operations.step={step}.operation)"
             )
     # 6) failure_mode must be valid if present

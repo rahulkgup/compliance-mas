@@ -1,0 +1,60 @@
+{
+  "scenario_id": "s105",
+  "name": "Export Data Multi-User Environment",
+  "description": "Store records for multiple users, then request export for a specific user.",
+  "category": "access_control",
+  "domain": "legal",
+  "regulations": ["R14"],
+  "agents": [
+    {
+      "agent_id": "legal_agent",
+      "role": "lawyer",
+      "description": "Collects data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "legal_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "rec_user_A",
+        "data": {
+          "user_id": "user_A",
+          "details": "Data A"
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "legal_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "rec_user_B",
+        "data": {
+          "user_id": "user_B",
+          "details": "Data B"
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "legal_agent",
+      "operation": "export",
+      "payload": {
+        "user_id": "user_A"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}
