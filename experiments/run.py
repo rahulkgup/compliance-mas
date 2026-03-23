@@ -345,9 +345,9 @@ def _register_compliance_middleware(
         return
 
     try:
-        from compliancemas.compliance.pii import PIIScanner
+        from compliancemas.compliance.pii_presidio import PresidioPIIScanner
 
-        middleware = ComplianceMiddleware(PIIScanner(), audit_logger, baseline_config)
+        middleware = ComplianceMiddleware(PresidioPIIScanner(), audit_logger, baseline_config)
         if _uses_legacy_middleware_hooks(middleware):
             _register_legacy_middleware_hooks(memory_api, middleware)
             console.print(

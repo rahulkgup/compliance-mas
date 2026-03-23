@@ -67,9 +67,9 @@ class PrivateMemoryStore:
                 conn.execute(
                     """
                     INSERT INTO private_memory (
-                        record_id, agent_id, payload, tags, purpose,
+                        record_id, agent_id, payload, tags, purpose, allowed_purposes,
                         pii_detected, pii_types, created_at, expires_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                     (
                         record.record_id,
@@ -77,6 +77,7 @@ class PrivateMemoryStore:
                         json.dumps(record.payload),
                         json.dumps(record.tags),
                         record.purpose,
+                        json.dumps(record.allowed_purposes),
                         int(record.pii_detected),
                         json.dumps(record.pii_types),
                         record.created_at.isoformat(),
@@ -140,12 +141,16 @@ class PrivateMemoryStore:
             if query.tags and not any(tag in tags for tag in query.tags):
                 continue
 
+            allowed_purposes = (
+                json.loads(row["allowed_purposes"]) if row["allowed_purposes"] else []
+            )
             record = MemoryRecord(
                 record_id=row["record_id"],
                 agent_id=row["agent_id"],
                 payload=payload,
                 tags=tags,
                 purpose=row["purpose"],
+                allowed_purposes=allowed_purposes,
                 pii_detected=bool(row["pii_detected"]),
                 pii_types=pii_types,
                 created_at=created_at,

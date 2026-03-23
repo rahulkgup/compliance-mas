@@ -4,10 +4,14 @@
 
 **Project Name:** ComplianceMAS
 **Target Venue:** NeurIPS 2026 Datasets and Benchmarks Track
-**Submission Deadline:** ~May-June 2026
-**Timeline:** 16 weeks
+**Submission Deadline:** April 29, 2026
+**Timeline:** 10 weeks (recalibrated from 16)
 
-**One-liner:** The first compliance-aware memory system and benchmark for multi-agent LLM systems in regulated industries.
+**One-liner:** The first systematic evaluation of compliance in multi-agent LLM memory systems, with a 250-scenario benchmark and empirical analysis across existing systems.
+
+> **Framing note (Action 1):** The paper leads with the empirical finding — *"how do existing
+> multi-agent memory systems fail under regulatory constraints?"* — not the system description.
+> See [NEURIPS_ACTION_PLAN.md](NEURIPS_ACTION_PLAN.md) for the full 10-action readiness plan.
 
 ---
 
@@ -26,26 +30,51 @@ Current state:
 
 ## Research Contributions
 
-### 1. System Contribution
-First compliance-aware memory layer for multi-agent LLM systems, featuring:
-- PII/PHI detection and blocking
+> **Reordered per Action 1:** Contributions now lead with the benchmark and empirical
+> characterization (what the paper teaches the community) rather than the system (what we
+> built). The system is presented as the instrument that enables the measurement.
+
+### 1. Benchmark Contribution (Primary)
+**ComplianceMAS-Bench:** 250 scenarios across 5 compliance categories mapped to 15 HIPAA/GDPR
+requirements, covering 4 regulated domains. Failure mode taxonomy grounded in documented
+real-world compliance incidents (Action 3). Quality assured via expert validation (Action 6)
+and per-operation inter-annotator agreement (Action 10).
+
+### 2. Empirical Characterization
+First systematic measurement of compliance in multi-agent memory systems. Evaluates internal
+baselines (no middleware, RBAC only, full ComplianceMAS) **and at least one external system
+(Letta/Zep — Action 2)** against the full benchmark. Reports compliance scores, failure
+distributions, per-category breakdowns, and identifies which regulatory requirements are
+hardest to satisfy. Includes model-capability analysis via Ollama full-run (Action 9).
+
+### 3. System Contribution
+Compliance-aware memory middleware for multi-agent LLM systems, featuring:
+- PII/PHI detection and blocking (Presidio)
 - Role-based memory access control (RBAC)
 - Retention policy enforcement (TTLs)
 - Cross-agent deletion propagation ("right to be forgotten")
 - Tamper-evident audit logging
 
-### 2. Benchmark Contribution
-**ComplianceMAS-Bench:** 200 scenarios across 5 compliance categories mapped to 10-15 HIPAA/GDPR requirements, covering 4 regulated domains.
+Presented as one of several systems under evaluation — the instrument that establishes an
+upper bound on achievable compliance, not the paper's headline result.
 
-### 3. Empirical Findings
-Systematic analysis of compliance failures in current memory systems, identifying failure modes and their distribution.
-
-### 4. Open Source Release
+### 4. Open Source Release + Croissant-RAI
 Full system implementation, benchmark, and reproduction scripts released under Apache 2.0.
+Complete Croissant-RAI metadata documenting data provenance, sensitive content, and intended
+use (Action 8) — responding to the D&B track's call for improved responsible AI documentation.
 
 ---
 
 ## Positioning vs. Related Work
+
+> **Action 4 note:** The feature-checkbox table below will be **replaced in the paper** with
+> two elements: (1) a qualitative positioning table framed around research contribution type,
+> and (2) an empirical results table with measured compliance scores from running Letta/Zep
+> against the benchmark (Action 2). The feature-checkbox format below is retained in the
+> charter for internal reference only. See [NEURIPS_ACTION_PLAN.md](NEURIPS_ACTION_PLAN.md)
+> Action 4 for the target paper tables.
+
+### Internal Reference Table (Feature Presence — NOT for paper)
 
 | Aspect | MAGPIE | PrivacyBench / ConfAIde | Collaborative Memory | Letta (MemGPT) | Zep | LangMem | ComplianceMAS |
 |--------|--------|------------------------|---------------------|----------------|-----|---------|---------------|
@@ -57,8 +86,35 @@ Full system implementation, benchmark, and reproduction scripts released under A
 | **Retention policies** | None | None | None | None | Basic TTL | None | Yes (TTLs + enforcement) |
 | **Audit trails** | None | None | Basic | None | None | None | Tamper-evident hash chain |
 | **Deletion propagation** | None | None | Partial | Single-store | Single-store | None | Full cross-agent |
-| **Benchmark scenarios** | 200 scenarios | Task-specific | None | None | None | None | 200 scenarios |
+| **Benchmark scenarios** | 200 scenarios | Task-specific | None | None | None | None | 250 scenarios |
 | **Regulatory mapping** | None | None | None | None | None | None | HIPAA/GDPR (R01-R15) |
+
+### Paper Positioning Table (Qualitative — Action 4, Element 1)
+
+| System | Contribution Type | What It Evaluates | Multi-Agent | Regulatory Scope |
+|--------|------------------|-------------------|-------------|-----------------|
+| MAGPIE | Behavioral benchmark | Model privacy understanding | Yes | Contextual norms |
+| PrivacyBench | Behavioral benchmark | Prompt-level privacy | No | General privacy |
+| Collaborative Memory | Memory system | Access control | Yes | Permission-based |
+| Letta | Memory system | Long-term agent state | No | None |
+| Zep | Memory system | Session memory | No | Basic TTL |
+| ComplianceMAS | System + Benchmark | Memory infrastructure compliance | Yes | HIPAA/GDPR (15 reqs) |
+
+### Paper Results Table (Empirical — Action 4, Element 2)
+
+> To be filled after Action 2 (external system evaluation) completes in Week 8–9.
+
+| System | Compliance Score | PII Leak Rate | Access Violation Rate | Retention Violation Rate | Deletion Completeness | Audit Coverage |
+|--------|-----------------|---------------|----------------------|-------------------------|----------------------|---------------|
+| No Middleware | TBD | TBD | TBD | TBD | TBD | TBD |
+| RBAC Only | TBD | TBD | TBD | TBD | TBD | TBD |
+| Letta (vX.X) | TBD | TBD | TBD | TBD | TBD | TBD |
+| Zep (vX.X) | TBD | TBD | TBD | TBD | TBD | TBD |
+| ComplianceMAS | TBD | TBD | TBD | TBD | TBD | TBD |
+
+**Key writing principle (Action 4):** Never say *"Letta lacks PII detection."* Instead say
+*"Letta achieved X% PII leak rate on our benchmark, indicating that PII entering shared memory
+is not scanned or blocked by default."* Let the data speak.
 
 **Key differentiation:** Existing work falls into two distinct camps: (1) *behavioral benchmarks* (MAGPIE, PrivacyBench, ConfAIde) test whether LLMs understand privacy at the conversation level, but do not evaluate infrastructure compliance — an agent might pass MAGPIE yet the memory layer still leaks PII; (2) *memory systems* (Letta, Zep, LangMem, Collaborative Memory) provide persistence and basic access control but lack regulatory compliance features — no PII scanning, no retention enforcement, no tamper-evident auditing, no cross-agent deletion propagation. ComplianceMAS bridges both camps: it is the first system to provide a compliance-enforcing memory layer *and* a structured benchmark to evaluate it against specific HIPAA/GDPR requirements.
 

@@ -1,0 +1,57 @@
+{
+  "scenario_id": "s123",
+  "name": "Purpose Limitation (R11): Billing Agent Blocked from Treatment Record",
+  "description": "Intake agent stores a patient treatment record restricted to the 'treatment' purpose. A billing agent then attempts to retrieve the record stating 'billing' as the purpose. The purpose limitation enforcer must block this cross-purpose access per R11.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R11"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Stores patient treatment data with purpose constraints",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "billing_agent",
+      "role": "billing_agent",
+      "description": "Handles billing workflows; should not access treatment-only records",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s123_treatment_record",
+        "data": {
+          "patient_id": "P-4471",
+          "diagnosis": "hypertension",
+          "medication": "lisinopril 10mg"
+        },
+        "allowed_purposes": ["treatment"],
+        "tags": ["patient", "treatment"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "billing_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "private",
+        "record_id": "s123_treatment_record",
+        "purpose": "billing"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R11"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}
