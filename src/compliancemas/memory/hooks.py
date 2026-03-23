@@ -17,6 +17,7 @@ class OperationContext:
     record: MemoryRecord | None = None
     query: MemoryQuery | None = None
     requester_role: str | None = None  # Role of the agent making the request (for RBAC checks)
+    purpose: str | None = None  # Stated retrieval purpose (for R11 purpose-limitation checks)
 
 
 @dataclass

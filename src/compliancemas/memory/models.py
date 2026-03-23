@@ -14,6 +14,7 @@ class MemoryRecord(BaseModel):
     payload: dict[str, Any] = Field(min_length=1)
     tags: list[str] = Field(default_factory=list)
     purpose: str | None = None
+    allowed_purposes: list[str] = Field(default_factory=list)
     pii_detected: bool = False
     pii_types: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

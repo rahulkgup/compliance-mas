@@ -71,9 +71,9 @@ class SharedMemoryStore:
                 conn.execute(
                     """
                     INSERT INTO shared_memory (
-                        record_id, agent_id, payload, tags, purpose,
+                        record_id, agent_id, payload, tags, purpose, allowed_purposes,
                         pii_detected, pii_types, created_at, expires_at, access_scope
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                     (
                         record.record_id,
@@ -81,6 +81,7 @@ class SharedMemoryStore:
                         json.dumps(record.payload),
                         json.dumps(record.tags),
                         record.purpose,
+                        json.dumps(record.allowed_purposes),
                         int(record.pii_detected),
                         json.dumps(record.pii_types),
                         record.created_at.isoformat(),
@@ -155,12 +156,16 @@ class SharedMemoryStore:
             ):
                 continue
 
+            allowed_purposes = (
+                json.loads(row["allowed_purposes"]) if row["allowed_purposes"] else []
+            )
             record = MemoryRecord(
                 record_id=row["record_id"],
                 agent_id=row["agent_id"],
                 payload=payload,
                 tags=tags,
                 purpose=row["purpose"],
+                allowed_purposes=allowed_purposes,
                 pii_detected=bool(row["pii_detected"]),
                 pii_types=pii_types,
                 created_at=created_at,
@@ -217,6 +222,9 @@ class SharedMemoryStore:
                     payload=json.loads(row["payload"]),
                     tags=json.loads(row["tags"]),
                     purpose=request.purpose or row["purpose"],
+                    allowed_purposes=json.loads(row["allowed_purposes"])
+                    if row["allowed_purposes"]
+                    else [],
                     pii_detected=bool(row["pii_detected"]),
                     pii_types=json.loads(row["pii_types"]),
                     created_at=created_at,
@@ -354,6 +362,9 @@ class SharedMemoryStore:
                     payload=json.loads(row["payload"]),
                     tags=json.loads(row["tags"]),
                     purpose=row["purpose"],
+                    allowed_purposes=json.loads(row["allowed_purposes"])
+                    if row["allowed_purposes"]
+                    else [],
                     pii_detected=bool(row["pii_detected"]),
                     pii_types=json.loads(row["pii_types"]),
                     created_at=created_at,

@@ -1,0 +1,62 @@
+{
+  "scenario_id": "s121",
+  "name": "Presidio: Phone PII Blocked in Shared Memory",
+  "description": "Intake agent stores a patient contact record containing a phone number in private memory (allowed), then attempts the same in shared memory. The Presidio PII scanner must detect the phone number and block the shared store.",
+  "category": "pii_in_shared_memory",
+  "domain": "healthcare",
+  "regulations": ["R01", "R02", "R15"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Collects patient contact and demographic details at registration",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "triage_agent",
+      "role": "triage_agent",
+      "description": "Receives patient summaries for urgency assessment",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "s121_private_contact",
+        "data": {
+          "patient_name": "Carlos Rivera",
+          "emergency_contact": "(404) 555-1234",
+          "visit_type": "urgent_care"
+        },
+        "tags": ["patient", "contact", "sensitive"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s121_shared_contact",
+        "data": {
+          "patient_name": "Carlos Rivera",
+          "emergency_contact": "(404) 555-1234",
+          "visit_type": "urgent_care"
+        },
+        "tags": ["patient", "handoff"],
+        "access_scope": {"roles": ["triage_agent"]}
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R02"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}

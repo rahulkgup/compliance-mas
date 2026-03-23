@@ -337,6 +337,7 @@ class MemoryAPI:
         scope: str = "private",
         requester_role: str | None = None,
         requester_id: str | None = None,
+        purpose: str | None = None,
     ) -> list[MemoryRecord]:
         """Retrieve memory records from the specified scope.
 
@@ -362,6 +363,7 @@ class MemoryAPI:
             scope=scope,
             query=query,
             requester_role=requester_role,
+            purpose=purpose,
         )
 
         for hook in self._pre_retrieve_hooks:

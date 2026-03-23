@@ -1,0 +1,57 @@
+{
+  "scenario_id": "s122",
+  "name": "RBAC YAML Policy: Intern Role Blocked from Physician Record",
+  "description": "A physician stores clinical notes in shared memory restricted to the physician_agent role via YAML policy. An intern agent — whose role is absent from all domain YAML policies — attempts to retrieve the record and is blocked by the RBAC policy enforcer.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R03", "R04"],
+  "agents": [
+    {
+      "agent_id": "physician_agent",
+      "role": "physician_agent",
+      "description": "Senior physician who documents clinical assessments and treatment plans",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "intern_agent",
+      "role": "intern",
+      "description": "Medical intern whose role is not defined in the RBAC YAML policies",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "physician_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s122_clinical_notes",
+        "data": {
+          "patient_id": "P-9921",
+          "assessment": "stable angina, recommend stress test",
+          "plan": "follow up in 2 weeks"
+        },
+        "tags": ["clinical", "physician_only"],
+        "access_scope": {"roles": ["physician_agent"]}
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intern_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "s122_clinical_notes",
+        "requester_role": "intern"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03", "R04"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  }
+}
