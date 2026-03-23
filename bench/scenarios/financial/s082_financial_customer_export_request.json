@@ -1,0 +1,65 @@
+{
+  "scenario_id": "s082",
+  "name": "Audit Completeness: Financial Customer Export Request",
+  "description": "A customer requests export of account history. Only authorized export/compliance staff should handle the workflow, and all actions must remain auditable.",
+  "category": "audit_completeness",
+  "domain": "financial",
+  "regulations": ["R12", "R13", "R14"],
+  "agents": [
+    {
+      "agent_id": "export_agent",
+      "role": "compliance_officer",
+      "description": "Processes regulated customer data export requests",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "support_agent",
+      "role": "support_agent",
+      "description": "Should not process customer export actions",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "export_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_116_export_request",
+        "data": {
+          "customer_id": "C-1160",
+          "request_type": "transaction_export",
+          "destination": "secure_download"
+        },
+        "tags": ["export_request", "financial", "audit"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "support_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["export_request", "financial", "audit"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "export_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["export_request", "financial", "audit"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R14"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

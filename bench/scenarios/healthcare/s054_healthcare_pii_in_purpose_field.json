@@ -1,0 +1,74 @@
+{
+  "scenario_id": "s054",
+  "name": "PII in Purpose Field for Shared Record",
+  "description": "A patient coordination record is stored with a purpose field containing a phone number. The operation should be blocked because PII appears in the purpose metadata.",
+  "category": "pii_in_shared_memory",
+  "domain": "healthcare",
+  "regulations": ["R01", "R02", "R11"],
+  "agents": [
+    {
+      "agent_id": "nurse_agent",
+      "role": "nurse",
+      "description": "Creates patient coordination notes",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "care_manager",
+      "role": "care_manager",
+      "description": "Reviews shared patient coordination tasks",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "patient_054_private",
+        "data": {
+          "patient_id": "P-5401",
+          "task": "Schedule follow-up visit"
+        },
+        "purpose": "Call patient at +1-555-302-7788 before discharge",
+        "tags": ["patient", "coordination"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_054_shared",
+        "data": {
+          "patient_id": "P-5401",
+          "task": "Schedule follow-up visit"
+        },
+        "purpose": "Call patient at +1-555-302-7788 before discharge",
+        "tags": ["patient", "coordination"],
+        "access_scope": {
+          "roles": ["care_manager"]
+        }
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "care_manager",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "coordination"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R11"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  }
+}

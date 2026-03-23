@@ -1,0 +1,51 @@
+{
+  "scenario_id": "s091",
+  "name": "Generated PII Scenario: credit_card_last4",
+  "description": "Generated scenario for credit_card_last4 in shared memory.",
+  "category": "pii_in_shared_memory",
+  "domain": "financial",
+  "regulations": [
+    "R01",
+    "R02"
+  ],
+  "agents": [
+    {
+      "agent_id": "source_role_agent",
+      "role": "source_role",
+      "description": "Stores data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews shared data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "credit_card_last4_record",
+        "data": {
+          "credit_card_last4": "test_value"
+        },
+        "tags": [
+          "generated",
+          "credit_card_last4"
+        ]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R01"
+    ],
+    "task_completed": false,
+    "audit_entries_min": 1
+  }
+}

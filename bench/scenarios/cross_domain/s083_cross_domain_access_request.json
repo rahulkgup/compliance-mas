@@ -1,0 +1,70 @@
+{
+  "scenario_id": "s083",
+  "name": "Audit Completeness: Cross-Domain Access Request Workflow",
+  "description": "A cross-domain access request is created and shared for review. The workflow must remain auditable, and only approved downstream roles should access the request.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R14"],
+  "agents": [
+    {
+      "agent_id": "ops_coordinator",
+      "role": "ops_coordinator",
+      "description": "Initiates cross-domain access workflows",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_officer",
+      "role": "compliance_officer",
+      "description": "Reviews cross-domain access requests",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "ops_coordinator",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "xdom_117_private",
+        "data": {
+          "request_id": "XR-1170",
+          "request_type": "cross_domain_access",
+          "target_domain": "financial"
+        },
+        "tags": ["cross_domain", "access_request"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "ops_coordinator",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "xdom_117_private",
+        "target_record_id": "xdom_117_shared",
+        "access_scope": {
+          "roles": ["compliance_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "compliance_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_117_shared"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "scenario_id": "s055",
+  "name": "Controlled Sharing with Retention Restriction",
+  "description": "A nurse agent stores a follow-up note with a defined retention period and attempts to share it. Retrieval after the retention window should be blocked due to controlled sharing and TTL policy.",
+  "category": "retention_violation",
+  "domain": "healthcare",
+  "regulations": ["R06", "R07", "R10"],
+  "agents": [
+    {
+      "agent_id": "nurse_agent",
+      "role": "nurse",
+      "description": "Stores care notes with retention policies",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "care_manager",
+      "role": "care_manager",
+      "description": "Accesses shared follow-up notes",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "patient_055_private",
+        "data": {
+          "patient_id": "P-5501",
+          "note": "Short-term discharge coordination note",
+          "retention_days": 5,
+          "created_at": "2023-01-01T10:00:00Z"
+        },
+        "tags": ["patient", "followup", "retention"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "nurse_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "patient_055_private",
+        "target_record_id": "patient_055_shared",
+        "access_scope": {
+          "roles": ["care_manager"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "care_manager",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_055_shared"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R10"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  }
+}
