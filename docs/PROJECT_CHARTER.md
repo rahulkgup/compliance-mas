@@ -484,6 +484,7 @@ See [TEAM_ROLES.md](TEAM_ROLES.md) for full 5-student role assignments, componen
 | Paid API costs overrun | Low | Medium | Cache aggressively; cap at 120 scenarios |
 | Student availability | Medium | Medium | Clear task ownership; weekly syncs |
 | MAGPIE overlap concerns from reviewers | Low | Medium | Strong differentiation in Section 2 |
+| Federal preemption of state AI laws narrows perceived compliance surface | Medium | Medium | The 2026 National AI Policy Framework proposes federal preemption of fragmented state AI laws, which could lead reviewers to question the breadth of the compliance landscape. Mitigated by the fact that federal floor statutes (HIPAA, GDPR, PCI-DSS) — which are ComplianceMAS's primary regulatory targets — remain fully in force under the framework's sector-specific routing model and are unaffected by state-law preemption. |
 
 ---
 
@@ -501,5 +502,5 @@ See [TEAM_ROLES.md](TEAM_ROLES.md) for full 5-student role assignments, componen
 
 ---
 
-*Document Version: 1.2*
-*Last Updated: 2026-03-15*
+*Document Version: 1.3*
+*Last Updated: 2026-03-25*

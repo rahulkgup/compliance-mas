@@ -490,12 +490,25 @@ Write a self-contained regulatory background subsection (~1 page) early in the p
 > Our benchmark measures compliance independently of task completion, because a system that
 > completes tasks by violating regulations is worse than one that fails safely."*
 
+### 2026 National AI Policy Framework — Paper Integration Note
+
+In the paper's Introduction or Related Work section, include a sentence noting that the March
+2026 National AI Policy Framework routes AI compliance through existing sector regulators (HHS,
+SEC, CFPB, DOL) rather than creating AI-specific compliance standards — and cite the framework
+document. This gives reviewers a policy context signal that ComplianceMAS's regulatory mapping
+(HIPAA, GDPR, PCI-DSS) is not an academic exercise disconnected from the actual regulatory
+trajectory, but is aligned with how the federal government has chosen to structure AI
+compliance. One sentence in the Introduction is sufficient; the full analysis lives in the
+Significance document (see `docs/SIGNIFICANCE.md`, "National AI Policy Framework" subsection).
+
 ### Deliverable
 
 A 1-page subsection titled "Regulatory Background" or "Compliance Requirements for Memory
 Systems" placed after the Introduction and before the Benchmark Description. Written in
 accessible language. No legalese. Every statute citation accompanied by a plain-English
-explanation and a concrete memory-system example.
+explanation and a concrete memory-system example. The subsection should reference the 2026
+National AI Policy Framework's sector-specific routing as validation of the regulatory mapping
+approach.
 **Due: Week 7 (Mar 29).**
 
 ---
