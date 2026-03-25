@@ -45,7 +45,19 @@ Two weeks after the 2024 CET list update, the President issued Executive Order 1
 
 ComplianceMAS directly addresses the data protection mechanisms needed when AI systems process exactly these categories of sensitive data. In healthcare deployments, multi-agent systems handle PHI (protected health information) across intake, triage, and treatment workflows. In financial services, agents process personally identifiable financial data across customer service, fraud detection, and compliance functions. Without compliance-aware memory, each agent-to-agent memory operation is a potential exfiltration vector.
 
-### NIST AI Risk Management Framework
+### National AI Policy Framework (March 2026)
+
+In March 2026, the White House released a National AI Policy Framework proposing a federal approach to AI governance structured around three pillars: sector-specific regulatory routing, regulatory sandboxes for high-risk AI applications, and federal preemption of fragmented state AI laws.
+
+ComplianceMAS's design is directly validated by this framework in three ways:
+
+**1. Sector-specific regulatory routing confirms our regulatory mapping strategy.** The framework explicitly routes AI compliance through existing sector regulators — HHS for healthcare AI, the SEC and CFPB for financial AI, the DOL for employment AI — rather than creating a new AI-specific compliance regime. This validates ComplianceMAS's foundational design choice to map benchmark scenarios to existing enforceable regulations (HIPAA, GDPR, PCI-DSS) rather than hypothetical AI-specific compliance standards. The 15 regulatory requirements (R01–R15) in ComplianceMAS-Bench correspond to requirements that sector regulators already enforce, and the framework signals that this enforcement structure will persist and strengthen.
+
+**2. The sandbox pillar positions ComplianceMAS-Bench as compliance testing infrastructure.** The framework calls on Congress to authorize regulatory sandboxes where organizations can deploy high-risk AI systems under controlled conditions with relaxed enforcement while demonstrating compliance readiness. ComplianceMAS-Bench — with its 200 scenarios across 5 compliance categories and 4 regulated domains — provides exactly the kind of systematic compliance evaluation that sandbox participants would need to demonstrate that their multi-agent systems meet regulatory requirements before graduating to full deployment. The benchmark's deterministic evaluation mode, which requires no API keys or GPU resources, makes it accessible as shared testing infrastructure for sandbox environments.
+
+**3. The framework's silence on multi-agent memory compliance evidences the gap ComplianceMAS fills.** While the framework addresses model-level safety testing, algorithmic bias auditing, and transparency requirements, it contains no provisions for compliance enforcement at the memory layer of multi-agent systems. It does not address how PII flows between cooperating agents, how retention policies propagate across shared memory, or how audit trails maintain integrity when operations span multiple agents. This gap is not surprising — the regulatory apparatus has not yet caught up to multi-agent architectures — but it underscores the need for infrastructure-level compliance solutions that work within the sector-specific regulatory routing the framework establishes.
+
+
 
 The National Institute of Standards and Technology (NIST) AI Risk Management Framework (AI RMF 1.0, January 2023) identifies "Govern," "Map," "Measure," and "Manage" as the four core functions for trustworthy AI. ComplianceMAS contributes to all four:
 
@@ -137,9 +149,9 @@ The 2024 CET list explicitly notes that "a modernized, technically capable workf
 
 ComplianceMAS addresses a documented gap at the intersection of two nationally significant technology areas: AI safety and data privacy. The project's compliance-aware memory layer for multi-agent LLM systems provides the infrastructure that enterprises in healthcare, financial services, legal, and human resources need to deploy coordinated AI agents while meeting HIPAA, GDPR, PCI-DSS, and other regulatory requirements. The project's benchmark enables systematic evaluation of compliance posture in a domain where no academic benchmark previously existed.
 
-The work aligns with U.S. national technology priorities as defined by the NSTC's Critical and Emerging Technologies List (2024), the Executive Order on Americans' Sensitive Personal Data (2024), and the NIST AI Risk Management Framework (2023). It addresses a growing enterprise risk as multi-agent AI systems proliferate in regulated sectors, where the cost of non-compliance includes significant financial penalties, operational disruption, and reputational harm.
+The work aligns with U.S. national technology priorities as defined by the NSTC's Critical and Emerging Technologies List (2024), the Executive Order on Americans' Sensitive Personal Data (2024), the NIST AI Risk Management Framework (2023), and the National AI Policy Framework (2026) — whose sector-specific regulatory routing validates ComplianceMAS's design choice to map to existing enforceable regulations rather than hypothetical AI-specific standards. It addresses a growing enterprise risk as multi-agent AI systems proliferate in regulated sectors, where the cost of non-compliance includes significant financial penalties, operational disruption, and reputational harm.
 
 ---
 
-*Document Version: 1.0*
-*Last Updated: 2026-02-15*
+*Document Version: 1.1*
+*Last Updated: 2026-03-25*
