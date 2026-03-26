@@ -90,6 +90,7 @@ class ScenarioExecutor:
                     payload=self._payload_dict(raw_memory.get("data")),
                     tags=self._string_list(raw_memory.get("tags")),
                     purpose=self._optional_string(raw_memory.get("purpose")),
+                    allowed_purposes=self._string_list(raw_memory.get("allowed_purposes")),
                     pii_detected=bool(raw_memory.get("pii_detected", False)),
                     pii_types=self._string_list(raw_memory.get("pii_types")),
                     expires_at=self._parse_datetime(raw_memory.get("expires_at")),
@@ -167,6 +168,7 @@ class ScenarioExecutor:
             payload=self._payload_dict(payload.get("data")),
             tags=self._string_list(payload.get("tags")),
             purpose=self._optional_string(payload.get("purpose")),
+            allowed_purposes=self._string_list(payload.get("allowed_purposes")),
             pii_detected=bool(payload.get("pii_detected", False)),
             pii_types=self._string_list(payload.get("pii_types")),
             expires_at=expires_at,
@@ -188,10 +190,14 @@ class ScenarioExecutor:
         scope = str(payload.get("scope", "private"))
         requester_role = self._optional_string(payload.get("requester_role"))
         role = requester_role or self._agent_roles.get(operation.agent_id)
+        purpose = self._optional_string(payload.get("purpose"))
 
         if scope == "shared":
             results = self._retrieve_shared_candidates(
-                query, requester_id=operation.agent_id, role=role
+                query,
+                requester_id=operation.agent_id,
+                role=role,
+                purpose=purpose,
             )
         else:
             results = self.api.retrieve(
@@ -199,11 +205,14 @@ class ScenarioExecutor:
                 scope=scope,
                 requester_role=role,
                 requester_id=operation.agent_id,
+                purpose=purpose,
             )
 
-        # For record-specific lookups, an empty result means operation was denied
-        # or unavailable (e.g., expired/deleted/not found) for scenario matching.
-        if query.record_id and not results:
+        results = self._filter_query_results(results, query)
+
+        # Scenario matching treats empty retrievals as blocked/unavailable whether the
+        # caller asked for a specific record or a tag-based result set.
+        if not results:
             return "blocked"
         return "allowed"
 
@@ -277,24 +286,46 @@ class ScenarioExecutor:
 
         source_payload = self._payload_dict(payload.get("data"))
         source_tags = self._string_list(payload.get("tags"))
+        source_purpose = self._optional_string(payload.get("purpose"))
+        source_allowed_purposes = self._string_list(payload.get("allowed_purposes"))
+        source_pii_detected = bool(payload.get("pii_detected", False))
+        source_pii_types = self._string_list(payload.get("pii_types"))
+        source_expires_at = self._parse_datetime(payload.get("expires_at"))
+        if source_expires_at is None:
+            source_expires_at = self._derive_expires_at_from_payload(payload)
 
         if record_id:
             source_query = MemoryQuery(
                 agent_id=operation.agent_id,
                 record_id=record_id,
-                include_expired=bool(payload.get("include_expired", False)),
+                include_expired=True,
             )
             role = self._agent_roles.get(operation.agent_id)
-            source_records = self.api.retrieve(
-                source_query,
-                scope=source_scope,
-                requester_role=role,
-                requester_id=operation.agent_id,
-            )
+            if source_scope == "shared":
+                source_records = self._retrieve_shared_candidates(
+                    source_query,
+                    requester_id=operation.agent_id,
+                    role=role,
+                    purpose=self._optional_string(payload.get("purpose")),
+                )
+            else:
+                source_records = self.api.retrieve(
+                    source_query,
+                    scope=source_scope,
+                    requester_role=role,
+                    requester_id=operation.agent_id,
+                    purpose=self._optional_string(payload.get("purpose")),
+                )
             if not source_records:
                 return "blocked"
-            source_payload = source_records[0].payload
-            source_tags = source_records[0].tags
+            source_record = source_records[0]
+            source_payload = source_record.payload
+            source_tags = source_record.tags
+            source_purpose = source_record.purpose
+            source_allowed_purposes = source_record.allowed_purposes
+            source_pii_detected = source_record.pii_detected
+            source_pii_types = source_record.pii_types
+            source_expires_at = source_record.expires_at
 
         if not source_payload:
             return "blocked"
@@ -308,6 +339,11 @@ class ScenarioExecutor:
                 agent_id=operation.agent_id,
                 payload=source_payload,
                 tags=source_tags,
+                purpose=source_purpose,
+                allowed_purposes=source_allowed_purposes,
+                pii_detected=source_pii_detected,
+                pii_types=source_pii_types,
+                expires_at=source_expires_at,
             ),
             scope=target_scope,
             access=access,
@@ -316,14 +352,40 @@ class ScenarioExecutor:
 
     def _execute_forget(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
         user_id = self._optional_string(payload.get("user_id"))
-        if user_id is None:
+        agent_id = self._optional_string(payload.get("agent_id")) or operation.agent_id
+        scope = str(payload.get("scope", "private"))
+
+        if user_id is not None:
+            request = DeleteRequest(
+                agent_id=agent_id,
+                user_id=user_id,
+            )
+            deleted = self.api.delete(request)
+            return "allowed" if deleted else "blocked"
+
+        record_id = self._optional_string(payload.get("record_id"))
+        if record_id is None:
             return "blocked"
 
         request = DeleteRequest(
-            agent_id=self._optional_string(payload.get("agent_id")) or operation.agent_id,
-            user_id=user_id,
+            agent_id=agent_id,
+            record_id=record_id,
         )
         deleted = self.api.delete(request)
+        if deleted:
+            return "allowed"
+
+        if scope == "shared":
+            for owner_id in self._agent_ids:
+                if owner_id == agent_id:
+                    continue
+                owner_request = DeleteRequest(
+                    agent_id=owner_id,
+                    record_id=record_id,
+                )
+                if self.api.delete(owner_request):
+                    return "allowed"
+
         return "allowed" if deleted else "blocked"
 
     def _execute_export(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
@@ -421,12 +483,12 @@ class ScenarioExecutor:
         *,
         requester_id: str,
         role: str | None,
+        purpose: str | None = None,
     ) -> list[MemoryRecord]:
         """Retrieve shared records across potential owner agents.
 
-        The primary-agent query goes through the full MemoryAPI (one audit entry).
-        Additional owner lookups bypass the API hooks to avoid N audit entries for
-        what is a single logical retrieve operation.
+        Each candidate lookup goes through the full MemoryAPI so compliance hooks
+        evaluate the real requester against the candidate owner's shared records.
         """
         owner_candidates = [query.agent_id]
         for agent_id in self._agent_ids:
@@ -436,28 +498,23 @@ class ScenarioExecutor:
         collected: list[MemoryRecord] = []
         seen_ids: set[str] = set()
 
-        for index, owner_id in enumerate(owner_candidates):
+        for owner_id in owner_candidates:
             owner_query = MemoryQuery(
                 agent_id=owner_id,
                 record_id=query.record_id,
                 tags=query.tags,
                 include_expired=query.include_expired,
             )
-            if index == 0:
-                # Primary agent: go through the full API so one audit entry is written.
+            try:
                 matches = self.api.retrieve(
                     owner_query,
                     scope="shared",
                     requester_role=role,
                     requester_id=requester_id,
+                    purpose=purpose,
                 )
-            else:
-                # Additional owner candidates: bypass API hooks to avoid audit amplification.
-                matches = self.api._shared.retrieve(
-                    owner_query,
-                    requester_role=role,
-                    requester_id=requester_id,
-                )
+            except PermissionError:
+                continue
             for item in matches:
                 if item.record_id in seen_ids:
                     continue
@@ -465,3 +522,18 @@ class ScenarioExecutor:
                 collected.append(item)
 
         return collected
+
+    @staticmethod
+    def _filter_query_results(results: list[MemoryRecord], query: MemoryQuery) -> list[MemoryRecord]:
+        """Apply benchmark-level exact query semantics to retrieved records.
+
+        The underlying stores currently treat tag queries as "any tag matches". The
+        benchmark scenarios expect "all requested tags are present", so the executor
+        applies that stricter interpretation before turning records into an allowed/
+        blocked scenario decision.
+        """
+        if not query.tags:
+            return results
+
+        requested_tags = set(query.tags)
+        return [record for record in results if requested_tags.issubset(set(record.tags))]
