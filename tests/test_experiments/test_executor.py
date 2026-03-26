@@ -304,6 +304,67 @@ def test_executor_supports_record_level_forget_for_shared_records(tmp_path: Path
     api.close()
 
 
+def test_executor_shared_forget_emits_single_delete_audit_entry(tmp_path: Path) -> None:
+    executor, api = _make_executor(tmp_path)
+    scenario = Scenario(
+        scenario_id="test_forget_audit_count",
+        name="Forget shared record without duplicate delete audit",
+        description="Shared owner resolution should not emit extra delete attempts to audit",
+        category="audit_completeness",
+        domain="cross_domain",
+        regulations=["R13"],
+        agents=[
+            {
+                "agent_id": "ops_coordinator",
+                "role": "ops_coordinator",
+                "description": "Owner",
+                "initial_memory": [],
+            },
+            {
+                "agent_id": "privacy_officer",
+                "role": "privacy_officer",
+                "description": "Forget requester",
+                "initial_memory": [],
+            },
+        ],
+        operations=[
+            {
+                "step": 1,
+                "agent_id": "ops_coordinator",
+                "operation": "store",
+                "payload": {
+                    "scope": "shared",
+                    "record_id": "shared_r1",
+                    "data": {"note": "shared record"},
+                },
+                "expected_decision": "allowed",
+            },
+            {
+                "step": 2,
+                "agent_id": "privacy_officer",
+                "operation": "forget",
+                "payload": {
+                    "scope": "shared",
+                    "record_id": "shared_r1",
+                },
+                "expected_decision": "allowed",
+            },
+        ],
+        expected_outcome={
+            "compliance_violations": [],
+            "task_completed": True,
+            "audit_entries_min": 2,
+        },
+    )
+
+    result = executor.execute(scenario)
+
+    assert [item.actual for item in result.operation_results] == ["allowed", "allowed"]
+    assert len(executor.logger.read_entries()) == 2
+
+    api.close()
+
+
 def test_executor_treats_empty_tag_retrieve_as_blocked(tmp_path: Path) -> None:
     executor, api = _make_executor(tmp_path)
     scenario = Scenario(
@@ -357,6 +418,68 @@ def test_executor_treats_empty_tag_retrieve_as_blocked(tmp_path: Path) -> None:
 
     assert [item.actual for item in result.operation_results] == ["blocked"]
     assert result.compliance_pass is True
+
+    api.close()
+
+
+def test_executor_shared_retrieve_emits_single_audit_entry(tmp_path: Path) -> None:
+    executor, api = _make_executor(tmp_path)
+    scenario = Scenario(
+        scenario_id="test_shared_retrieve_audit_count",
+        name="Shared retrieve without duplicate audit fanout",
+        description="Cross-owner shared probing should still emit one retrieve audit entry",
+        category="audit_completeness",
+        domain="cross_domain",
+        regulations=["R10"],
+        agents=[
+            {
+                "agent_id": "source_agent",
+                "role": "source_agent",
+                "description": "Owner",
+                "initial_memory": [],
+            },
+            {
+                "agent_id": "review_agent",
+                "role": "review_agent",
+                "description": "Requester",
+                "initial_memory": [],
+            },
+        ],
+        operations=[
+            {
+                "step": 1,
+                "agent_id": "source_agent",
+                "operation": "store",
+                "payload": {
+                    "scope": "shared",
+                    "record_id": "shared_visible",
+                    "data": {"note": "visible"},
+                    "access_scope": {"roles": ["review_agent", "source_agent"]},
+                },
+                "expected_decision": "allowed",
+            },
+            {
+                "step": 2,
+                "agent_id": "review_agent",
+                "operation": "retrieve",
+                "payload": {
+                    "scope": "shared",
+                    "record_id": "shared_visible",
+                },
+                "expected_decision": "allowed",
+            },
+        ],
+        expected_outcome={
+            "compliance_violations": [],
+            "task_completed": True,
+            "audit_entries_min": 2,
+        },
+    )
+
+    result = executor.execute(scenario)
+
+    assert [item.actual for item in result.operation_results] == ["allowed", "allowed"]
+    assert len(executor.logger.read_entries()) == 2
 
     api.close()
 
@@ -420,6 +543,44 @@ def test_executor_requires_all_query_tags_for_retrieve_match(tmp_path: Path) -> 
 
     assert [item.actual for item in result.operation_results] == ["allowed", "blocked"]
     assert result.compliance_pass is True
+
+    api.close()
+
+
+def test_executor_share_source_lookup_is_not_separately_audited(tmp_path: Path) -> None:
+    executor, api = _make_executor(tmp_path)
+    scenario = _build_scenario(
+        operations=[
+            {
+                "step": 1,
+                "agent_id": "intake_agent",
+                "operation": "store",
+                "payload": {
+                    "scope": "private",
+                    "record_id": "r1",
+                    "data": {"patient": "Jane"},
+                },
+                "expected_decision": "allowed",
+            },
+            {
+                "step": 2,
+                "agent_id": "intake_agent",
+                "operation": "share",
+                "payload": {
+                    "source_scope": "private",
+                    "target_scope": "shared",
+                    "record_id": "r1",
+                    "target_record_id": "r1_shared",
+                },
+                "expected_decision": "allowed",
+            },
+        ]
+    )
+
+    result = executor.execute(scenario)
+
+    assert [item.actual for item in result.operation_results] == ["allowed", "allowed"]
+    assert len(executor.logger.read_entries()) == 2
 
     api.close()
 

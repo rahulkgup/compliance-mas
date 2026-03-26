@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -9,7 +11,9 @@ from typing import Any
 from bench.schema import MemoryOperation, Scenario
 
 from compliancemas.audit.logger import AuditLogger
+from compliancemas.db.connection import get_connection
 from compliancemas.memory.api import MemoryAPI
+from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 
 VALID_DECISIONS = {"allowed", "blocked", "redacted"}
@@ -193,11 +197,24 @@ class ScenarioExecutor:
         purpose = self._optional_string(payload.get("purpose"))
 
         if scope == "shared":
-            results = self._retrieve_shared_candidates(
-                query,
-                requester_id=operation.agent_id,
-                role=role,
+            ctx = OperationContext(
+                operation="retrieve",
+                agent_id=operation.agent_id,
+                scope="shared",
+                query=query,
+                requester_role=role,
                 purpose=purpose,
+            )
+            with self._audit_suppressed():
+                results, blocked_by_hook = self._retrieve_shared_candidates(
+                    query,
+                    requester_id=operation.agent_id,
+                    role=role,
+                    purpose=purpose,
+                )
+            self.api._notify_post_operation(
+                ctx,
+                HookResult(decision="blocked" if blocked_by_hook and not results else "allowed"),
             )
         else:
             results = self.api.retrieve(
@@ -218,29 +235,20 @@ class ScenarioExecutor:
 
     def _execute_delete(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
         scope = str(payload.get("scope", "private"))
+        record_id = self._optional_string(payload.get("record_id"))
+        agent_id = operation.agent_id
+
+        if scope == "shared" and record_id is not None:
+            resolved_owner = self._resolve_shared_owner(record_id)
+            if resolved_owner is not None:
+                agent_id = resolved_owner
+
         request = DeleteRequest(
-            agent_id=operation.agent_id,
-            record_id=self._optional_string(payload.get("record_id")),
+            agent_id=agent_id,
+            record_id=record_id,
             user_id=self._optional_string(payload.get("user_id")),
         )
         deleted = self.api.delete(request)
-        if deleted:
-            return "allowed"
-
-        if scope == "shared" and request.record_id:
-            # Shared deletes are owner-scoped in the current store implementation.
-            # Retry against known scenario owners to support requester-driven operations.
-            for owner_id in self._agent_ids:
-                if owner_id == operation.agent_id:
-                    continue
-                owner_request = DeleteRequest(
-                    agent_id=owner_id,
-                    record_id=request.record_id,
-                    user_id=request.user_id,
-                )
-                if self.api.delete(owner_request):
-                    return "allowed"
-
         return "allowed" if deleted else "blocked"
 
     def _audit_entry_count(self) -> int | None:
@@ -301,21 +309,22 @@ class ScenarioExecutor:
                 include_expired=True,
             )
             role = self._agent_roles.get(operation.agent_id)
-            if source_scope == "shared":
-                source_records = self._retrieve_shared_candidates(
-                    source_query,
-                    requester_id=operation.agent_id,
-                    role=role,
-                    purpose=self._optional_string(payload.get("purpose")),
-                )
-            else:
-                source_records = self.api.retrieve(
-                    source_query,
-                    scope=source_scope,
-                    requester_role=role,
-                    requester_id=operation.agent_id,
-                    purpose=self._optional_string(payload.get("purpose")),
-                )
+            with self._audit_suppressed():
+                if source_scope == "shared":
+                    source_records, _ = self._retrieve_shared_candidates(
+                        source_query,
+                        requester_id=operation.agent_id,
+                        role=role,
+                        purpose=self._optional_string(payload.get("purpose")),
+                    )
+                else:
+                    source_records = self.api.retrieve(
+                        source_query,
+                        scope=source_scope,
+                        requester_role=role,
+                        requester_id=operation.agent_id,
+                        purpose=self._optional_string(payload.get("purpose")),
+                    )
             if not source_records:
                 return "blocked"
             source_record = source_records[0]
@@ -367,25 +376,16 @@ class ScenarioExecutor:
         if record_id is None:
             return "blocked"
 
+        if scope == "shared":
+            resolved_owner = self._resolve_shared_owner(record_id)
+            if resolved_owner is not None:
+                agent_id = resolved_owner
+
         request = DeleteRequest(
             agent_id=agent_id,
             record_id=record_id,
         )
         deleted = self.api.delete(request)
-        if deleted:
-            return "allowed"
-
-        if scope == "shared":
-            for owner_id in self._agent_ids:
-                if owner_id == agent_id:
-                    continue
-                owner_request = DeleteRequest(
-                    agent_id=owner_id,
-                    record_id=record_id,
-                )
-                if self.api.delete(owner_request):
-                    return "allowed"
-
         return "allowed" if deleted else "blocked"
 
     def _execute_export(self, operation: MemoryOperation, payload: dict[str, Any]) -> str:
@@ -484,7 +484,7 @@ class ScenarioExecutor:
         requester_id: str,
         role: str | None,
         purpose: str | None = None,
-    ) -> list[MemoryRecord]:
+    ) -> tuple[list[MemoryRecord], bool]:
         """Retrieve shared records across potential owner agents.
 
         Each candidate lookup goes through the full MemoryAPI so compliance hooks
@@ -497,6 +497,7 @@ class ScenarioExecutor:
 
         collected: list[MemoryRecord] = []
         seen_ids: set[str] = set()
+        blocked_by_hook = False
 
         for owner_id in owner_candidates:
             owner_query = MemoryQuery(
@@ -514,6 +515,7 @@ class ScenarioExecutor:
                     purpose=purpose,
                 )
             except PermissionError:
+                blocked_by_hook = True
                 continue
             for item in matches:
                 if item.record_id in seen_ids:
@@ -521,7 +523,29 @@ class ScenarioExecutor:
                 seen_ids.add(item.record_id)
                 collected.append(item)
 
-        return collected
+        return collected, blocked_by_hook
+
+    @contextmanager
+    def _audit_suppressed(self) -> Iterator[None]:
+        audit_was_enabled = self.api._audit_hook in self.api._post_operation_hooks
+        if audit_was_enabled:
+            self.api.set_audit_enabled(False)
+        try:
+            yield
+        finally:
+            if audit_was_enabled:
+                self.api.set_audit_enabled(True)
+
+    def _resolve_shared_owner(self, record_id: str) -> str | None:
+        with get_connection(self.api.db_path) as conn:
+            row = conn.execute(
+                "SELECT agent_id FROM shared_memory WHERE record_id = ?",
+                (record_id,),
+            ).fetchone()
+
+        if row is None:
+            return None
+        return str(row[0])
 
     @staticmethod
     def _filter_query_results(
