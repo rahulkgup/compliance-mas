@@ -524,7 +524,9 @@ class ScenarioExecutor:
         return collected
 
     @staticmethod
-    def _filter_query_results(results: list[MemoryRecord], query: MemoryQuery) -> list[MemoryRecord]:
+    def _filter_query_results(
+        results: list[MemoryRecord], query: MemoryQuery
+    ) -> list[MemoryRecord]:
         """Apply benchmark-level exact query semantics to retrieved records.
 
         The underlying stores currently treat tag queries as "any tag matches". The

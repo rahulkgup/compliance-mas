@@ -302,7 +302,9 @@ class LettaAdapter(BaseMemoryAdapter):
             stored.append(_StoredPassage(memory_id=memory_id, envelope=envelope))
         return stored
 
-    def _delete_matches(self, letta_agent_id: str, request: DeleteRequest, *, owner_only: bool) -> bool:
+    def _delete_matches(
+        self, letta_agent_id: str, request: DeleteRequest, *, owner_only: bool
+    ) -> bool:
         deleted = False
         for stored in self._list_stored_passages(letta_agent_id):
             envelope = stored.envelope
