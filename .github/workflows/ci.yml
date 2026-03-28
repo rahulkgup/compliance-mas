@@ -78,7 +78,7 @@ jobs:
         run: uv sync --all-extras
 
       - name: Run tests
-        run: uv run pytest --cov=src/compliancemas --cov-report=xml --cov-report=term-missing --cov-fail-under=70
+        run: uv run pytest --cov=src/compliancemas --cov-report=xml --cov-report=term-missing --cov-fail-under=80
 
       - name: Upload coverage
         uses: codecov/codecov-action@v4
