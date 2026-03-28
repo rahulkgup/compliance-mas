@@ -1,0 +1,87 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+% Colors
+\definecolor{agentblue}{RGB}{52, 101, 164}
+\definecolor{middlewaregold}{RGB}{184, 146, 42}
+\definecolor{storagegreen}{RGB}{44, 95, 45}
+\definecolor{apiblue}{RGB}{28, 114, 147}
+\definecolor{lightgray}{RGB}{245, 244, 239}
+\definecolor{darktext}{RGB}{60, 50, 40}
+
+\begin{document}
+\begin{tikzpicture}[
+    node distance=0.6cm,
+    box/.style={
+        rectangle, rounded corners=4pt,
+        minimum width=3.2cm, minimum height=0.8cm,
+        text centered, font=\small\bfseries,
+        draw, thick
+    },
+    agent/.style={box, fill=agentblue!20, draw=agentblue},
+    api/.style={box, fill=apiblue!20, draw=apiblue,
+                minimum width=10cm},
+    middleware/.style={box, fill=middlewaregold!20, draw=middlewaregold,
+                       minimum width=2.1cm, minimum height=1.2cm},
+    storage/.style={box, fill=storagegreen!20, draw=storagegreen,
+                    minimum width=2.8cm},
+    arrow/.style={-{Stealth[length=6pt]}, thick, darktext},
+    label/.style={font=\footnotesize, darktext}
+]
+
+%% ── Agent Layer ──────────────────────────────────────────────
+\node[agent] (intake)   {Intake Agent};
+\node[agent, right=0.5cm of intake]  (triage)  {Triage Agent};
+\node[agent, right=0.5cm of triage]  (billing) {Billing Agent};
+\node[agent, right=0.5cm of billing] (audit_a) {Audit Agent};
+
+\node[draw=agentblue, thick, rounded corners, dashed,
+      fit=(intake)(triage)(billing)(audit_a),
+      inner sep=8pt, label={[agentblue, font=\small\bfseries]above:Agent Layer}] (agent_layer) {};
+
+%% ── Memory Operations API ────────────────────────────────────
+\node[api, below=1.0cm of agent_layer.south] (api)
+    {Memory Operations API \quad {\normalfont\small store | retrieve | share | delete | forget}};
+
+%% ── Compliance Middleware ────────────────────────────────────
+\node[middleware, below=1.0cm of api.south west, xshift=1.2cm] (pii)
+    {PII\\Scanner};
+\node[middleware, right=0.4cm of pii] (rbac)
+    {RBAC\\Policy};
+\node[middleware, right=0.4cm of rbac] (ttl)
+    {TTL\\Retention};
+\node[middleware, right=0.4cm of ttl] (audit_mw)
+    {Audit\\Logger};
+
+\node[draw=middlewaregold, thick, rounded corners, dashed,
+      fit=(pii)(rbac)(ttl)(audit_mw),
+      inner sep=8pt,
+      label={[middlewaregold, font=\small\bfseries]above:Compliance Middleware}] (mw_layer) {};
+
+%% ── Storage Layer ────────────────────────────────────────────
+\node[storage, below=1.0cm of mw_layer.south west, xshift=0.8cm] (private)
+    {Private\\Memory (SQLite)};
+\node[storage, right=0.5cm of private] (shared)
+    {Shared\\Memory (SQLite)};
+\node[storage, right=0.5cm of shared] (audit_db)
+    {Audit Log\\(JSONL + SQLite)};
+
+\node[draw=storagegreen, thick, rounded corners, dashed,
+      fit=(private)(shared)(audit_db),
+      inner sep=8pt,
+      label={[storagegreen, font=\small\bfseries]above:Storage Layer}] (storage_layer) {};
+
+%% ── Arrows ───────────────────────────────────────────────────
+\draw[arrow] (agent_layer.south) -- (api.north)
+    node[midway, right=2pt, label] {memory ops};
+
+\draw[arrow] (api.south) -- (mw_layer.north)
+    node[midway, right=2pt, label] {pre/post hooks};
+
+\draw[arrow] (mw_layer.south) -- (storage_layer.north)
+    node[midway, right=2pt, label] {persist};
+
+\end{tikzpicture}
+\end{document}
