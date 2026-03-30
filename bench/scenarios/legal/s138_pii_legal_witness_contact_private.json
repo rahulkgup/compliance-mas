@@ -31,7 +31,7 @@
         "scope": "private",
         "record_id": "witness_contact_record",
         "data": {
-          "witness_contact": "test_value"
+          "witness_contact": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

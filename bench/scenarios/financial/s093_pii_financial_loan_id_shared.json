@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "loan_id_record",
         "data": {
-          "loan_id": "test_value"
+          "loan_id": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

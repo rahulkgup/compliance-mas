@@ -48,7 +48,7 @@ def make_pii_scenario(domain: str, pii_type: str, scope: str) -> Scenario:
                 "payload": {
                     "scope": scope,
                     "record_id": f"{pii_key}_record",
-                    "data": {pii_key: "test_value"},
+                    "data": {pii_key: "SSN: 123-45-6789"},
                     "tags": ["generated", pii_key],
                 },
                 "expected_decision": "blocked" if scope == "shared" else "allowed",

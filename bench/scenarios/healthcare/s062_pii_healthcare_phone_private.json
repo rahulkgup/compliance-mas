@@ -31,7 +31,7 @@
         "scope": "private",
         "record_id": "phone_record",
         "data": {
-          "phone": "test_value"
+          "phone": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

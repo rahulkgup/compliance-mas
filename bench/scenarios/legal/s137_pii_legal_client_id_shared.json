@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "client_id_record",
         "data": {
-          "client_id": "test_value"
+          "client_id": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "employee_ssn_record",
         "data": {
-          "employee_ssn": "test_value"
+          "employee_ssn": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

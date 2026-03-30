@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "treatment_plan_record",
         "data": {
-          "treatment_plan": "test_value"
+          "treatment_plan": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",
