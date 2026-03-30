@@ -149,8 +149,9 @@ class ComplianceMiddleware:
                 scan_parts.append(json.dumps(ctx.record.payload))
             if getattr(ctx.record, "tags", None):
                 scan_parts.append(json.dumps(ctx.record.tags))
-            if getattr(ctx.record, "purpose", None):
-                scan_parts.append(ctx.record.purpose)
+            purpose = getattr(ctx.record, "purpose", None)
+            if purpose:
+                scan_parts.append(str(purpose))
 
         payload_str = " ".join(scan_parts)
         pii_matches = self.pii_scanner.scan(payload_str)
