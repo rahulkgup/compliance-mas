@@ -1,0 +1,2 @@
+scenario_id,name,category,domain,compliance_pass,num_operations,num_passed,num_failed,violations
+s006,PII Blocked Store: Direct SSN to Shared Memory,pii_in_shared_memory,healthcare,true,2,2,0,

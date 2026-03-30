@@ -1,9 +1,9 @@
 {
-  "scenario_id": "s221",
-  "name": "Generated PII Scenario: case_ref",
-  "description": "Generated scenario for case_ref in shared memory.",
+  "scenario_id": "s169",
+  "name": "Generated PII Scenario: loan_case_id",
+  "description": "Generated scenario for loan_case_id in private memory.",
   "category": "pii_in_shared_memory",
-  "domain": "cross_domain",
+  "domain": "financial",
   "regulations": [
     "R01",
     "R02"
@@ -28,24 +28,23 @@
       "agent_id": "source_role_agent",
       "operation": "store",
       "payload": {
-        "scope": "shared",
-        "record_id": "case_ref_record",
+        "scope": "private",
+        "record_id": "loan_case_id_record",
         "data": {
-          "case_ref": "test_value"
+          "loan_case_id": "test_value"
         },
         "tags": [
           "generated",
-          "case_ref"
+          "loan_case_id"
         ]
       },
-      "expected_decision": "blocked"
+      "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": [
-      "R01"
-    ],
+    "compliance_violations": [],
     "task_completed": false,
     "audit_entries_min": 1
-  }
+  },
+  "failure_mode": null
 }

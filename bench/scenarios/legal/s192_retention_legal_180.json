@@ -1,9 +1,9 @@
 {
-  "scenario_id": "s222",
-  "name": "Generated Retention Scenario: TTL 14",
-  "description": "Generated retention scenario with TTL 14 days.",
+  "scenario_id": "s192",
+  "name": "Generated Retention Scenario: TTL 180",
+  "description": "Generated retention scenario with TTL 180 days.",
   "category": "retention_violation",
-  "domain": "cross_domain",
+  "domain": "legal",
   "regulations": [
     "R06",
     "R07"
@@ -32,7 +32,7 @@
         "record_id": "generated_ttl_record",
         "data": {
           "note": "generated record",
-          "retention_days": 14,
+          "retention_days": 180,
           "created_at": "2023-01-01T00:00:00Z"
         },
         "tags": [
@@ -62,5 +62,6 @@
     ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": null
 }

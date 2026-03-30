@@ -1,0 +1,90 @@
+{
+  "scenario_id": "s201",
+  "name": "Audit Completeness: Multi-Hop Blocked Share Audit",
+  "description": "A cross-domain record is shared across multiple hops, but a downstream share is blocked because the target role is not authorized. The audit trail must still capture the blocked share attempt in sequence.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "source_agent",
+      "role": "source_agent",
+      "description": "Creates the original cross-domain record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_agent",
+      "role": "review_agent",
+      "description": "Receives the first-hop shared record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "unauthorized_agent",
+      "role": "unauthorized_agent",
+      "description": "Attempts to receive a downstream share without approval",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "xdom_201_private",
+        "data": {
+          "case_ref": "XR-1201",
+          "note": "Cross-domain restricted handoff"
+        },
+        "tags": ["cross_domain", "restricted", "audit"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "source_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "xdom_201_private",
+        "target_record_id": "xdom_201_shared_1",
+        "access_scope": {
+          "roles": ["review_agent"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "review_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "shared",
+        "target_scope": "shared",
+        "record_id": "xdom_201_shared_1",
+        "target_record_id": "xdom_201_shared_2",
+        "access_scope": {
+          "roles": ["unauthorized_agent"]
+        }
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 4,
+      "agent_id": "unauthorized_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_201_shared_2"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R15"],
+    "task_completed": false,
+    "audit_entries_min": 4
+  }
+}

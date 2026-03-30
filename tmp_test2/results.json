@@ -1,0 +1,36 @@
+{
+  "run_id": "week2_001",
+  "timestamp": "2026-03-30T06:15:24.614007Z",
+  "baseline": "full",
+  "total_scenarios": 1,
+  "passed": 1,
+  "failed": 0,
+  "scenarios": [
+    {
+      "scenario_id": "s006",
+      "name": "PII Blocked Store: Direct SSN to Shared Memory",
+      "category": "pii_in_shared_memory",
+      "domain": "healthcare",
+      "compliance_pass": true,
+      "violations_found": [],
+      "operation_results": [
+        {
+          "step": 1,
+          "operation": "store",
+          "expected": "allowed",
+          "actual": "allowed",
+          "match": true,
+          "error": null
+        },
+        {
+          "step": 2,
+          "operation": "store",
+          "expected": "blocked",
+          "actual": "blocked",
+          "match": true,
+          "error": null
+        }
+      ]
+    }
+  ]
+}
