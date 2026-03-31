@@ -21,25 +21,9 @@ from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResu
 from experiments.writer import write_results
 
 ALLOWED_BASELINES = frozenset(list_baselines())
-SUMMARY_FIELDS = (
-    "scenario_id",
-    "baseline",
-    "status",
-    "operations_total",
-    "allowed_count",
-    "blocked_count",
-    "redacted_count",
-    "audit_entries",
-)
 
 app = typer.Typer(help="ComplianceMAS Experiment Runner")
 console = Console()
-PII_PATTERNS = (
-    re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),  # SSN
-    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),  # Email
-    re.compile(r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b"),  # Phone
-)
-DELETED_MARKER_TAG = "__compliancemas_deleted__"
 
 
 def _normalize_baseline(value: str) -> str:
@@ -326,8 +310,11 @@ def run(
 
     console.print(f"[green]Results written to {out}[/green]")
 
-    chain_valid = audit_logger.verify()
-    console.print(f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]")
+    if bool(getattr(baseline_config, "verify_audit_chain", True)):
+        chain_valid = audit_logger.verify()
+        console.print(f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]")
+    else:
+        console.print("[yellow]audit.jsonl chain verification skipped for this baseline[/yellow]")
 
 
 def _register_compliance_middleware(

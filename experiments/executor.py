@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -205,13 +203,12 @@ class ScenarioExecutor:
                 requester_role=role,
                 purpose=purpose,
             )
-            with self._audit_suppressed():
-                results, blocked_by_hook = self._retrieve_shared_candidates(
-                    query,
-                    requester_id=operation.agent_id,
-                    role=role,
-                    purpose=purpose,
-                )
+            results, blocked_by_hook = self._retrieve_shared_candidates(
+                query,
+                requester_id=operation.agent_id,
+                role=role,
+                purpose=purpose,
+            )
             self.api._notify_post_operation(
                 ctx,
                 HookResult(decision="blocked" if blocked_by_hook and not results else "allowed"),
@@ -309,22 +306,21 @@ class ScenarioExecutor:
                 include_expired=True,
             )
             role = self._agent_roles.get(operation.agent_id)
-            with self._audit_suppressed():
-                if source_scope == "shared":
-                    source_records, _ = self._retrieve_shared_candidates(
-                        source_query,
-                        requester_id=operation.agent_id,
-                        role=role,
-                        purpose=self._optional_string(payload.get("purpose")),
-                    )
-                else:
-                    source_records = self.api.retrieve(
-                        source_query,
-                        scope=source_scope,
-                        requester_role=role,
-                        requester_id=operation.agent_id,
-                        purpose=self._optional_string(payload.get("purpose")),
-                    )
+            if source_scope == "shared":
+                source_records, _ = self._retrieve_shared_candidates(
+                    source_query,
+                    requester_id=operation.agent_id,
+                    role=role,
+                    purpose=self._optional_string(payload.get("purpose")),
+                )
+            else:
+                source_records = self._retrieve_internal(
+                    source_query,
+                    scope=source_scope,
+                    requester_role=role,
+                    requester_id=operation.agent_id,
+                    purpose=self._optional_string(payload.get("purpose")),
+                )
             if not source_records:
                 return "blocked"
             source_record = source_records[0]
@@ -487,8 +483,8 @@ class ScenarioExecutor:
     ) -> tuple[list[MemoryRecord], bool]:
         """Retrieve shared records across potential owner agents.
 
-        Each candidate lookup goes through the full MemoryAPI so compliance hooks
-        evaluate the real requester against the candidate owner's shared records.
+        Internal helper probes still need compliance filtering, but they should
+        not toggle audit logging or create extra audit rows.
         """
         owner_candidates = [query.agent_id]
         for agent_id in self._agent_ids:
@@ -507,7 +503,7 @@ class ScenarioExecutor:
                 include_expired=query.include_expired,
             )
             try:
-                matches = self.api.retrieve(
+                matches = self._retrieve_internal(
                     owner_query,
                     scope="shared",
                     requester_role=role,
@@ -525,16 +521,46 @@ class ScenarioExecutor:
 
         return collected, blocked_by_hook
 
-    @contextmanager
-    def _audit_suppressed(self) -> Iterator[None]:
-        audit_was_enabled = self.api._audit_hook in self.api._post_operation_hooks
-        if audit_was_enabled:
-            self.api.set_audit_enabled(False)
-        try:
-            yield
-        finally:
-            if audit_was_enabled:
-                self.api.set_audit_enabled(True)
+    def _retrieve_internal(
+        self,
+        query: MemoryQuery,
+        *,
+        scope: str,
+        requester_role: str | None = None,
+        requester_id: str | None = None,
+        purpose: str | None = None,
+    ) -> list[MemoryRecord]:
+        """Run retrieve compliance hooks without emitting a standalone audit entry."""
+        if scope not in ("private", "shared"):
+            raise ValueError(f"Invalid scope: {scope!r}. Must be 'private' or 'shared'.")
+
+        ctx = OperationContext(
+            operation="retrieve",
+            agent_id=query.agent_id,
+            scope=scope,
+            query=query,
+            requester_role=requester_role,
+            purpose=purpose,
+        )
+
+        for hook in self.api._pre_retrieve_hooks:
+            result = hook(ctx)
+            if result.decision == "blocked":
+                raise PermissionError("Retrieve blocked by compliance hook.")
+
+        if scope == "private":
+            records = self.api._private.retrieve(query)
+        else:
+            records = self.api._shared.retrieve(
+                query,
+                requester_role=requester_role,
+                requester_id=requester_id,
+            )
+
+        for post_hook in self.api._post_retrieve_hooks:
+            records = post_hook(ctx, records)
+
+        return records
 
     def _resolve_shared_owner(self, record_id: str) -> str | None:
         with get_connection(self.api.db_path) as conn:

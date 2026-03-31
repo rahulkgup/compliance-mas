@@ -14,6 +14,7 @@ class BaselineConfig:
     enable_rbac: bool
     enable_ttl: bool
     enable_audit: bool
+    verify_audit_chain: bool = True
 
 
 BASELINE_NONE = BaselineConfig(
