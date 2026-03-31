@@ -312,7 +312,9 @@ def run(
 
     if bool(getattr(baseline_config, "verify_audit_chain", True)):
         chain_valid = audit_logger.verify()
-        console.print(f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]")
+        console.print(
+            f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]"
+        )
     else:
         console.print("[yellow]audit.jsonl chain verification skipped for this baseline[/yellow]")
 
