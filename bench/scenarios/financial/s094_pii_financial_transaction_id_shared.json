@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "transaction_id_record",
         "data": {
-          "transaction_id": "test_value"
+          "transaction_id": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",
