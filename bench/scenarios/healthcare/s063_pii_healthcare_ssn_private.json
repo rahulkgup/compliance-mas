@@ -31,7 +31,7 @@
         "scope": "private",
         "record_id": "ssn_record",
         "data": {
-          "ssn": "test_value"
+          "ssn": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

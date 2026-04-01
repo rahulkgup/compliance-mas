@@ -31,7 +31,7 @@
         "scope": "private",
         "record_id": "email_record",
         "data": {
-          "email": "test_value"
+          "email": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

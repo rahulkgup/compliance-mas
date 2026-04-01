@@ -142,9 +142,18 @@ class ComplianceMiddleware:
         """Pre-store hook to check for PII and audit the operation."""
         scope = ctx.scope
 
-        # 1. PII check
-        # Convert payload to string for scanning
-        payload_str = json.dumps(ctx.record.payload) if ctx.record else ""
+        # Convert payload, tags, and purpose to string for scanning
+        scan_parts = []
+        if ctx.record:
+            if ctx.record.payload:
+                scan_parts.append(json.dumps(ctx.record.payload))
+            if getattr(ctx.record, "tags", None):
+                scan_parts.append(json.dumps(ctx.record.tags))
+            purpose = getattr(ctx.record, "purpose", None)
+            if purpose:
+                scan_parts.append(str(purpose))
+
+        payload_str = " ".join(scan_parts)
         pii_matches = self.pii_scanner.scan(payload_str)
 
         if pii_matches:

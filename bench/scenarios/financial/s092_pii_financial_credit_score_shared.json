@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "credit_score_record",
         "data": {
-          "credit_score": "test_value"
+          "credit_score": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",
