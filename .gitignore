@@ -46,13 +46,11 @@ Thumbs.db
 paper/*.aux
 paper/*.log
 paper/*.out
-paper/*.pdf
-paper/*.synctex.gz
 paper/*.toc
 paper/*.bbl
 paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
-paper/figures/*.aux
-paper/figures/*.log
-paper/figures/*.pdf
+paper/*.synctex.gz
+paper/*.pdf
+paper/sections/*.aux

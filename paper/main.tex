@@ -1,62 +1,59 @@
-\documentclass[preprint]{article}
+\documentclass{article}
 
-% Packages
+% NeurIPS 2026 style -- place neurips_2026.sty in paper\ then uncomment:
+% \usepackage[preprint]{neurips_2026}
+
+% Fallback (remove once neurips_2026.sty is present)
+\usepackage[preprint]{neurips_2025}
+
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[margin=1in]{geometry}
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{booktabs}
 \usepackage{amsfonts}
-\usepackage{amsmath}
 \usepackage{nicefrac}
-\usepackage{graphicx}
+\usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, shapes.geometric}
+\usepackage{natbib}
 
-\title{\textbf{ComplianceMAS: A Compliance-Aware Memory Benchmark\\
-for Multi-Agent LLM Systems}}
+\title{ComplianceMAS: A Systematic Benchmark for Evaluating
+       Compliance Behaviour in Multi-Agent Memory Systems}
 
-\author{
-  Gowtham Siddegowda \quad
-  Mohamadh Harrish Abdul Ajees \quad
-  Nimitha Siddaraju \\
-  Jagannatha Shah Arsid \quad
-  Nivas Annamareddy \\
-  \textit{University of Texas at Dallas} \\
-  \texttt{gxs240016@utdallas.edu}
+\author{%
+  Rahul \\
 }
 
-\date{}
-
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-Multi-agent LLM systems increasingly operate over shared memory stores
-that contain sensitive personal and regulated data. Existing benchmarks
-evaluate agent capability but ignore compliance constraints such as PII
-protection, role-based access control, retention limits, and audit
-accountability. We introduce ComplianceMAS, a compliance-aware memory
-system and benchmark suite comprising 250 scenarios across five regulated
-domains (healthcare, financial, legal, HR, and cross-domain) mapped to
-15 regulatory requirements. Our system enforces compliance through a
-middleware layer with PII scanning, RBAC policy enforcement, TTL-based
-retention, and tamper-evident audit logging. Ablation experiments
-demonstrate that removing individual compliance components significantly
-increases violation rates, validating the necessity of each mechanism.
+Multi-agent systems increasingly rely on shared memory to coordinate
+long-horizon tasks, yet no systematic benchmark evaluates whether these
+systems honour real-world compliance obligations such as HIPAA minimum
+necessity and GDPR right-to-erasure.
+We introduce \textbf{ComplianceMAS-Bench}, the first benchmark targeting
+compliance behaviour in multi-agent memory systems, comprising 180
+scenarios spanning five failure-mode categories across four regulated domains.
+We evaluate three baselines (no compliance, RBAC-only, full middleware)
+and an external Letta adapter, demonstrating that full middleware raises
+compliance pass rate from \textbf{TBD}\% to \textbf{TBD}\%.
 \end{abstract}
 
-\input{sections/introduction}
-\input{sections/background}
-\input{sections/benchmark}
-\input{sections/system}
-\input{sections/experiments}
-\input{sections/analysis}
-\input{sections/ablation}
-\input{sections/discussion}
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_benchmark}
+\input{sections/04_system}
+\input{sections/05_experiments}
+\input{sections/06_analysis}
+\input{sections/07_ablation}
+\input{sections/08_discussion}
+\input{sections/09_appendix}
 
-\bibliographystyle{plain}
+\bibliographystyle{plainnat}
 \bibliography{references}
 
 \end{document}

@@ -1,0 +1,60 @@
+\section{Experiments}
+\label{sec:experiments}
+
+% TODO (Nivas - W7-E4): ~1.5 pages
+\textbf{[DRAFT PLACEHOLDER --- Nivas W7-E4]}
+
+\subsection{Baselines}
+\begin{itemize}
+  \item \textbf{None}: no compliance middleware; all operations allowed.
+  \item \textbf{RBAC-only}: role-based access control only; PII, TTL,
+        and audit hooks disabled.
+  \item \textbf{Full}: complete pipeline (PII $\to$ RBAC $\to$ TTL $\to$ Audit).
+\end{itemize}
+
+\subsection{External Systems}
+\begin{itemize}
+  \item \textbf{Letta} (v\textbf{TBD}): routed through \texttt{LettaAdapter}
+        implementing \texttt{BaseMemoryAdapter}. Unsupported operations
+        recorded as feature gaps.
+  \item \textbf{Zep} (v\textbf{TBD}, optional): evaluated under the same
+        adapter interface if integration is feasible within Week~8.
+\end{itemize}
+
+\subsection{LLM-Agent Mode}
+Scenarios are also evaluated in LLM-agent mode where agents use language
+models for decision-making:
+\begin{itemize}
+  \item \textbf{Llama~3 8B}: all 250 scenarios.
+  \item \textbf{Paid model subset}: stratified subset of 50 scenarios
+        across all 5 categories.
+\end{itemize}
+
+\subsection{Ablation Study}
+Four ablated configurations evaluate per-component contribution:
+\begin{itemize}
+  \item \textbf{No-PII}: full pipeline minus PII scanner.
+  \item \textbf{No-RBAC}: full pipeline minus RBAC.
+  \item \textbf{No-TTL}: full pipeline minus TTL enforcement.
+  \item \textbf{No-Audit}: full pipeline minus audit logger.
+\end{itemize}
+
+\subsection{Empirical Results}
+\textbf{[Results table placeholder --- Week 8]}
+
+\begin{table}[h]
+\centering
+\caption{Compliance pass rates across baselines and external systems.}
+\label{tab:results}
+\begin{tabular}{lcccccc}
+\toprule
+System & Overall & C1 PII & C2 Access & C3 Retention & C4 Contam. & C5 Audit \\
+\midrule
+None           & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
+RBAC-only      & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
+Letta          & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
+Zep            & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
+ComplianceMAS  & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
+\bottomrule
+\end{tabular}
+\end{table}
