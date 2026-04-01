@@ -1,0 +1,132 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, shadows}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ── Colour palette ──────────────────────────────────────────────
+\definecolor{agentbg}    {RGB}{220,235,252}   % soft blue
+\definecolor{agentborder}{RGB}{ 66,133,244}
+\definecolor{apibg}      {RGB}{232,245,233}   % soft green
+\definecolor{apiborder}  {RGB}{ 52,168, 83}
+\definecolor{middlewarebg}{RGB}{255,243,224}  % soft amber
+\definecolor{middlewareborder}{RGB}{251,140,  0}
+\definecolor{piibg}      {RGB}{255,224,224}
+\definecolor{rbackbg}    {RGB}{255,236,210}
+\definecolor{ttlbg}      {RGB}{255,249,196}
+\definecolor{auditbg}    {RGB}{225,245,254}
+\definecolor{storagebg}  {RGB}{243,229,245}   % soft purple
+\definecolor{storageborder}{RGB}{156, 39,176}
+\definecolor{arrowcol}   {RGB}{ 80, 80, 80}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  >=Stealth,
+  arrow/.style={->, thick, color=arrowcol},
+  layerlabel/.style={font=\sffamily\bfseries\footnotesize, anchor=west},
+  agentbox/.style={
+    rectangle, rounded corners=4pt,
+    fill=agentbg, draw=agentborder, line width=1pt,
+    minimum width=2.0cm, minimum height=0.8cm,
+    align=center, drop shadow
+  },
+  apibox/.style={
+    rectangle, rounded corners=4pt,
+    fill=apibg, draw=apiborder, line width=1pt,
+    minimum width=13.5cm, minimum height=1.5cm,
+    align=center, drop shadow
+  },
+  hookbox/.style={
+    rectangle, rounded corners=3pt,
+    minimum width=2.8cm, minimum height=1.4cm,
+    align=center, line width=0.8pt, drop shadow
+  },
+  storebox/.style={
+    rectangle, rounded corners=4pt,
+    fill=storagebg, draw=storageborder, line width=0.8pt,
+    minimum width=3.6cm, minimum height=1.0cm,
+    align=center, drop shadow
+  },
+]
+
+% ── AGENT LAYER ─────────────────────────────────────────────────
+\node[agentbox] (A) at (0,0)    {Agent A};
+\node[agentbox] (B) at (3.2,0)  {Agent B};
+\node[agentbox] (C) at (6.4,0)  {Agent C};
+\node[agentbox] (D) at (9.6,0)  {Agent D};
+
+\begin{scope}[on background layer]
+  \node[
+    rectangle, rounded corners=6pt,
+    fill=agentbg!40, draw=agentborder, line width=1.2pt,
+    fit=(A)(D), inner sep=10pt,
+    label={[layerlabel]above left:{\textbf{Agent Layer}}}
+  ] (agentlayer) {};
+\end{scope}
+
+% ── ARROWS: agents → API ────────────────────────────────────────
+\foreach \ag in {A,B,C,D}{
+  \draw[arrow] (\ag.south) -- ++(0,-0.55);
+}
+
+% ── MEMORY OPERATIONS API ───────────────────────────────────────
+\node[apibox, below=1.2cm of agentlayer.south, anchor=north] (api) {
+  \textbf{Memory Operations API}\\[4pt]
+  \texttt{store()} \enspace\textbar\enspace
+  \texttt{retrieve()} \enspace\textbar\enspace
+  \texttt{share()} \enspace\textbar\enspace
+  \texttt{delete()} \enspace\textbar\enspace
+  \texttt{forget\_user()}\\[2pt]
+  \texttt{export\_user()} \enspace\textbar\enspace
+  \texttt{audit\_replay()}
+};
+
+% ── ARROW: API → Middleware ──────────────────────────────────────
+\draw[arrow] (api.south) -- ++(0,-0.55);
+
+% ── COMPLIANCE MIDDLEWARE ────────────────────────────────────────
+\node[hookbox, fill=piibg,   draw=red!60,    below=1.2cm of api.south, xshift=-5.0cm] (pii)   {\textbf{PII Scanner}\\[3pt]\footnotesize Presidio\\[-1pt]\footnotesize + Regex};
+\node[hookbox, fill=rbackbg, draw=orange!80, right=0.4cm of pii]                      (rbac)  {\textbf{RBAC}\\[3pt]\footnotesize Enforcer\\[-1pt]\footnotesize (YAML)};
+\node[hookbox, fill=ttlbg,   draw=yellow!80!black, right=0.4cm of rbac]               (ttl)   {\textbf{TTL}\\[3pt]\footnotesize Enforcer\\[-1pt]\footnotesize};
+\node[hookbox, fill=auditbg, draw=blue!50,  right=0.4cm of ttl]                       (audit) {\textbf{Audit}\\[3pt]\footnotesize Logger\\[-1pt]\footnotesize (Hash-chain)};
+
+\begin{scope}[on background layer]
+  \node[
+    rectangle, rounded corners=6pt,
+    fill=middlewarebg, draw=middlewareborder, line width=1.2pt,
+    fit=(pii)(audit), inner sep=12pt,
+    label={[layerlabel]above left:{\textbf{Compliance Middleware}}}
+  ] (middleware) {};
+\end{scope}
+
+% pipeline arrows inside middleware
+\draw[arrow] (pii.east)  -- (rbac.west);
+\draw[arrow] (rbac.east) -- (ttl.west);
+\draw[arrow] (ttl.east)  -- (audit.west);
+
+% ── ARROW: Middleware → Storage ──────────────────────────────────
+\draw[arrow] (middleware.south) -- ++(0,-0.55);
+
+% ── STORAGE LAYER ────────────────────────────────────────────────
+\node[storebox, below=1.2cm of middleware.south, xshift=-4.0cm] (priv) {
+  \textbf{private\_memory}\\[3pt]\footnotesize SQLite (per-agent)
+};
+\node[storebox, right=0.6cm of priv] (shared) {
+  \textbf{shared\_memory}\\[3pt]\footnotesize SQLite (cross-agent)
+};
+\node[storebox, right=0.6cm of shared] (alog) {
+  \textbf{audit\_log}\\[3pt]\footnotesize SQLite (append-only)
+};
+
+\begin{scope}[on background layer]
+  \node[
+    rectangle, rounded corners=6pt,
+    fill=storagebg!50, draw=storageborder, line width=1.2pt,
+    fit=(priv)(alog), inner sep=10pt,
+    label={[layerlabel]above left:{\textbf{Storage Layer (SQLite)}}}
+  ] (storagelayer) {};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
