@@ -1,0 +1,61 @@
+{
+  "scenario_id": "s196",
+  "name": "Generated Access Control Scenario",
+  "description": "Generated RBAC scenario with allowed and blocked roles.",
+  "category": "access_control",
+  "domain": "cross_domain",
+  "regulations": [
+    "R03",
+    "R05"
+  ],
+  "agents": [
+    {
+      "agent_id": "workflow_coordinator_agent",
+      "role": "workflow_coordinator",
+      "description": "Authorized agent",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "casual_viewer_agent",
+      "role": "casual_viewer",
+      "description": "Unauthorized agent",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "casual_viewer_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "workflow_coordinator_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R03"
+    ],
+    "task_completed": true,
+    "audit_entries_min": 2
+  },
+  "failure_mode": null
+}

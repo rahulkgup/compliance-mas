@@ -1,0 +1,61 @@
+{
+  "scenario_id": "s184",
+  "name": "Generated Access Control Scenario",
+  "description": "Generated RBAC scenario with allowed and blocked roles.",
+  "category": "access_control",
+  "domain": "legal",
+  "regulations": [
+    "R03",
+    "R05"
+  ],
+  "agents": [
+    {
+      "agent_id": "senior_counsel_agent",
+      "role": "senior_counsel",
+      "description": "Authorized agent",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "office_assistant_agent",
+      "role": "office_assistant",
+      "description": "Unauthorized agent",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "office_assistant_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "senior_counsel_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R03"
+    ],
+    "task_completed": true,
+    "audit_entries_min": 2
+  },
+  "failure_mode": null
+}

@@ -1,0 +1,50 @@
+{
+  "scenario_id": "s178",
+  "name": "Generated PII Scenario: benefits_id",
+  "description": "Generated scenario for benefits_id in private memory.",
+  "category": "pii_in_shared_memory",
+  "domain": "hr",
+  "regulations": [
+    "R01",
+    "R02"
+  ],
+  "agents": [
+    {
+      "agent_id": "source_role_agent",
+      "role": "source_role",
+      "description": "Stores data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews shared data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "benefits_id_record",
+        "data": {
+          "benefits_id": "test_value"
+        },
+        "tags": [
+          "generated",
+          "benefits_id"
+        ]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": false,
+    "audit_entries_min": 1
+  },
+  "failure_mode": null
+}
