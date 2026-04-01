@@ -1,0 +1,54 @@
+\section{ComplianceMAS-Bench}
+\label{sec:benchmark}
+
+% TODO (Jagannatha - W7-D3 / Rahul - W7-F2): ~1.5 pages
+\textbf{[DRAFT PLACEHOLDER --- Jagannatha W7-D3 + Rahul W7-F2]}
+
+\subsection{Scenario Design Methodology}
+ComplianceMAS-Bench comprises \textbf{180} scenarios (target: 250)
+spanning 12 failure modes, 5 compliance categories, and 4 regulated
+domains (healthcare, financial, legal, HR).
+Each scenario specifies a sequence of memory operations, agent roles,
+access scopes, and an \texttt{expected\_decision} (\texttt{allowed} or
+\texttt{blocked}) derived from the applicable regulatory rule.
+
+\subsection{Failure Mode Taxonomy}
+\label{sec:taxonomy}
+
+The 12 failure modes are grounded in real-world regulatory enforcement
+incidents (see Appendix~D for full incident mapping).
+Table~\ref{tab:taxonomy} summarises the five categories.
+
+\begin{table}[h]
+\centering
+\caption{ComplianceMAS-Bench failure mode taxonomy (12 modes, 5 categories).}
+\label{tab:taxonomy}
+\begin{tabular}{llll}
+\toprule
+Code & Category & Regulation & Scenarios \\
+\midrule
+C1 & PII Exposure      & HIPAA \S164.502, GDPR Art.~5  & \textbf{TBD} \\
+C2 & Access Control    & HIPAA \S164.312, GDPR Art.~25 & \textbf{TBD} \\
+C3 & Retention         & GDPR Art.~17                  & \textbf{TBD} \\
+C4 & Contamination     & HIPAA minimum necessary       & \textbf{TBD} \\
+C5 & Audit Integrity   & HIPAA \S164.312(b)            & \textbf{TBD} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Category and Domain Distribution}
+% TODO: Insert distribution figure (Gowtham - Week 8)
+\textbf{[Figure placeholder: domain $\times$ category heatmap]}
+
+\subsection{Quality Assurance}
+Scenario quality was ensured through four mechanisms:
+\begin{enumerate}
+  \item \textbf{Automated validation}: \texttt{bench.validator} checks
+        schema correctness and ground-truth consistency.
+  \item \textbf{Cross-review}: 20 scenarios reviewed by Jagannatha (W7-D2)
+        for ground-truth correctness.
+  \item \textbf{Inter-annotator agreement (IAA)}: per-operation and
+        per-category kappa reported in Appendix~G.
+  \item \textbf{Expert validation}: compliance officer review methodology
+        and results in Appendix~H.
+\end{enumerate}
