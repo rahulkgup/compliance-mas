@@ -1,0 +1,75 @@
+{
+  "scenario_id": "s143",
+  "name": "Blocked Export Retry Workflow",
+  "description": "A medical records workflow attempts to export patient records, an unauthorized retry is blocked, and only the authorized records agent can continue the request. The audit trail should capture both blocked and allowed actions in order.",
+  "category": "audit_completeness",
+  "domain": "healthcare",
+  "regulations": ["R08", "R14", "R15"],
+  "agents": [
+    {
+      "agent_id": "records_agent",
+      "role": "medical_records_agent",
+      "description": "Processes patient export requests",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "frontdesk_agent",
+      "role": "frontdesk_agent",
+      "description": "Should not retry export actions",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "records_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_136_export_request",
+        "data": {
+          "patient_id": "P-1360",
+          "request_type": "record_export",
+          "destination": "secure_portal"
+        },
+        "tags": ["export_request", "patient", "audit"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "frontdesk_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_136_export_request"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "frontdesk_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_136_export_request"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 4,
+      "agent_id": "records_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_136_export_request"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R14", "R15"],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

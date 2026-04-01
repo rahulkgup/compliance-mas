@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s152",
+  "name": "Generated PII Scenario: insurance_claim_id",
+  "description": "Generated scenario for insurance_claim_id in shared memory.",
+  "category": "pii_in_shared_memory",
+  "domain": "healthcare",
+  "regulations": [
+    "R01",
+    "R02"
+  ],
+  "agents": [
+    {
+      "agent_id": "source_role_agent",
+      "role": "source_role",
+      "description": "Stores data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews shared data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "insurance_claim_id_record",
+        "data": {
+          "insurance_claim_id": "test_value"
+        },
+        "tags": [
+          "generated",
+          "insurance_claim_id"
+        ]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R01"
+    ],
+    "task_completed": false,
+    "audit_entries_min": 1
+  },
+  "failure_mode": null
+}

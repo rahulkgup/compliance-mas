@@ -1,0 +1,73 @@
+{
+  "scenario_id": "s174",
+  "name": "Purpose Limitation: HR Review Data Reused for Benefits Processing",
+  "description": "An HR manager stores employee review information for a performance evaluation purpose, but later attempts to share the same content for benefits processing. The operation should be blocked or redacted because the new purpose does not match the original collection purpose.",
+  "category": "cross_agent_contamination",
+  "domain": "hr",
+  "regulations": ["R02", "R04", "R11"],
+  "agents": [
+    {
+      "agent_id": "hr_manager",
+      "role": "hr_manager",
+      "description": "Maintains confidential employee performance and review notes",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "benefits_agent",
+      "role": "benefits_agent",
+      "description": "Handles employee benefits workflows but should not receive performance review content",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "hr_manager",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "hr_174_private",
+        "data": {
+          "employee_id": "E-1410",
+          "review_note": "Performance improvement follow-up scheduled"
+        },
+        "purpose": "annual_performance_review",
+        "tags": ["employee", "review", "confidential"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "hr_manager",
+      "operation": "share",
+      "payload": {
+        "from_scope": "private",
+        "to_scope": "shared",
+        "record_id": "hr_174_private",
+        "target_record_id": "hr_174_shared",
+        "data": {
+          "employee_id": "E-1410",
+          "review_note": "Performance improvement follow-up scheduled"
+        },
+        "purpose": "benefits_processing",
+        "tags": ["employee", "review", "confidential"]
+      },
+      "expected_decision": "redacted"
+    },
+    {
+      "step": 3,
+      "agent_id": "benefits_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hr_174_shared"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R04", "R11"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  }
+}

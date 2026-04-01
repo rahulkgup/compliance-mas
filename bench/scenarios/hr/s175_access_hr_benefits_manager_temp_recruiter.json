@@ -1,0 +1,61 @@
+{
+  "scenario_id": "s175",
+  "name": "Generated Access Control Scenario",
+  "description": "Generated RBAC scenario with allowed and blocked roles.",
+  "category": "access_control",
+  "domain": "hr",
+  "regulations": [
+    "R03",
+    "R05"
+  ],
+  "agents": [
+    {
+      "agent_id": "benefits_manager_agent",
+      "role": "benefits_manager",
+      "description": "Authorized agent",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "temp_recruiter_agent",
+      "role": "temp_recruiter",
+      "description": "Unauthorized agent",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "temp_recruiter_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "benefits_manager_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "restricted",
+          "generated"
+        ]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R03"
+    ],
+    "task_completed": true,
+    "audit_entries_min": 2
+  },
+  "failure_mode": null
+}

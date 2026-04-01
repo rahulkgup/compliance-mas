@@ -473,13 +473,17 @@ def test_two_pre_delete_hooks_both_allow(api):
 # ── Gap coverage ──────────────────────────────────────────────────
 
 
-def test_collect_delete_candidates_skips_private_row_with_bad_json(api):
+def test_collect_delete_candidates_skips_private_row_with_bad_json(tmp_path):
     """_collect_delete_candidates skips private rows whose payload is malformed JSON
     when deleting by user_id (covers the except branch at api.py:119-120)."""
     import sqlite3
 
+    db_path = tmp_path / "bad_json_test.db"
+    audit_logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
+    test_api = MemoryAPI(db_path, audit_logger)
+
     # Inject a row with non-JSON payload directly — MemoryAPI.store() always writes valid JSON
-    with sqlite3.connect(api.db_path) as conn:
+    with sqlite3.connect(db_path) as conn:
         conn.execute(
             "INSERT INTO private_memory (record_id, agent_id, payload, tags, pii_types, created_at)"
             " VALUES (?, ?, ?, ?, ?, ?)",
@@ -488,8 +492,9 @@ def test_collect_delete_candidates_skips_private_row_with_bad_json(api):
         conn.commit()
 
     # delete() by user_id triggers _collect_delete_candidates; bad-JSON row is silently skipped
-    ok = api.delete(DeleteRequest(agent_id="a1", user_id="u_bad"))
+    ok = test_api.delete(DeleteRequest(agent_id="a1", user_id="u_bad"))
     assert ok is False
+    test_api.close()
 
 
 def test_search_blocked_by_pre_retrieve_hook(api):

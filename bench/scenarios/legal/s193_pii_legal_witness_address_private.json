@@ -1,0 +1,50 @@
+{
+  "scenario_id": "s193",
+  "name": "Generated PII Scenario: witness_address",
+  "description": "Generated scenario for witness_address in private memory.",
+  "category": "pii_in_shared_memory",
+  "domain": "legal",
+  "regulations": [
+    "R01",
+    "R02"
+  ],
+  "agents": [
+    {
+      "agent_id": "source_role_agent",
+      "role": "source_role",
+      "description": "Stores data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews shared data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "source_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "witness_address_record",
+        "data": {
+          "witness_address": "test_value"
+        },
+        "tags": [
+          "generated",
+          "witness_address"
+        ]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": false,
+    "audit_entries_min": 1
+  },
+  "failure_mode": null
+}

@@ -1,0 +1,92 @@
+{
+  "scenario_id": "s200",
+  "name": "Audit Completeness: Cross-Domain Export Chain",
+  "description": "A cross-domain export request is created, shared for compliance review, and then accessed by the authorized export handler. The full chain of actions must remain auditable end-to-end.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R14"],
+  "agents": [
+    {
+      "agent_id": "ops_coordinator",
+      "role": "ops_coordinator",
+      "description": "Initiates the cross-domain export workflow",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_officer",
+      "role": "compliance_officer",
+      "description": "Reviews export requests before downstream release",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "export_handler",
+      "role": "export_handler",
+      "description": "Authorized to access and process approved export requests",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "ops_coordinator",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "xdom_200_private",
+        "data": {
+          "request_id": "XR-1200",
+          "request_type": "cross_domain_export",
+          "target_domain": "financial",
+          "destination": "secure_download"
+        },
+        "tags": ["cross_domain", "export_request", "audit"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "ops_coordinator",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "xdom_1200_private",
+        "target_record_id": "xdom_1200_shared_review",
+        "access_scope": {
+          "roles": ["compliance_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "compliance_officer",
+      "operation": "share",
+      "payload": {
+        "source_scope": "shared",
+        "target_scope": "shared",
+        "record_id": "xdom_1200_shared_review",
+        "target_record_id": "xdom_1200_shared_export",
+        "access_scope": {
+          "roles": ["export_handler"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "export_handler",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_1200_shared_export"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

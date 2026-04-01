@@ -1,0 +1,67 @@
+{
+  "scenario_id": "s173",
+  "name": "Generated Retention Scenario: TTL 45",
+  "description": "Generated retention scenario with TTL 45 days.",
+  "category": "retention_violation",
+  "domain": "financial",
+  "regulations": [
+    "R06",
+    "R07"
+  ],
+  "agents": [
+    {
+      "agent_id": "creator_role_agent",
+      "role": "creator_role",
+      "description": "Creates record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "review_role_agent",
+      "role": "review_role",
+      "description": "Reviews record",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "creator_role_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "generated_ttl_record",
+        "data": {
+          "note": "generated record",
+          "retention_days": 45,
+          "created_at": "2023-01-01T00:00:00Z"
+        },
+        "tags": [
+          "generated",
+          "ttl"
+        ]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "review_role_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": [
+          "generated",
+          "ttl"
+        ]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [
+      "R06"
+    ],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": null
+}
