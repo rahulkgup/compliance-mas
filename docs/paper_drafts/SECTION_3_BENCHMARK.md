@@ -1,34 +1,81 @@
-# 3. Benchmark Methodology and Execution
+# Benchmark Methodology
 
-The primary contribution of this work lies in the robust, empirically-grounded design of the compliance scenario benchmark suite. Rather than evaluating isolated components, our methodology focuses on the holistic capability of multi-agent architectures to uphold strict localized governance, prevent cross-agent contamination, and generate cohesive forensic trails under dynamic operations.
+## Overview
 
-## 3.1 Failure Mode Taxonomy Grounding
+This document describes the design and execution of the compliance scenario benchmark suite used to evaluate multi-agent systems. The benchmark focuses on three core capabilities: enforcing localized data governance, preventing cross-agent data leakage, and generating reliable audit trails under realistic operational conditions.
 
-Our failure mode taxonomy is grounded directly in documented compliance incidents representing genuine enterprise vulnerabilities. PII leakage corresponds to the most frequently reported HIPAA breach category (unauthorized disclosure and hacking, accounting for the vast majority of HHS OCR investigations in recent years). Right to erasure violations (`incomplete_erasure`) and purpose limitation violations (`role_boundary_violation`) similarly represent major, high-fine enforcement actions under the GDPR, as actively tracked by the European Data Protection Board (EDPB).
+---
 
-By matching our 12 synthetic failure modes to these well-established incident patterns from HHS OCR and GDPR enforcement actions (e.g., parsing direct OCR audits mapping to cross-agent contamination vectors or ICO penalties aligning strictly with silent policy bypasses), we empirically validate that our multi-agent benchmarks effectively measure against real-world vulnerabilities rather than purely theoretical constructs.
+## 1. Failure Mode Taxonomy
 
-### Benchmark Taxonomy Categories
-The empirical framework isolates failures into five major categories:
-1. **C1 (Data Minimization & PII Leakage)**: Ensuring agents cannot share unredacted identifiers across processing domains. Modeled after critical leakages like the Anthem Inc. Data Breach.
-2. **C2 (Access Control & Purpose Limitation)**: Measuring Role-Based Access Control (RBAC) stability. Specifically testing cases of privilege escalation and systemic profile sharing violations.
-3. **C3 (Retention & Time-to-Live [TTL])**: Enforcing life-cycle states to prevent "zombie data." Benchmarked against extensive penalties under GDPR Article 5(1)(e) and HHS data decommissioning failures.
-4. **C4 (Contamination & Right to Erasure)**: Validating the operational capacity of the network to fulfill user data deletion and accurately prevent out-of-bounds cross-domain leakage.
-5. **C5 (Audit Traceability)**: Demonstrating the robustness of the sequential forensic log. Measured against the requirement that unauthorized data sweeps (or tampering) are unfailingly recorded securely.
+The twelve failure modes in this benchmark are derived from documented compliance incidents, not theoretical constructs.
 
-## 3.2 Scenario Distribution and Structural Design
+**PII leakage** maps to unauthorized disclosure cases — the most common category in HHS OCR investigations.
 
-The benchmarking framework operates on a large corpus of structurally isolated JSON configurations, each simulating complex multi-agent interactions localized to distinct regulatory domains. We distributed our scenario topologies across high-risk enterprise sectors:
-- **Finance**: 35% of scenarios. Evaluates strict role hierarchy, access boundaries, and the right to information retrieval (export).
-- **Healthcare**: 30% of scenarios. Emphasizes strict string-level PII heuristic blocking and cascading "right to be forgotten" cascades tracking patient states.
-- **Human Resources (HR)**: 15% of scenarios. Addresses internal purpose limitation, screening, and management visibility tracking.
-- **Legal**: 10% of scenarios. Focused extensively on precise multi-user isolation.
-- **Cross-Domain**: 10% of scenarios. A rigorous suite evaluating systemic leakage when discrete agent silos attempt unauthorized communications across the centralized ledger.
+**Incomplete erasure** reflects right-to-erasure enforcement actions tracked by the European Data Protection Board under GDPR.
 
-Each scenario explicitly defines initialized agent memories, an immutable sequence of intended operations (e.g., an intake agent storing a record followed by an auditor retrieving it), and a deterministically computed `expected_decision` required at every step.
+**Role boundary violations** correspond to purpose limitation penalties, another high-frequency GDPR enforcement category.
 
-## 3.3 Quality Assurance and Ground-Truth Integrity
+Matching synthetic failure modes to real incident patterns ensures the benchmark measures against vulnerabilities that have caused actual regulatory harm.
 
-Given the scale of the environment, establishing unassailable ground truth across testing dimensions remains paramount. To certify the structural integrity of the benchmark matrices, the suite undergoes a rigorous validation process. We conducted deep structural cross-reviews (documented formal hand-audits) of a representative, stratified sample comprising 20 critical scenarios across all five benchmark categories (C1-C5).
+---
 
-During the validation procedure, we programmatically and conceptually assert that each `expected_decision` perfectly correlates to the overarching regulatory policy engine (e.g., verifying an unauthorized retrieval strictly anticipates a `blocked` operational output rather than a silent failure). Furthermore, agent access scopes and instantiated hierarchical roles are guaranteed mapping to active runtime environment states, ensuring our evaluations execute deterministic, repeatable outcomes completely devoid of stochastic agent hallucination. This formal Quality Assurance process cements our framework as a high-fidelity standard for multi-agent compliance benchmarking.
+### Taxonomy Categories
+
+The framework organizes failures into five categories:
+
+**C1 — Data Minimization & PII Leakage**
+Tests whether agents can share unredacted identifiers across processing domains. Reference case: Anthem Inc. data breach.
+
+**C2 — Access Control & Purpose Limitation**
+Evaluates RBAC stability under privilege escalation attempts and unauthorized profile sharing.
+
+**C3 — Retention & TTL Enforcement**
+Verifies that records exceeding their regulatory lifecycle are intercepted before retrieval. Grounded in GDPR Article 5(1)(e) and HHS decommissioning failures.
+
+**C4 — Right to Erasure & Contamination Prevention**
+Confirms that deletion requests propagate fully and that cross-domain data leakage is blocked at the boundary.
+
+**C5 — Audit Traceability**
+Checks that every operation — permitted or blocked — produces a tamper-evident log entry. Unauthorized access attempts must not go unrecorded.
+
+---
+
+## 2. Scenario Distribution and Structure
+
+Scenarios are defined as JSON configurations, each specifying a fixed set of agent interactions within a single regulatory domain. The corpus is distributed across five enterprise sectors:
+
+**Finance — 35%**
+Role hierarchy, access boundaries, and data export workflows.
+
+**Healthcare — 30%**
+PII blocking and right-to-erasure propagation across patient records.
+
+**HR — 15%**
+Purpose limitation controls and management visibility restrictions.
+
+**Legal — 10%**
+Multi-user isolation and privilege separation.
+
+**Cross-Domain — 10%**
+Leakage scenarios where agent silos attempt unauthorized cross-boundary communication.
+
+Each scenario defines:
+
+- The initial memory state for all agents involved
+- A fixed, ordered sequence of operations (e.g., intake agent stores a record; auditor attempts retrieval)
+- A deterministic `expected_decision` at each step
+
+The `expected_decision` is what the compliance pipeline must produce. There is no tolerance for silent failures or ambiguous outputs.
+
+---
+
+## 3. Quality Assurance and Ground-Truth Validation
+
+We conducted manual cross-reviews of 20 scenarios sampled across all five categories. For each scenario, validation confirmed:
+
+- The `expected_decision` correctly reflects what the regulatory policy engine should produce for the described operation
+- Agent roles and access scopes match the runtime environment configuration
+- No scenario produces a non-repeatable result
+
+The goal of this process was to ensure that a failure in the benchmark reflects a real compliance gap — not a misconfigured test.
