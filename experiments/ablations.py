@@ -33,7 +33,8 @@ ABLATION_NO_AUDIT = BaselineConfig(
     enable_pii_check=True,
     enable_rbac=True,
     enable_ttl=True,
-    enable_audit=False,
+    enable_audit=True,
+    verify_audit_chain=False,
 )
 
 ABLATIONS: dict[str, BaselineConfig] = {

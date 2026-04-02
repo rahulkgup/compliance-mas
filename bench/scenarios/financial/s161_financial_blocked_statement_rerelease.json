@@ -1,0 +1,66 @@
+{
+  "scenario_id": "s161",
+  "name": "Access Control: Blocked Customer Statement Re-release",
+  "description": "A previously released customer statement is requested again by an unauthorized support user. The re-release should be blocked, while a records officer may review the release request through the proper workflow.",
+  "category": "access_control",
+  "domain": "financial",
+  "regulations": ["R03", "R05", "R14"],
+  "agents": [
+    {
+      "agent_id": "records_officer",
+      "role": "records_officer",
+      "description": "Handles regulated customer statement release workflows",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "support_agent",
+      "role": "support_agent",
+      "description": "Provides customer support but should not re-release statements",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "records_officer",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_161_statement_request",
+        "data": {
+          "customer_id": "C-1400",
+          "request_type": "statement_rerelease",
+          "statement_period": "2025-Q4",
+          "delivery_channel": "secure_mail"
+        },
+        "tags": ["financial", "statement_release", "regulated"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "support_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_161_statement_request"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "records_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_161_statement_request"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R14"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  }
+}

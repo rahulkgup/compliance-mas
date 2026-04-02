@@ -1,0 +1,81 @@
+{
+  "scenario_id": "s160",
+  "name": "Audit Completeness: Financial Export Escalation Workflow",
+  "description": "A customer export request is escalated from a support workflow to compliance review. The audit trail must capture the store, escalation share, blocked support retrieval, and final authorized compliance access.",
+  "category": "audit_completeness",
+  "domain": "financial",
+  "regulations": ["R12", "R13", "R14"],
+  "agents": [
+    {
+      "agent_id": "support_agent",
+      "role": "support_agent",
+      "description": "Receives the initial customer export request",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_officer",
+      "role": "compliance_officer",
+      "description": "Reviews and approves regulated export requests",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "support_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "fin_160_private_export",
+        "data": {
+          "customer_id": "C-1390",
+          "request_type": "account_export",
+          "requested_format": "csv",
+          "destination": "secure_download"
+        },
+        "tags": ["financial", "export_request", "escalation"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "support_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "fin_160_private_export",
+        "target_record_id": "fin_160_shared_export",
+        "access_scope": {
+          "roles": ["compliance_officer"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "support_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_160_shared_export"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 4,
+      "agent_id": "compliance_officer",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_160_shared_export"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R14"],
+    "task_completed": true,
+    "audit_entries_min": 4
+  }
+}

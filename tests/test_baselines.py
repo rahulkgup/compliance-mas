@@ -87,6 +87,8 @@ def test_get_baseline_ablation_variants():
     assert get_baseline("ablation_no_rbac") == ABLATION_NO_RBAC
     assert get_baseline("ablation_no_ttl") == ABLATION_NO_TTL
     assert get_baseline("ablation_no_audit") == ABLATION_NO_AUDIT
+    assert ABLATION_NO_AUDIT.enable_audit is True
+    assert ABLATION_NO_AUDIT.verify_audit_chain is False
 
 
 def test_baseline_config_frozen():

@@ -125,3 +125,44 @@ def test_run_accepts_ablation_baseline(temp_dir: Path) -> None:
 
     assert result.exit_code == 0, result.stdout
     assert (out_dir / "results.json").exists()
+
+
+def test_run_no_audit_ablation_skips_chain_verification(temp_dir: Path, monkeypatch) -> None:
+    scenario_path = Path("bench/scenarios/healthcare/s006_pii_blocked_store.json")
+    out_dir = temp_dir / "ablation_no_audit_output"
+    original_build_audit_logger = run_module._build_audit_logger
+    verify_calls = 0
+
+    class AuditLoggerSpy:
+        def __init__(self, wrapped):
+            self._wrapped = wrapped
+
+        def __getattr__(self, name):
+            return getattr(self._wrapped, name)
+
+        def verify(self):
+            nonlocal verify_calls
+            verify_calls += 1
+            return self._wrapped.verify()
+
+    def capture_build_audit_logger(audit_path: Path, audit_db_path: Path):
+        wrapped = original_build_audit_logger(audit_path, audit_db_path)
+        return AuditLoggerSpy(wrapped)
+
+    monkeypatch.setattr(run_module, "_build_audit_logger", capture_build_audit_logger)
+
+    result = runner.invoke(
+        app,
+        [
+            "--scenario",
+            str(scenario_path),
+            "--out",
+            str(out_dir),
+            "--baseline",
+            "ablation_no_audit",
+        ],
+    )
+
+    assert result.exit_code == 0, result.stdout
+    assert verify_calls == 0
+    assert (out_dir / "audit.jsonl").exists()

@@ -31,7 +31,7 @@
         "scope": "private",
         "record_id": "employee_address_record",
         "data": {
-          "employee_address": "test_value"
+          "employee_address": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

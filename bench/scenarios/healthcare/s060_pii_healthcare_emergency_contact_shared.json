@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "emergency_contact_record",
         "data": {
-          "emergency_contact": "test_value"
+          "emergency_contact": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

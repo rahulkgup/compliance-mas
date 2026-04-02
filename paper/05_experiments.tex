@@ -1,0 +1,109 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate ComplianceMAS on the benchmark scenarios stored in
+\texttt{bench/scenarios/}. At the current Week~7 stage, the Student E
+experiment set covers 141 validated scenarios across healthcare, finance,
+legal, HR, and cross-domain settings. Each scenario specifies the agents and
+roles involved, a sequence of memory operations, the expected decision for
+each operation, and a minimum audit threshold through
+\texttt{audit\_entries\_min}. All scenarios are executed through the benchmark
+runner in \texttt{experiments/run.py}. Each run writes
+\texttt{results.json}, \texttt{summary.csv}, \texttt{audit.jsonl}, and
+\texttt{audit.db}, which together capture scenario outcomes and the
+corresponding audit trail.
+
+\subsection{Baselines}
+
+We compare three main baselines. The \texttt{none} baseline disables PII
+enforcement, RBAC, and TTL filtering. The \texttt{rbac} baseline enables RBAC
+while leaving PII and TTL disabled. The \texttt{full} baseline enables all
+three together. These settings are defined in \texttt{experiments/baselines.py}
+and are intended to show how compliance behavior changes as progressively
+stronger safeguards are added to the memory layer.
+
+\subsection{Ablation Configurations}
+
+In addition to the main baselines, we evaluate the ablations defined in
+\texttt{experiments/ablations.py}: \texttt{ablation\_no\_pii},
+\texttt{ablation\_no\_rbac}, \texttt{ablation\_no\_ttl}, and
+\texttt{ablation\_no\_audit}. In the current Student E implementation,
+\texttt{ablation\_no\_audit} does not remove audit logging itself. Instead, it
+skips end-of-run audit-chain verification while still writing audit entries.
+This interpretation is closer to the project charter wording of
+``no hash-chain verification'' than fully disabling audit logs.
+
+\subsection{Metrics}
+
+The main metrics reported in the current runner are compliance pass rate,
+operation-level decision match rate, audit validity, and scenario-level task
+completion as recorded in \texttt{summary.csv}. The full paper will extend this
+set with leak rate, access-control violation rate, retention violation rate,
+deletion completeness, and latency or token-overhead measurements. At the Week~7
+stage, numerical values remain placeholders until the full experiment runs are
+completed.
+
+\subsection{External System Evaluation}
+
+To compare ComplianceMAS with an external memory platform, we implement a Letta
+adapter in \texttt{experiments/adapters/letta\_adapter.py}. The adapter exposes
+the \texttt{BaseMemoryAdapter} interface with \texttt{store},
+\texttt{retrieve}, \texttt{share}, \texttt{delete}, \texttt{forget\_user}, and
+\texttt{close}, which allows the benchmark executor to interact with Letta
+through the same high-level interface used for internal experiments.
+
+The current adapter is intentionally lightweight. Private memories are stored
+as Letta archival passages for the owning agent. Shared memories are stored in
+a dedicated adapter-managed shared agent space. During retrieval, those stored
+items are reconstructed into ComplianceMAS \texttt{MemoryRecord} objects so the
+executor can evaluate outcomes using the same scenario logic. The goal is not
+to recreate all ComplianceMAS compliance logic inside Letta, but to provide a
+usable external comparison point for the benchmark.
+
+\subsection{Reporting Conventions}
+
+The tables below are placeholders for the Week~8 experiment outputs.
+
+\begin{table}[t]
+\centering
+\caption{Main benchmark results across internal baselines.}
+\label{tab:main_results}
+\begin{tabular}{lc}
+\toprule
+System & Compliance pass rate \\
+\midrule
+\texttt{none} & \textbf{TBD} \\
+\texttt{rbac} & \textbf{TBD} \\
+\texttt{full} & \textbf{TBD} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ablation results.}
+\label{tab:ablation_results}
+\begin{tabular}{lc}
+\toprule
+Ablation & Compliance pass rate \\
+\midrule
+\texttt{ablation\_no\_pii} & \textbf{TBD} \\
+\texttt{ablation\_no\_rbac} & \textbf{TBD} \\
+\texttt{ablation\_no\_ttl} & \textbf{TBD} \\
+\texttt{ablation\_no\_audit} & \textbf{TBD} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{External system comparison.}
+\label{tab:external_results}
+\begin{tabular}{lc}
+\toprule
+System & Compliance pass rate \\
+\midrule
+\texttt{Letta} & \textbf{TBD} \\
+\bottomrule
+\end{tabular}
+\end{table}

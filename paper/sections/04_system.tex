@@ -1,0 +1,34 @@
+\section{ComplianceMAS System}
+\label{sec:system}
+
+% TODO (Jagannatha - W7-D1): ~1 page system description
+\textbf{[DRAFT PLACEHOLDER --- Jagannatha W7-D1]}
+
+ComplianceMAS provides a hook-based compliance middleware layer wrapping
+a standard Memory Operations API. Figure~\ref{fig:architecture} shows
+the overall architecture.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/architecture.pdf}
+  \caption{ComplianceMAS architecture. Agent requests traverse the
+           compliance middleware pipeline before reaching the storage layer.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Memory Operations API}
+Five primitives: \texttt{store}, \texttt{retrieve}, \texttt{share},
+\texttt{delete}, \texttt{forget\_user}.
+
+\subsection{Compliance Middleware Pipeline}
+Four ordered hooks:
+\begin{enumerate}
+  \item \textbf{PII Scanner}: blocks operations exposing PII to unauthorised agents.
+  \item \textbf{RBAC}: enforces role-based access scopes.
+  \item \textbf{TTL Enforcement}: rejects retrievals of expired records.
+  \item \textbf{Audit Logger}: appends an immutable record for every decision.
+\end{enumerate}
+
+\subsection{Storage Layer}
+Three SQLite stores: per-agent \emph{private}, cross-agent \emph{shared},
+and append-only \emph{audit}.

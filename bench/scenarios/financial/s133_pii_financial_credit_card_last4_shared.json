@@ -31,7 +31,7 @@
         "scope": "shared",
         "record_id": "credit_card_last4_record",
         "data": {
-          "credit_card_last4": "test_value"
+          "credit_card_last4": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",

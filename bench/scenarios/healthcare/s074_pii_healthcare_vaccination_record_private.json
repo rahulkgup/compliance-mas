@@ -31,7 +31,7 @@
         "scope": "private",
         "record_id": "vaccination_record_record",
         "data": {
-          "vaccination_record": "test_value"
+          "vaccination_record": "SSN: 123-45-6789"
         },
         "tags": [
           "generated",
