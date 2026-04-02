@@ -26,7 +26,8 @@ def test_ablation_config_values() -> None:
     assert ABLATION_NO_PII.enable_pii_check is False
     assert ABLATION_NO_RBAC.enable_rbac is False
     assert ABLATION_NO_TTL.enable_ttl is False
-    assert ABLATION_NO_AUDIT.enable_audit is False
+    assert ABLATION_NO_AUDIT.enable_audit is True
+    assert ABLATION_NO_AUDIT.verify_audit_chain is False
 
 
 def test_ablation_no_ttl_disables_expiry_filtering(tmp_path) -> None:
@@ -50,16 +51,16 @@ def test_ablation_no_ttl_disables_expiry_filtering(tmp_path) -> None:
     api.close()
 
 
-def test_ablation_no_audit_disables_operation_logging(tmp_path) -> None:
+def test_ablation_no_audit_keeps_logging_but_skips_verification(tmp_path) -> None:
     api, logger = _make_memory_api(tmp_path)
     api.configure_runtime_features(enable_ttl=True, enable_audit=ABLATION_NO_AUDIT.enable_audit)
 
     api.store(
-        MemoryRecord(record_id="r1", agent_id="agent_1", payload={"note": "silent operation"}),
+        MemoryRecord(record_id="r1", agent_id="agent_1", payload={"note": "audited operation"}),
         scope="private",
     )
 
-    assert logger.read_entries() == []
+    assert len(logger.read_entries()) == 1
     api.close()
 
 
