@@ -100,8 +100,6 @@
 
 ## Version 2 Changes (2026-03-29 17:05:00)
 
-**Added 7 TikZ/pgfplots vector figures** (architecture, eval pipeline, baseline comparison, category comparison, ablation, regulatory coverage, domain distribution)
-
-## Version 1 (2026-03-29 16:36:00)
+**Added 7 TikZ/pgfplots vector figures** (architecture, eval pipeline, baseline comparison, category comparison, ablation, regulatory coverage, domain distribution
 
 - Initial complete draft with all sections, 8 tables, 35 citations, 13 pages
