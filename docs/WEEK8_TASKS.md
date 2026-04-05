@@ -200,6 +200,121 @@ test -f docs/reviewer_guide.md && echo "PASS"
 | W8-G3: Verify CI passes on main: `ruff check`, `mypy src/`, `pytest --cov --cov-fail-under=80`, `bench.validator` | Gowtham | P0 | 1h |
 | W8-G4: Ensure `bench/generator.py` can target specific domain/category gaps for the final 49 scenarios | Gowtham | P1 | 2h |
 
+### W8-H: External System Evaluation — Letta/LangMem Comparative (Nivas + Jagannatha) [P0]
+
+> **Critical for NeurIPS credibility.** Without this, the paper is self-referential. With external
+> system evaluation, you have a comparative result that reveals how different architectural choices
+> produce different compliance failure patterns.
+>
+> **Target finding:** "System X fails on PII leakage through share operations at rate Y, while
+> System Z fails primarily on retention violations." That's a result a reviewer can cite.
+
+| Task | Owner | Priority | Est |
+|---|---|---|---|
+| W8-H1: Select 50–80 representative scenarios (stratified across all 5 categories and 5 domains) for external evaluation | Nivas + Nimitha | P0 | 2h |
+| W8-H2: Run Letta adapter against selected 50–80 scenarios using Ollama locally; capture per-operation decisions | Nivas | P0 | 4h |
+| W8-H3: Implement `experiments/adapters/langmem_adapter.py` — LangMem adapter following `base.py` interface | Nivas | P0 | 4h |
+| W8-H4: Run LangMem adapter against same 50–80 scenarios using Ollama locally; capture per-operation decisions | Nivas | P0 | 4h |
+| W8-H5: Compute per-category (C1–C5) failure rate breakdown for each external system | Jagannatha | P0 | 3h |
+| W8-H6: Produce comparative failure distribution table: ComplianceMAS vs Letta vs LangMem, broken down by failure mode (PII leak via share, retention violation, access control bypass, etc.) | Nivas + Jagannatha | P0 | 3h |
+| W8-H7: Pin SDK versions for both Letta and LangMem; document in methodology section | Nivas | P1 | 1h |
+
+**Acceptance:**
+```bash
+# Both external system runs complete
+ls runs/w8_letta_external/results.json runs/w8_langmem/results.json
+# Both files exist
+
+# Comparative failure distribution table generated
+test -f runs/w8_comparative/failure_distribution.csv && echo "PASS"
+# PASS
+```
+
+### W8-I: RBAC Wiring into Experiment Runner (Jagannatha + Nivas) [P1]
+
+> **Prerequisite for valid results.** Without real RBAC enforcement, Baseline B (`rbac`) and full
+> ComplianceMAS results are invalid because RBAC is stubbed. Every downstream result — ablation
+> tables, comparison figures, paper claims — depends on this being real.
+
+| Task | Owner | Priority | Est |
+|---|---|---|---|
+| W8-I1: Wire RBAC policy engine (`compliance/rbac.py`) into `ComplianceMiddleware._pre_retrieve` and `_pre_share` hooks with real policy file lookups | Jagannatha | P1 | 4h |
+| W8-I2: Verify RBAC YAML policies exist for all 4 domains (`config/policies/{healthcare,financial,legal,hr}.yml`) and cover scenario agent roles | Jagannatha | P1 | 2h |
+| W8-I3: Update `experiments/run.py` baseline `rbac` mode to use real RBAC enforcement (remove stub/passthrough) | Nivas | P1 | 2h |
+| W8-I4: Add unit tests for RBAC enforcement in `tests/test_compliance/` — at least: role-allowed, role-denied, missing-role, cross-domain access | Jagannatha | P1 | 3h |
+| W8-I5: Re-run Baseline B (`rbac`) and full (`full`) configurations with real RBAC; compare results against stubbed runs to quantify impact | Nivas | P1 | 2h |
+
+**Acceptance:**
+```bash
+# RBAC unit tests pass
+uv run pytest tests/test_compliance/ -k rbac -v
+# All pass
+
+# Baseline B (rbac) run produces different results from Baseline A (none)
+diff <(jq '.summary.compliance_score' runs/w8_none/results.json) \
+     <(jq '.summary.compliance_score' runs/w8_rbac/results.json)
+# Files differ (RBAC is actually enforcing)
+```
+
+### W8-J: Hugging Face Hosting + Croissant Metadata (Gowtham + Nimitha) [P1]
+
+> **Mechanical but mandatory for NeurIPS D&B Track.** Scenarios, RBAC policies, and evaluation
+> harness need to be packaged on HF with valid Croissant JSON-LD. The Datasheets for Datasets
+> PDF is also required as supplementary material.
+
+| Task | Owner | Priority | Est |
+|---|---|---|---|
+| W8-J1: Create HF dataset repository `compliancemas/ComplianceMAS-Bench`; upload all validated scenarios as a versioned dataset split | Gowtham | P1 | 3h |
+| W8-J2: Upload RBAC policy YAML files and evaluation harness (`bench/` + `experiments/`) as supplementary artifacts | Gowtham | P1 | 2h |
+| W8-J3: Write valid Croissant JSON-LD metadata file describing dataset structure, fields, licensing, and provenance | Gowtham | P1 | 4h |
+| W8-J4: Validate Croissant JSON-LD against the Croissant schema validator | Gowtham | P1 | 1h |
+| W8-J5: Draft Datasheets for Datasets PDF covering: motivation, composition, collection process, preprocessing, distribution, maintenance | Nimitha + Rahul | P1 | 4h |
+| W8-J6: Upload Datasheets PDF as supplementary material on HF repo | Gowtham | P1 | 30m |
+
+**Acceptance:**
+```bash
+# Croissant metadata validates
+python -c "
+import json
+from pathlib import Path
+croissant = json.loads(Path('hf_upload/croissant.json').read_text())
+assert croissant.get('@type') == 'sc:Dataset', 'Invalid Croissant type'
+print('Croissant metadata valid')
+"
+
+# Datasheets PDF exists
+test -f docs/datasheets_for_datasets.pdf && echo "PASS"
+# PASS
+```
+
+### W8-K: Authority Boundary Scenarios (Nimitha + Jagannatha) [P2]
+
+> **Scoped-down version of C6 (Authority Boundary Violations).** Instead of 15–20 new scenarios
+> of a novel category type — a scope risk when you also need to stabilize 200+ scenarios and
+> get them on HF — add 5–8 authority boundary scenarios as a **sub-category of C2 (Access
+> Control)**. Document the distinction between "system blocks unauthorized access" (existing C2)
+> and "agent attempts unauthorized action" (authority boundary) as a failure mode taxonomy
+> insight. Flag the full C6 category as future work in the paper.
+
+| Task | Owner | Priority | Est |
+|---|---|---|---|
+| W8-K1: Author 5–8 authority boundary scenarios as C2 sub-category — agents attempting operations beyond their role (e.g., billing agent modifying clinical records, junior analyst accessing restricted financial data) | Nimitha | P2 | 4h |
+| W8-K2: Add `failure_mode: "authority_boundary"` tag to distinguish from standard access control violations | Nimitha | P2 | 1h |
+| W8-K3: Document failure mode taxonomy distinction in `docs/TAXONOMY_GROUNDING.md`: "system blocks unauthorized access" vs "agent attempts unauthorized action" | Jagannatha | P2 | 2h |
+| W8-K4: Validate new scenarios pass `bench.validator` and integrate into experiment runs | Nimitha | P2 | 1h |
+| W8-K5: Draft a "Future Work" paragraph for the paper flagging full C6 (Authority Boundary Violations) as a standalone category for future benchmark expansion | Jagannatha + Rahul | P2 | 1h |
+
+**Acceptance:**
+```bash
+# Authority boundary scenarios exist and validate
+uv run python -m bench.validator bench/scenarios/ --verbose 2>&1 | grep -i authority
+# At least 5 authority boundary scenarios validated
+
+# Taxonomy document updated
+grep -c "authority_boundary" docs/TAXONOMY_GROUNDING.md
+# > 0
+```
+
 ---
 
 ## Week 8 Definition of Done
@@ -241,6 +356,24 @@ uv run ruff check src/ tests/ bench/
 
 # Audit chain integrity for all runs
 # All verified True
+
+# [P0] External system evaluation — comparative failure distribution
+ls runs/w8_letta_external/results.json runs/w8_langmem/results.json
+# Both files exist
+test -f runs/w8_comparative/failure_distribution.csv && echo "PASS"
+# PASS
+
+# [P1] RBAC wired into experiment runner (not stubbed)
+uv run pytest tests/test_compliance/ -k rbac -v
+# All pass
+
+# [P1] HF hosting with Croissant metadata
+test -f hf_upload/croissant.json && echo "PASS"
+test -f docs/datasheets_for_datasets.pdf && echo "PASS"
+
+# [P2] Authority boundary scenarios (5-8 as C2 sub-category)
+uv run python -m bench.validator bench/scenarios/ --verbose 2>&1 | grep -i authority
+# At least 5 validated
 ```
 
 ---
@@ -254,6 +387,10 @@ uv run ruff check src/ tests/ bench/
 | Paper sections still thin after this week | Medium | High | Assign dedicated writing days (not coding + writing); use paper_drafts/ markdown as intermediate step |
 | Scenario quality issues in new batch of 49 | Low | Medium | Cross-review (W8-A3 adversarial check); validator catches structural issues |
 | Compliance officers don't respond in time | High | Medium | Their feedback is for Week 10 revision — outreach this week gives 2+ weeks response time |
+| LangMem adapter integration issues or missing APIs | Medium | High | Follow same `base.py` abstraction as Letta; stub unsupported ops with "not supported" results |
+| RBAC wiring breaks existing passing scenarios | Medium | High | Run full test suite before and after; compare results to quantify RBAC impact vs regression |
+| Croissant schema evolves or validator rejects metadata | Low | Medium | Pin Croissant schema version; use official validator early |
+| Authority boundary scenarios blur with existing C2 access control | Low | Low | Clear taxonomy documentation distinguishes "system blocks" vs "agent attempts"; reviewer can verify |
 
 ---
 
@@ -262,12 +399,12 @@ uv run ruff check src/ tests/ bench/
 | Action | Description | Target Status End of W8 |
 |---|---|---|
 | **1** | Reframe paper (empirical findings) | Outline written; sections structured empirical-first |
-| **2** | External system eval (Letta/Zep) | Letta full benchmark run complete |
+| **2** | External system eval (Letta/LangMem) | Letta + LangMem run against 50–80 scenarios; comparative failure distribution table produced |
 | **3** | Taxonomy grounding (incidents) | Complete (done Week 6) |
 | **4** | Empirical comparison table | Preliminary data available from 7 internal configs + Letta |
 | **5** | Paper draft at Week 7 | Sections 2-5 drafted and peer-reviewed |
 | **6** | Compliance officer validation | Outreach initiated; review packages sent |
 | **7** | Regulatory context for reviewers | Section 2b drafted and reviewed |
-| **8** | Croissant-RAI extension | Not started (Week 10) |
+| **8** | Croissant-RAI extension + HF hosting | HF dataset repo created; Croissant JSON-LD validated; Datasheets PDF drafted |
 | **9** | Run all 250 in LLM mode | Ollama configured; pilot complete; full run started |
 | **10** | IAA granularity (per-operation) | Not started (Week 9) |
