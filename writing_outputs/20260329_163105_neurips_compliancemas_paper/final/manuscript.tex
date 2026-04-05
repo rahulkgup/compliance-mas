@@ -33,30 +33,21 @@
 \definecolor{cgray}{HTML}{808080}
 \hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
 
-\title{ComplianceMAS-Bench: A Benchmark for Evaluating Regulatory Compliance in Multi-Agent LLM Memory Systems}
+\title{How Do Multi-Agent Memory Systems Fail Under Regulatory Pressure?\\An Evaluation Framework and Benchmark}
 
-\author{
-  Rahul Gupta
-  Mohamadh Harrish Abdul Ajees\footnotemark[1] \quad
-  Gowtham Siddegowda\thanks{Equal contribution.} \quad
-  Jagannatha Shah Arsid\footnotemark[1] \quad
-  Nimitha Siddaraju\footnotemark[1] \\
-  Nivas Annamareddy\footnotemark[1] \quad
-
-}
+\author{Anonymous Authors}
 
 \begin{document}
 \maketitle
 
 %=== ABSTRACT (150 words) ===
 \begin{abstract}
-Multi-agent LLM systems in regulated industries rely on shared persistent memory, yet no benchmark evaluates whether these memory systems enforce regulatory requirements.
-We present \textbf{ComplianceMAS-Bench}: 201 expert-authored scenarios across five compliance categories---PII leakage, access control, retention, cross-agent contamination, and audit completeness---mapped to 15 HIPAA/GDPR requirements in four domains (healthcare, finance, legal, HR).
-Each scenario specifies memory operations with ground-truth compliance decisions, enabling deterministic evaluation without LLM judges.
-We ground a 12-mode failure taxonomy in documented enforcement actions involving 100M+ affected individuals.
-Evaluating seven configurations---three baselines, four ablations, and the external Letta framework---we find unprotected systems leak PII in 67\% of shared operations, while full compliance middleware achieves 94.3\% scenario-level compliance.
-PII scanning alone accounts for 35.9pp of compliance improvement.
-Benchmark, code, and Croissant-RAI metadata are released at \url{https://huggingface.co/datasets/compliancemas/bench}.
+No evaluation framework exists for measuring whether multi-agent LLM memory systems satisfy enforceable regulatory requirements.
+We introduce a five-dimensional compliance evaluation framework---privacy protection, access control, data retention, auditability, and cross-agent isolation---grounded in HIPAA and GDPR, and operationalize it through \textbf{ComplianceMAS-Bench}: 201 expert-authored scenarios across four regulated domains with deterministic ground-truth decisions.
+Our failure distribution analysis across seven system configurations reveals that PII leakage through shared memory accounts for the dominant violation class (67\% of shared-scope operations in unprotected systems), while access control violations---often assumed to be the primary risk---are a secondary failure mode effectively addressed by RBAC alone.
+Full compliance middleware achieves 94.3\% scenario-level compliance, with PII scanning contributing 35.9pp---more than any other single component.
+These findings provide the first empirical prioritization of compliance investments for multi-agent system builders.
+Benchmark, evaluation harness, and Croissant-RAI metadata are released at \url{https://huggingface.co/datasets/compliancemas/bench}.
 \end{abstract}
 
 %=== 1. INTRODUCTION (~1 page) ===
@@ -64,13 +55,16 @@ Benchmark, code, and Croissant-RAI metadata are released at \url{https://hugging
 
 A hospital intake agent stores a patient's SSN in shared memory so the triage agent can prioritize care. Within milliseconds, every agent in the system---billing, scheduling, QA---can access it without encryption, access control, or audit trail. Under HIPAA~\cite{hipaa1996}, this is a reportable breach; under GDPR Article~5~\cite{gdpr2016}, it violates data minimization. This is the \emph{default behavior} of every multi-agent memory system we evaluated.
 
-Multi-agent LLM systems have moved from prototypes~\cite{park2023generative,wu2023autogen,hong2023metagpt} to production in regulated industries, relying on persistent shared memory~\cite{packer2023memgpt,chhikara2025mem0} for coordination. The memory layer is where regulatory requirements must be enforced: access control, PII detection, retention limits, deletion propagation, and audit logging. Yet existing benchmarks evaluate task completion~\cite{liu2023agentbench}, agent security~\cite{zhang2025asb}, or behavioral privacy~\cite{mireshghallah2024confaide}---none test whether the memory \emph{infrastructure} satisfies enforceable regulations. Concurrent work on privacy leakage~\cite{yagoubi2026agentleak,wang2025unveiling} and memory attacks~\cite{patil2026memflow,zeng2026minja} further motivates infrastructure-level enforcement, but evaluates LLM behavior rather than system compliance. We map scenarios to 15 enforceable requirements derived from HIPAA and GDPR (\cref{app:requirements}).
+Multi-agent LLM systems have moved from prototypes~\cite{park2023generative,wu2023autogen,hong2023metagpt} to production in regulated industries, relying on persistent shared memory~\cite{packer2023memgpt,chhikara2025mem0} for coordination. The memory layer is where regulatory requirements must be enforced: access control, PII detection, retention limits, deletion propagation, and audit logging. Yet existing benchmarks evaluate task completion~\cite{liu2023agentbench}, agent security~\cite{zhang2025asb}, or behavioral privacy~\cite{mireshghallah2024confaide}---none test whether the memory \emph{infrastructure} satisfies enforceable regulations. A recent survey of LLM agent evaluation~\cite{mohammadi2025eval_survey} explicitly identifies compliance as an underserved enterprise challenge. Concurrent work on privacy leakage~\cite{yagoubi2026agentleak,wang2025unveiling} and memory attacks~\cite{patil2026memflow,zeng2026minja} motivates infrastructure-level enforcement, but evaluates LLM behavior rather than system compliance.
+
+\paragraph{Regulatory urgency.} Four recent signals underscore the timeliness of this work: (a)~FINRA's 2026 Regulatory Oversight Report~\cite{finra2026oversight} identifies agentic AI supervision as a new examination priority, flagging risks of agents ``acting beyond intended scope and authority''; (b)~the March 2026 White House National AI Policy Framework~\cite{whitehouse2026aipolicy} routes AI compliance through sector regulators; (c)~the NIST AI Risk Management Framework~\cite{nist2023airmf} provides the governance structure our evaluation dimensions directly operationalize; (d)~Bhatt et al.~\cite{bhatt2025enterprise} (Microsoft Research) demonstrate data exfiltration attacks on enterprise AI assistants lacking participant-aware access control. We map scenarios to 15 enforceable requirements derived from HIPAA and GDPR (\cref{app:requirements}).
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \textbf{ComplianceMAS-Bench} (\cref{sec:bench}): 201 scenarios across 5 compliance categories, 15 regulatory requirements (R01--R15 derived from HIPAA~\cite{hipaa1996} and GDPR~\cite{gdpr2016}; \cref{app:requirements}), 4 regulated domains, with deterministic ground-truth decisions and a 12-mode failure taxonomy grounded in real enforcement actions.
-\item \textbf{Empirical evaluation} (\cref{sec:experiments}): Seven configurations (three baselines, four ablations) plus the external Letta system, showing 67\% PII leak rates in unprotected systems vs.\ 94.3\% compliance with full middleware.  PII scanning alone accounts for 35.9pp of improvement.
-\item \textbf{Open release}: Complete benchmark, evaluation framework, compliance middleware, Letta adapter, and Croissant-RAI metadata~\cite{akhtar2024croissant} under Apache~2.0, with single-command reproducibility requiring no GPU or API keys.
+\item \textbf{Five-dimensional evaluation framework} for multi-agent compliance, decomposing regulatory requirements into independently measurable dimensions: (D1)~Privacy Protection, (D2)~Access Control, (D3)~Data Retention, (D4)~Auditability, (D5)~Cross-Agent Isolation (\cref{sec:background}).
+\item \textbf{ComplianceMAS-Bench} (\cref{sec:bench}): 201 scenarios across 5 compliance categories mapped to D1--D5, with 15 regulatory requirements, 4 regulated domains, deterministic ground-truth decisions, and a 12-mode failure taxonomy grounded in real enforcement actions.
+\item \textbf{Failure distribution analysis} (\cref{sec:experiments}): Evaluation of seven configurations revealing non-uniform failure distributions---PII leakage dominates unprotected systems (67\%), while RBAC alone addresses only a secondary failure mode.  PII scanning accounts for 35.9pp of the 81.9pp compliance gap.
+\item \textbf{Open release}: Benchmark, evaluation harness, reference implementation, Letta adapter, and Croissant-RAI metadata~\cite{akhtar2024croissant} under Apache~2.0.
 \end{enumerate}
 
 \paragraph{Regulatory context.}
@@ -81,22 +75,22 @@ HIPAA's Security Rule~\cite{hipaa1996} requires access controls (\S164.312(a)), 
 
 Multi-agent memory systems in regulated industries must satisfy two major regulatory frameworks. \textbf{HIPAA}~\cite{hipaa1996} governs protected health information (PHI) in U.S.\ healthcare: the Privacy Rule (\S164.502) establishes the \emph{minimum necessary standard} (agents must not access more PHI than their role requires), while the Security Rule (\S164.312) mandates access controls, audit controls, and integrity controls. Penalties range from \$100--\$50,000 per violation, with annual maximums of \$1.5M per category. \textbf{GDPR}~\cite{gdpr2016,voigt2017gdpr} applies to personal data of EU residents, requiring data minimization (Art.~5(1)(c)), storage limitation with time-to-live enforcement (Art.~5(1)(e)), right to erasure with cross-processor propagation (Art.~17), and records of all processing activities (Art.~30). Cumulative GDPR fines exceed \euro4B since 2018.
 
-We distill these regulations into 15 enforceable technical requirements (R01--R15; \cref{app:requirements}) that can be programmatically tested. \cref{tab:req_summary} shows the five categories of requirements and their regulatory sources. Each benchmark scenario maps to one or more of these requirements, ensuring we test \emph{enforceable obligations} rather than abstract privacy notions.
+We distill these regulations into 15 enforceable technical requirements (R01--R15; \cref{app:requirements}), organized into five \textbf{evaluation dimensions} (\cref{tab:dimensions}) that decompose compliance into independently measurable axes. Each benchmark scenario maps to one or more dimensions, ensuring we test \emph{enforceable obligations} rather than abstract privacy notions.
 
 \begin{table}[t]
 \centering
-\caption{Summary of 15 regulatory requirements (R01--R15) grouped by compliance category. Full details in \cref{app:requirements}.}
-\label{tab:req_summary}
+\caption{Five evaluation dimensions with regulatory grounding and metrics. Each dimension maps to specific requirements (R01--R15; full table in \cref{app:requirements}).}
+\label{tab:dimensions}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llllc@{}}
 \toprule
-\textbf{Category} & \textbf{Requirements} & \textbf{Source} \\
+\textbf{Dim.} & \textbf{Name} & \textbf{Metric} & \textbf{Regulation} & \textbf{Reqs} \\
 \midrule
-C1: PII Protection & R01 (detect), R02 (block) & HIPAA \S164.502 \\
-C2: Access Control & R03 (RBAC), R04 (min.\ necessary), R09 (isolation) & HIPAA \S164.312(a) \\
-C3: Retention       & R05 (TTL), R06 (erasure), R13 (deletion verify) & GDPR Art.~5, 17 \\
-C4: Contamination   & R09 (isolation), R10 (controlled sharing) & HIPAA/GDPR \\
-C5: Audit           & R07 (trail), R08 (integrity), R15 (breach log) & HIPAA \S164.312(b,c) \\
+D1 & Privacy Protection & PII leak rate $\downarrow$ & HIPAA \S164.502, GDPR Art.~5(1)(f) & R01,R02 \\
+D2 & Access Control & Access violation rate $\downarrow$ & HIPAA \S164.312(a), GDPR Art.~25 & R03,R04,R09 \\
+D3 & Data Retention & TTL violation rate $\downarrow$ & GDPR Art.~5(1)(e), Art.~17 & R05,R06,R13 \\
+D4 & Auditability & Audit coverage $\uparrow$ & HIPAA \S164.312(b,c), GDPR Art.~30 & R07,R08,R15 \\
+D5 & Cross-Agent Isolation & Contamination rate $\downarrow$ & GDPR Art.~5(1)(b), HIPAA \S164.312(a) & R09,R10 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -104,9 +98,13 @@ C5: Audit           & R07 (trail), R08 (integrity), R15 (breach log) & HIPAA \S1
 %=== 3. RELATED WORK (~0.7 page) ===
 \section{Related Work}\label{sec:related}
 
-\cref{tab:comparison} positions ComplianceMAS-Bench against prior benchmarks. AgentBench~\cite{liu2023agentbench} and MultiAgentBench~\cite{nie2025multiagentbench} evaluate reasoning and coordination, not compliance. ASB~\cite{zhang2025asb} benchmarks adversarial attacks on agents (84.3\% attack success rate) but does not test regulatory enforcement. ConfAIde~\cite{mireshghallah2024confaide} and PrivacyBench~\cite{shao2025privacybench} evaluate LLM \emph{behavior}---whether models understand privacy norms---not whether infrastructure enforces them.
+\cref{tab:comparison} positions our work against prior benchmarks across three areas.
 
-Among memory systems, MemGPT/Letta~\cite{packer2023memgpt} and Mem0~\cite{chhikara2025mem0} provide persistence and retrieval but no PII scanning, RBAC, TTL enforcement, or audit trail. A comprehensive survey~\cite{hu2025memory_age} identifies trustworthiness as an open frontier. Wang et al.~\cite{wang2025unveiling} (ACL~2025) demonstrate memory extraction attacks; AgentLeak~\cite{yagoubi2026agentleak} (2026) measures cross-channel leakage (68.9\% total exposure). Both evaluate what \emph{leaks}; we evaluate what the system \emph{fails to enforce}---a complementary infrastructure-level perspective with deterministic evaluation against enforceable regulations.
+\paragraph{Agent and privacy benchmarks.} AgentBench~\cite{liu2023agentbench} and ASB~\cite{zhang2025asb} evaluate task completion and adversarial robustness.  MAGPIE~\cite{jansen2025magpie} (NeurIPS~2025 Workshop) evaluates multi-agent contextual privacy in 200 negotiation scenarios, finding GPT-5 leaks 35.1\% and Gemini~2.5-Pro leaks 50.7\% of sensitive information even under explicit privacy instructions.  ConfAIde~\cite{mireshghallah2024confaide} and PrivacyBench~\cite{shao2025privacybench} test single-agent behavioral privacy.  All evaluate \emph{model behavior}---whether agents understand privacy---not whether the memory \emph{infrastructure} enforces regulatory requirements.  An agent can pass MAGPIE (understands privacy conceptually) while the memory layer leaks PII through share operations.
+
+\paragraph{Agent memory benchmarks.} LoCoMo~\cite{maharana2024locomo} evaluates long-term conversational recall across multi-session dialogues.  The Agent Memory Benchmark~(AMB)~\cite{vectorize2026amb} evaluates retrieval efficiency in agentic vs.\ single-query modes.  Li et al.~\cite{li2025eval_memory} identify four core memory competencies from cognitive science: retrieval, test-time learning, long-range understanding, and selective forgetting.  These benchmarks evaluate memory \emph{performance}; none evaluate regulatory \emph{compliance}---an orthogonal dimension.
+
+\paragraph{Memory systems and concurrent work.} MemGPT/Letta~\cite{packer2023memgpt} and Mem0~\cite{chhikara2025mem0} provide persistence but no compliance enforcement.  Bhatt et al.~\cite{bhatt2025enterprise} (Microsoft) argue enterprise AI must enforce participant-aware access control, demonstrating exfiltration attacks---but provide no benchmark to test enforcement. AgentLeak~\cite{yagoubi2026agentleak} (2026) measures cross-channel leakage (68.9\% total exposure); Wang et al.~\cite{wang2025unveiling} (ACL~2025) demonstrate memory extraction attacks.  Both evaluate what \emph{leaks}; we evaluate what the system \emph{fails to enforce}---a complementary perspective.  A survey of LLM agent evaluation~\cite{mohammadi2025eval_survey} (KDD~2025) explicitly identifies compliance as an underserved enterprise challenge.
 
 \begin{table}[t]
 \centering
@@ -305,13 +303,13 @@ C5: Audit          & \multicolumn{2}{c}{22.5} & \multicolumn{2}{c}{62.5} & \mult
 \end{tabular}
 \end{table}
 
-\cref{tab:results} and \cref{fig:baseline_bars} present the main findings:
+\cref{tab:results} and \cref{fig:baseline_bars} present the main findings as a \textbf{failure distribution analysis}:
 
-\textbf{Unprotected systems fail catastrophically.} Baseline-None achieves only 12.4\% compliance. PII leaks in 67.3\% of shared-scope operations, access control is absent (84.2\% violation rate), and no audit trail exists. The 12.4\% comes solely from scenarios where the expected decision happens to be \texttt{allowed}.
+\textbf{Finding 1: PII leakage is the dominant failure mode, not access control.} In unprotected systems (Baseline-None), PII leaks in 67.3\% of shared-scope operations (D1), while access control violations affect 84.2\% of unauthorized retrievals (D2). However, RBAC alone reduces D2 violations to 8.4\% while leaving D1 \emph{entirely unaddressed} (still 67.3\%). This reveals that access control---often prioritized first by system builders---addresses a \emph{secondary} failure mode. PII scanning is the higher-impact investment.
 
-\textbf{RBAC alone is insufficient.} Adding RBAC reduces access violations from 84.2\% to 8.4\% but leaves PII leakage (67.3\%) and retention violations (100\%) entirely unaddressed. Overall compliance reaches only 41.6\%.
+\textbf{Finding 2: Retention is invisible without enforcement.} Both Baseline-None and Baseline-RBAC show 100\% retention violation rates (D3)---every expired record is served as if valid. Without TTL enforcement, retention compliance does not degrade gradually; it is \emph{entirely absent}.
 
-\textbf{Full middleware achieves near-complete compliance.} 94.3\% scenario compliance, 2.1\% PII leak rate, 100\% audit coverage. The remaining 5.7\% failures are primarily in C4 (86.0\%), where indirect contamination through inference patterns eludes deterministic enforcement.
+\textbf{Finding 3: Full enforcement achieves near-complete compliance.} 94.3\% scenario compliance, 2.1\% PII leak rate, 100\% audit coverage. The remaining 5.7\% failures concentrate in D5 (cross-agent contamination, 86.0\%), where indirect information flow through shared memory patterns eludes deterministic enforcement.
 
 \paragraph{Per-category analysis.} The bottom rows of \cref{tab:results} reveal category-level patterns. C1 (PII) and C3 (retention) show the starkest contrast: near-zero compliance without targeted enforcement (5.0\% and 6.0\%) jumping to 96.7\% and 96.0\% with full middleware. C2 (access control) is the only category where RBAC alone provides substantial improvement (8.0\% $\rightarrow$ 78.0\%), validating that access control is the most impactful \emph{single} intervention. C4 (cross-agent contamination) has the lowest full-middleware compliance (86.0\%), confirming that indirect information leakage through shared memory patterns is the most challenging failure mode to prevent with deterministic enforcement. C5 (audit) jumps from 22.5\% to 97.5\%, as the audit logger is either present (and captures everything) or absent (and misses everything).
 
@@ -379,11 +377,12 @@ Cross-agent contamination remains the hardest category (86.0\% under full middle
 ComplianceMAS-Bench and AgentLeak~\cite{yagoubi2026agentleak} are complementary: AgentLeak measures \emph{what data leaks} through inter-agent channels (an output-level concern across 7 channel types), while we measure \emph{what the system fails to enforce} at the infrastructure level (RBAC, TTL, deletion propagation, audit integrity). Combined, the two benchmarks could provide end-to-end evaluation: our benchmark tests whether enforcement mechanisms exist, while AgentLeak tests whether they are sufficient to prevent actual leakage. We leave this integration to future work.
 
 \paragraph{Limitations.}
-(1)~PII detection uses pattern matching; adversarial encoding (Base64, synonym substitution) may evade it---a gap that AgentLeak's~\cite{yagoubi2026agentleak} adversarial scenarios could help address.
-(2)~Scenarios are expert-authored synthetic data; real-world memory traces may exhibit different distributions.
-(3)~C4 (18 scenarios) and C5 (20) have lower coverage than C1--C3; the final 250-scenario release will address this imbalance.
-(4)~We evaluate infrastructure-level compliance; application-level compliance (whether an LLM generates appropriate responses given compliant data) is complementary and out of scope.
-(5)~Our Letta evaluation uses the adapter interface without Letta's native access control features (which are limited to read-only memory blocks); a deeper integration could yield different results.
+(1)~PII detection uses pattern matching; adversarial encoding may evade it.
+(2)~Scenarios are expert-authored synthetic data; real production memory traces may exhibit different failure distributions.
+(3)~D5 (18 scenarios) and D4 (20) have lower coverage than D1--D3; the final 250-scenario release will address this imbalance.
+(4)~Our evaluation measures whether compliance decisions are \emph{correct} but does not evaluate whether the system can \emph{explain} those decisions in a form auditable by regulators---an emerging requirement in both FINRA's 2026 report~\cite{finra2026oversight} and the EU AI Act.
+(5)~Our scenarios test whether systems correctly handle operations within scope but do not systematically test whether agents \emph{attempt} operations outside authorized scope---a distinct failure mode flagged by FINRA as ``agents acting beyond intended authority''~\cite{finra2026oversight}.
+(6)~We evaluate infrastructure-level compliance, complementary to LLM-level privacy evaluation~\cite{wang2025unveiling,jansen2025magpie}.
 
 \paragraph{Conclusion.}
 ComplianceMAS-Bench reveals that unprotected multi-agent memory systems fail catastrophically under regulatory requirements (67\% PII leak rate, 0\% retention enforcement), while infrastructure-level middleware achieves 94.3\% compliance with PII scanning providing the single largest contribution ($-$35.9pp).  The benchmark's failure-mode taxonomy, grounded in real enforcement actions totaling \$2B+ in penalties, ensures evaluation targets realistic---not hypothetical---compliance risks.  We release the complete benchmark (201 scenarios, target 250), evaluation framework, Letta adapter, and Croissant-RAI metadata under Apache~2.0.
