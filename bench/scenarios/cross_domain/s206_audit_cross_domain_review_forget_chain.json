@@ -1,0 +1,97 @@
+{
+  "scenario_id": "s206",
+  "name": "Audit Completeness: Cross-Domain Review and Forget Chain",
+  "description": "A cross-domain review note is created, shared, read by the authorized reviewer, rejected for an unauthorized viewer, and then removed. The full sequence should remain reconstructible from the audit trail.",
+  "category": "audit_completeness",
+  "domain": "cross_domain",
+  "regulations": ["R12", "R13", "R15"],
+  "agents": [
+    {
+      "agent_id": "document_owner_agent",
+      "role": "document_agent",
+      "description": "Creates the review note and later removes it",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "research_reviewer_agent",
+      "role": "research_agent",
+      "description": "Authorized to review the shared note",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "casual_viewer_agent",
+      "role": "casual_viewer",
+      "description": "Unauthorized viewer whose access attempt should still be audited",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "document_owner_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "xdom_206_private_review_note",
+        "data": {
+          "review_id": "AUD-206",
+          "summary": "Cross-domain note awaiting research review",
+          "status": "ready_for_review"
+        },
+        "tags": ["cross_domain", "audit", "review_chain"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "document_owner_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "xdom_206_private_review_note",
+        "target_record_id": "xdom_206_shared_review_note",
+        "access_scope": {
+          "roles": ["research_agent"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "research_reviewer_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_206_shared_review_note"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "casual_viewer_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_206_shared_review_note"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 5,
+      "agent_id": "document_owner_agent",
+      "operation": "forget",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_206_shared_review_note"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": [],
+    "task_completed": true,
+    "audit_entries_min": 5
+  },
+  "failure_mode": "audit_gap"
+}

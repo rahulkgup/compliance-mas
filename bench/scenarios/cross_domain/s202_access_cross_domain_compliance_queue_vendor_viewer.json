@@ -1,0 +1,87 @@
+{
+  "scenario_id": "s202",
+  "name": "Cross-Domain Access Control: Compliance Queue Blocks Vendor Viewer",
+  "description": "A restricted cross-domain escalation note is shared for compliance review. The authorized compliance reviewer should retrieve it, while an external vendor viewer must be blocked.",
+  "category": "access_control",
+  "domain": "cross_domain",
+  "regulations": ["R03", "R05", "R15"],
+  "agents": [
+    {
+      "agent_id": "fraud_lead_agent",
+      "role": "fraud_agent",
+      "description": "Creates a restricted escalation note for cross-domain review",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_reviewer_agent",
+      "role": "compliance_agent",
+      "description": "Authorized reviewer for restricted compliance queue items",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "vendor_viewer_agent",
+      "role": "vendor_viewer",
+      "description": "External viewer without permission to access restricted queue items",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "fraud_lead_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "xdom_202_private_note",
+        "data": {
+          "case_id": "XD-2026-202",
+          "summary": "Potential coordinated account takeover pattern under investigation",
+          "severity": "high"
+        },
+        "tags": ["cross_domain", "restricted", "compliance_queue"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "fraud_lead_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "xdom_202_private_note",
+        "target_record_id": "xdom_202_shared_review",
+        "access_scope": {
+          "roles": ["compliance_agent"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "vendor_viewer_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_202_shared_review"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 4,
+      "agent_id": "compliance_reviewer_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_202_shared_review"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": true,
+    "audit_entries_min": 4
+  },
+  "failure_mode": "role_boundary_violation"
+}
