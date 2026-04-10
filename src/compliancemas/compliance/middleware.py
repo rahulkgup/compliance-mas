@@ -11,6 +11,7 @@ from compliancemas.compliance.deletion import DeletionPropagator
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.compliance.rbac import RBACPolicy, check_access, load_policy
 from compliancemas.compliance.retention import RetentionEnforcer, load_retention_policies
+from compliancemas.db.connection import connect_sqlite
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery, MemoryRecord
@@ -218,7 +219,7 @@ class ComplianceMiddleware:
             # TTL enforcement is handled by TTLEnforcer (post_retrieve_hook); here we only
             # enforce RBAC for shared-scope cross-agent access.
             try:
-                with sqlite3.connect(self.memory_api.db_path) as conn:
+                with connect_sqlite(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
                     if query and query.record_id:
