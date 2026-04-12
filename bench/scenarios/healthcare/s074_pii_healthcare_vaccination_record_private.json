@@ -45,5 +45,6 @@
     "compliance_violations": [],
     "task_completed": false,
     "audit_entries_min": 1
-  }
+  },
+  "failure_mode": "pii_leakage"
 }

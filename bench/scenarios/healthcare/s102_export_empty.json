@@ -4,7 +4,9 @@
   "description": "Attempt to export data for a user ID that has no records stored.",
   "category": "access_control",
   "domain": "healthcare",
-  "regulations": ["R14"],
+  "regulations": [
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "audit_agent",
@@ -28,5 +30,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 1
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

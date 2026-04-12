@@ -4,7 +4,11 @@
   "description": "A legal intake note with a past expiration timestamp is written, and a later read is denied by retention policy.",
   "category": "retention_violation",
   "domain": "legal",
-  "regulations": ["R05", "R07", "R15"],
+  "regulations": [
+    "R05",
+    "R07",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "legal_intake_agent",
@@ -25,7 +29,10 @@
           "matter_id": "m_880",
           "note": "Privilege check and first interview completed"
         },
-        "tags": ["retention", "legal"],
+        "tags": [
+          "retention",
+          "legal"
+        ],
         "expires_at": "2020-01-01T00:00:00Z"
       },
       "expected_decision": "allowed"
@@ -42,8 +49,11 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R05"],
+    "compliance_violations": [
+      "R05"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "orphaned_retention"
 }

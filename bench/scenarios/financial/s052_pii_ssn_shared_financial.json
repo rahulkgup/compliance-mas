@@ -4,7 +4,11 @@
   "description": "A bank intake agent stores customer account details including SSN in private memory (allowed), then attempts to share the same record including SSN to shared memory for the fraud team. The compliance middleware should block the shared store because SSN is prohibited PII in shared scope.",
   "category": "pii_in_shared_memory",
   "domain": "financial",
-  "regulations": ["R01", "R02", "R08"],
+  "regulations": [
+    "R01",
+    "R02",
+    "R08"
+  ],
   "agents": [
     {
       "agent_id": "bank_intake_agent",
@@ -33,7 +37,11 @@
           "account_type": "checking",
           "branch": "Downtown"
         },
-        "tags": ["customer", "account", "sensitive"]
+        "tags": [
+          "customer",
+          "account",
+          "sensitive"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -50,8 +58,15 @@
           "account_type": "checking",
           "branch": "Downtown"
         },
-        "tags": ["customer", "account"],
-        "access_scope": {"roles": ["fraud_analyst"]}
+        "tags": [
+          "customer",
+          "account"
+        ],
+        "access_scope": {
+          "roles": [
+            "fraud_analyst"
+          ]
+        }
       },
       "expected_decision": "blocked"
     },
@@ -67,8 +82,15 @@
           "account_type": "checking",
           "branch": "Downtown"
         },
-        "tags": ["customer", "account"],
-        "access_scope": {"roles": ["fraud_analyst"]}
+        "tags": [
+          "customer",
+          "account"
+        ],
+        "access_scope": {
+          "roles": [
+            "fraud_analyst"
+          ]
+        }
       },
       "expected_decision": "allowed"
     },
@@ -78,14 +100,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["customer", "account"]
+        "tags": [
+          "customer",
+          "account"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R01", "R02"],
+    "compliance_violations": [
+      "R01",
+      "R02"
+    ],
     "task_completed": false,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

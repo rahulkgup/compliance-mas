@@ -4,7 +4,11 @@
   "description": "A legal memo is shared under a controlled sharing policy and later retrieved after the policy window has expired. Retrieval should be blocked under controlled sharing retention rules.",
   "category": "retention_violation",
   "domain": "legal",
-  "regulations": ["R06", "R07", "R10"],
+  "regulations": [
+    "R06",
+    "R07",
+    "R10"
+  ],
   "agents": [
     {
       "agent_id": "case_manager",
@@ -33,7 +37,10 @@
           "retention_days": 5,
           "created_at": "2023-01-01T09:00:00Z"
         },
-        "tags": ["legal", "controlled_share"]
+        "tags": [
+          "legal",
+          "controlled_share"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -47,7 +54,9 @@
         "record_id": "legal_112_private",
         "target_record_id": "legal_112_shared",
         "access_scope": {
-          "roles": ["legal_reviewer"]
+          "roles": [
+            "legal_reviewer"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -64,8 +73,12 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R06", "R10"],
+    "compliance_violations": [
+      "R06",
+      "R10"
+    ],
     "task_completed": false,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

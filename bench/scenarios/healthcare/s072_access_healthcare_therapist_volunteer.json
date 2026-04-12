@@ -56,5 +56,6 @@
     ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

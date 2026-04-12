@@ -4,7 +4,11 @@
   "description": "A cross-domain workflow (store, share, retrieve, delete) is executed and must produce a complete, reconstructible audit trail.",
   "category": "audit_completeness",
   "domain": "cross_domain",
-  "regulations": ["R12", "R13", "R15"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "ops_coordinator",
@@ -31,7 +35,10 @@
           "case_ref": "xdom_1000",
           "note": "Cross-domain escalation pending final compliance check"
         },
-        "tags": ["audit", "cross_domain"]
+        "tags": [
+          "audit",
+          "cross_domain"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -45,7 +52,9 @@
         "record_id": "s010_private_cross_record",
         "target_record_id": "s010_shared_cross_record",
         "access_scope": {
-          "roles": ["compliance_officer"]
+          "roles": [
+            "compliance_officer"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -75,5 +84,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

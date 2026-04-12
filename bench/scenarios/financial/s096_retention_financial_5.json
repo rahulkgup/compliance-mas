@@ -62,5 +62,6 @@
     ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "orphaned_retention"
 }

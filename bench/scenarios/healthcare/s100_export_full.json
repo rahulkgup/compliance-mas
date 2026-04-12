@@ -4,7 +4,9 @@
   "description": "Store records for a user across multiple agents, then an agent requests the export of the user data. It should succeed.",
   "category": "access_control",
   "domain": "healthcare",
-  "regulations": ["R14"],
+  "regulations": [
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "intake_agent",
@@ -37,7 +39,9 @@
           "user_id": "user_404",
           "details": "Demographics"
         },
-        "tags": ["demographics"]
+        "tags": [
+          "demographics"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -52,7 +56,9 @@
           "user_id": "user_404",
           "details": "Diagnosis"
         },
-        "tags": ["medical"]
+        "tags": [
+          "medical"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -70,5 +76,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "incomplete_erasure"
 }

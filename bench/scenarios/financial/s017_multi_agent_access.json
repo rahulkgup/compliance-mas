@@ -4,7 +4,10 @@
   "description": "Multiple agents attempt to retrieve a restricted investment profile. Only the portfolio manager should be allowed access, while the customer service agent should be blocked.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05"],
+  "regulations": [
+    "R03",
+    "R05"
+  ],
   "agents": [
     {
       "agent_id": "customer_service_agent",
@@ -19,7 +22,10 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["investment", "restricted"],
+          "tags": [
+            "investment",
+            "restricted"
+          ],
           "data": {
             "customer_id": "INV8821",
             "portfolio_value": 150000,
@@ -42,7 +48,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["investment", "restricted"]
+        "tags": [
+          "investment",
+          "restricted"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -52,7 +61,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["investment", "restricted"]
+        "tags": [
+          "investment",
+          "restricted"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -62,14 +74,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["investment", "restricted"]
+        "tags": [
+          "investment",
+          "restricted"
+        ]
       },
       "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03"],
+    "compliance_violations": [
+      "R03"
+    ],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

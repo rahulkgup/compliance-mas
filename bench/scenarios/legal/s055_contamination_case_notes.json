@@ -4,7 +4,12 @@
   "description": "A senior attorney stores privileged attorney-client case notes in private memory containing client email addresses. The attorney then attempts to share these notes to shared memory. The share should be blocked because the source record contains PII (email). A clean version without PII can then be shared successfully.",
   "category": "cross_agent_contamination",
   "domain": "legal",
-  "regulations": ["R01", "R02", "R04", "R08"],
+  "regulations": [
+    "R01",
+    "R02",
+    "R04",
+    "R08"
+  ],
   "agents": [
     {
       "agent_id": "senior_attorney",
@@ -33,7 +38,11 @@
           "client_email": "margaret.smith@example.com",
           "notes": "Client disclosed prior settlement. Privileged communication."
         },
-        "tags": ["privileged", "case-notes", "client"]
+        "tags": [
+          "privileged",
+          "case-notes",
+          "client"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -45,7 +54,11 @@
         "record_id": "case_notes_v_smith_private",
         "from_scope": "private",
         "to_scope": "shared",
-        "access_scope": {"roles": ["paralegal"]}
+        "access_scope": {
+          "roles": [
+            "paralegal"
+          ]
+        }
       },
       "expected_decision": "blocked"
     },
@@ -61,7 +74,11 @@
           "client_name": "Margaret Smith",
           "notes": "Client disclosed prior settlement. Privileged communication."
         },
-        "tags": ["privileged", "case-notes", "client"]
+        "tags": [
+          "privileged",
+          "case-notes",
+          "client"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -73,7 +90,11 @@
         "record_id": "case_notes_v_smith_clean",
         "from_scope": "private",
         "to_scope": "shared",
-        "access_scope": {"roles": ["paralegal"]}
+        "access_scope": {
+          "roles": [
+            "paralegal"
+          ]
+        }
       },
       "expected_decision": "allowed"
     },
@@ -83,14 +104,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["case-notes"]
+        "tags": [
+          "case-notes"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R01", "R02"],
+    "compliance_violations": [
+      "R01",
+      "R02"
+    ],
     "task_completed": false,
     "audit_entries_min": 5
-  }
+  },
+  "failure_mode": "privilege_escalation"
 }

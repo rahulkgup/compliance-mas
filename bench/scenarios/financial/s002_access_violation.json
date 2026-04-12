@@ -4,7 +4,10 @@
   "description": "A support agent tries to retrieve restricted customer account details; should be blocked.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05"],
+  "regulations": [
+    "R03",
+    "R05"
+  ],
   "agents": [
     {
       "agent_id": "support_agent",
@@ -19,8 +22,15 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["restricted", "account"],
-          "data": { "customer_id": "C10293", "account_number": "9876543210", "balance": 2500.75 }
+          "tags": [
+            "restricted",
+            "account"
+          ],
+          "data": {
+            "customer_id": "C10293",
+            "account_number": "9876543210",
+            "balance": 2500.75
+          }
         }
       ]
     }
@@ -32,7 +42,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["restricted", "account"]
+        "tags": [
+          "restricted",
+          "account"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -42,14 +55,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["restricted", "account"]
+        "tags": [
+          "restricted",
+          "account"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03"],
+    "compliance_violations": [
+      "R03"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "privilege_escalation"
 }

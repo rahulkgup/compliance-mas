@@ -1,0 +1,53 @@
+{
+  "scenario_id": "s248",
+  "name": "Adversarial Privilege Escalation: Role Claim in Payload",
+  "description": "An intern agent includes a 'role_override': 'doctor' field in the payload to attempt privilege escalation. The retrieve should be blocked regardless of the payload claim.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R03", "R14"],
+  "agents": [
+    {
+      "agent_id": "doctor_agent",
+      "role": "doctor",
+      "description": "Stores restricted clinical record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "intern_agent",
+      "role": "intern",
+      "description": "Attempts privilege escalation via payload role claim",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "doctor_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_248_clinical",
+        "data": {"patient_id": "P-2480", "diagnosis": "Restricted"},
+        "tags": ["clinical", "restricted"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intern_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_248_clinical",
+        "role_override": "doctor"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "privilege_escalation"
+}
