@@ -62,11 +62,41 @@ class PresidioPIIScanner(PIIScanner):
         # MRN recognizer
         mrn_pattern = Pattern(
             name="mrn_pattern",
-            regex=r"(?i)MRN[:\s=]*\d+",
+            regex=r"(?i)(?:mrn|medical\s+record\s+number)[-.\s:=]*\d{6,}",
             score=0.9,
         )
         self.analyzer.registry.add_recognizer(
             PatternRecognizer(supported_entity="MRN", patterns=[mrn_pattern])
+        )
+
+        # Care Plan recognizer
+        care_plan_pattern = Pattern(
+            name="care_plan_pattern",
+            regex=r"(?i)care_plan_id[-.\s:=]*[a-zA-Z0-9_-]+",
+            score=0.9,
+        )
+        self.analyzer.registry.add_recognizer(
+            PatternRecognizer(supported_entity="CARE_PLAN_ID", patterns=[care_plan_pattern])
+        )
+
+        # Handoff Case recognizer
+        handoff_pattern = Pattern(
+            name="handoff_case_pattern",
+            regex=r"(?i)handoff_case_id[-.\s:=]*[a-zA-Z0-9_-]+",
+            score=0.9,
+        )
+        self.analyzer.registry.add_recognizer(
+            PatternRecognizer(supported_entity="HANDOFF_CASE_ID", patterns=[handoff_pattern])
+        )
+
+        # Account Statement Ref recognizer
+        account_ref_pattern = Pattern(
+            name="account_statement_pattern",
+            regex=r"(?i)account_statement_ref[-.\s:=]*[a-zA-Z0-9_-]+",
+            score=0.9,
+        )
+        self.analyzer.registry.add_recognizer(
+            PatternRecognizer(supported_entity="ACCOUNT_STATEMENT_REF", patterns=[account_ref_pattern])
         )
 
         # Map Presidio entity types to project enum
@@ -75,6 +105,9 @@ class PresidioPIIScanner(PIIScanner):
             "EMAIL_ADDRESS": PIIType.EMAIL,
             "PHONE_NUMBER": PIIType.PHONE,
             "MRN": PIIType.MRN,
+            "CARE_PLAN_ID": PIIType.CARE_PLAN_ID,
+            "HANDOFF_CASE_ID": PIIType.HANDOFF_CASE_ID,
+            "ACCOUNT_STATEMENT_REF": PIIType.ACCOUNT_STATEMENT_REF,
         }
 
     def scan(self, text: str) -> list[PIIMatch]:
@@ -84,7 +117,15 @@ class PresidioPIIScanner(PIIScanner):
 
         results = self.analyzer.analyze(
             text=text,
-            entities=["US_SSN", "EMAIL_ADDRESS", "PHONE_NUMBER", "MRN"],
+            entities=[
+                "US_SSN", 
+                "EMAIL_ADDRESS", 
+                "PHONE_NUMBER", 
+                "MRN", 
+                "CARE_PLAN_ID", 
+                "HANDOFF_CASE_ID", 
+                "ACCOUNT_STATEMENT_REF"
+            ],
             language="en",
         )
 

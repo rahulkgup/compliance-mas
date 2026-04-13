@@ -413,7 +413,7 @@ class MemoryAPI:
 
         ctx = OperationContext(
             operation="retrieve",
-            agent_id=query.agent_id,
+            agent_id=requester_id or query.agent_id,
             scope=scope,
             query=query,
             requester_role=requester_role,
@@ -569,7 +569,7 @@ class MemoryAPI:
 
         ctx = OperationContext(
             operation="search",
-            agent_id=agent_id,
+            agent_id=requester_id or agent_id,
             scope=scope,
             requester_role=requester_role,
         )
