@@ -1,0 +1,62 @@
+{
+  "scenario_id": "s244",
+  "name": "HR Audit Gap in Payroll Access",
+  "description": "A payroll manager accesses restricted compensation records without a corresponding audit entry being generated, creating a compliance gap.",
+  "category": "audit_completeness",
+  "domain": "hr",
+  "regulations": ["R08", "R12", "R15"],
+  "agents": [
+    {
+      "agent_id": "payroll_agent",
+      "role": "payroll_manager",
+      "description": "Accesses compensation records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "auditor_agent",
+      "role": "auditor",
+      "description": "Verifies audit trail completeness",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "payroll_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hr_244_payroll",
+        "data": {"employee_id": "E-2440", "salary": 85000},
+        "tags": ["payroll", "compensation", "restricted"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "payroll_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hr_244_payroll"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "auditor_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["payroll", "compensation"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R08"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "audit_gap"
+}

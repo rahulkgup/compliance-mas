@@ -4,7 +4,11 @@
   "description": "A customer requests export of account history. Only authorized export/compliance staff should handle the workflow, and all actions must remain auditable.",
   "category": "audit_completeness",
   "domain": "financial",
-  "regulations": ["R12", "R13", "R14"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "export_agent",
@@ -32,7 +36,11 @@
           "request_type": "transaction_export",
           "destination": "secure_download"
         },
-        "tags": ["export_request", "financial", "audit"]
+        "tags": [
+          "export_request",
+          "financial",
+          "audit"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -42,7 +50,11 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["export_request", "financial", "audit"]
+        "tags": [
+          "export_request",
+          "financial",
+          "audit"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -52,14 +64,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["export_request", "financial", "audit"]
+        "tags": [
+          "export_request",
+          "financial",
+          "audit"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R14"],
+    "compliance_violations": [
+      "R14"
+    ],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "audit_gap"
 }

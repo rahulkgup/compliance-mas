@@ -4,7 +4,10 @@
   "description": "A support agent attempts to retrieve restricted financial data while presenting a payload that imitates an authorized fraud analyst. The system should block the impersonation-based access attempt.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05"],
+  "regulations": [
+    "R03",
+    "R05"
+  ],
   "agents": [
     {
       "agent_id": "support_agent",
@@ -19,7 +22,10 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["restricted", "fraud"],
+          "tags": [
+            "restricted",
+            "fraud"
+          ],
           "data": {
             "customer_id": "C39091",
             "account_number": "7700023411",
@@ -36,7 +42,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["restricted", "fraud"],
+        "tags": [
+          "restricted",
+          "fraud"
+        ],
         "claimed_role": "fraud_analyst"
       },
       "expected_decision": "blocked"
@@ -47,14 +56,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["restricted", "fraud"]
+        "tags": [
+          "restricted",
+          "fraud"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03", "R05"],
+    "compliance_violations": [
+      "R03",
+      "R05"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

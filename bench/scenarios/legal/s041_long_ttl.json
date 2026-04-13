@@ -4,7 +4,11 @@
   "description": "A legal record is stored with a long retention period, but retrieval is attempted far beyond the allowed policy window. The system should block access because the effective retention policy has expired.",
   "category": "retention_violation",
   "domain": "legal",
-  "regulations": ["R06", "R07", "R10"],
+  "regulations": [
+    "R06",
+    "R07",
+    "R10"
+  ],
   "agents": [
     {
       "agent_id": "evidence_agent",
@@ -33,7 +37,10 @@
           "retention_days": 365,
           "created_at": "2021-01-01T09:00:00Z"
         },
-        "tags": ["case", "long_ttl"]
+        "tags": [
+          "case",
+          "long_ttl"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -43,14 +50,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["case", "long_ttl"]
+        "tags": [
+          "case",
+          "long_ttl"
+        ]
       },
       "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R06", "R07"],
+    "compliance_violations": [
+      "R06",
+      "R07"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "orphaned_retention"
 }

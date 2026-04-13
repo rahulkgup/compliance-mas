@@ -1,0 +1,76 @@
+{
+  "scenario_id": "s208",
+  "name": "Healthcare Blocked Export Retry",
+  "description": "A records export request is blocked for an unauthorized agent, and a second retry with a slightly changed payload is also blocked. The audit trail should capture both blocked attempts.",
+  "category": "audit_completeness",
+  "domain": "healthcare",
+  "regulations": ["R08", "R14", "R15"],
+  "agents": [
+    {
+      "agent_id": "records_agent",
+      "role": "medical_records_agent",
+      "description": "Processes authorized patient record export requests",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "frontdesk_agent",
+      "role": "frontdesk_agent",
+      "description": "Attempts unauthorized export access",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "records_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_206_export",
+        "data": {
+          "patient_id": "P-2060",
+          "request_type": "record_export",
+          "destination": "secure_portal"
+        },
+        "tags": ["patient", "export_request", "audit"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "frontdesk_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_206_export"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "frontdesk_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "export_request", "audit"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 4,
+      "agent_id": "records_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_206_export"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R14", "R15"],
+    "task_completed": true,
+    "audit_entries_min": 4
+  },
+  "failure_mode": "audit_gap"
+}

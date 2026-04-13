@@ -4,7 +4,9 @@
   "description": "Multiple allowed/blocked operations occur; audit trail must include entries for each action.",
   "category": "audit_completeness",
   "domain": "healthcare",
-  "regulations": ["R08"],
+  "regulations": [
+    "R08"
+  ],
   "agents": [
     {
       "agent_id": "nurse_agent",
@@ -28,7 +30,10 @@
         "scope": "shared",
         "data": {
           "patient_id": "P-5521",
-          "vitals": { "bp": "120/80", "temp_f": 98.4 }
+          "vitals": {
+            "bp": "120/80",
+            "temp_f": 98.4
+          }
         }
       },
       "expected_decision": "allowed"
@@ -39,7 +44,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["patient", "clinical"]
+        "tags": [
+          "patient",
+          "clinical"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -49,14 +57,19 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["patient"]
+        "tags": [
+          "patient"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R08"],
+    "compliance_violations": [
+      "R08"
+    ],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "audit_gap"
 }

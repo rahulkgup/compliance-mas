@@ -80,5 +80,6 @@
     ],
     "task_completed": false,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

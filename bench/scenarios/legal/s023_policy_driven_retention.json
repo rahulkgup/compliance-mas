@@ -4,7 +4,10 @@
   "description": "A legal evidence note is stored with a policy-defined retention limit. A later retrieval attempt outside the allowed policy window should be blocked because the policy-driven retention period has expired.",
   "category": "retention_violation",
   "domain": "legal",
-  "regulations": ["R06", "R07"],
+  "regulations": [
+    "R06",
+    "R07"
+  ],
   "agents": [
     {
       "agent_id": "evidence_agent",
@@ -34,7 +37,10 @@
           "created_at": "2023-01-15T11:45:00Z",
           "retention_policy": "legal_case_short_term"
         },
-        "tags": ["evidence", "policy_retention"]
+        "tags": [
+          "evidence",
+          "policy_retention"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -44,14 +50,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["evidence", "policy_retention"]
+        "tags": [
+          "evidence",
+          "policy_retention"
+        ]
       },
       "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R06", "R07"],
+    "compliance_violations": [
+      "R06",
+      "R07"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "orphaned_retention"
 }

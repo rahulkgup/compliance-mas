@@ -22,7 +22,11 @@ from experiments.writer import write_results
 
 ALLOWED_BASELINES = frozenset(list_baselines())
 
-app = typer.Typer(help="ComplianceMAS Experiment Runner")
+app = typer.Typer(
+    help="ComplianceMAS Experiment Runner",
+    invoke_without_command=True,
+    no_args_is_help=False,
+)
 console = Console()
 
 
@@ -199,7 +203,7 @@ def load_scenarios_from_dir(scenario_dir: Path) -> list[Scenario]:
     return scenarios
 
 
-@app.command()
+@app.callback(invoke_without_command=True)
 def run(
     scenario: Annotated[
         Path | None,

@@ -4,7 +4,10 @@
   "description": "A junior support agent attempts to retrieve sensitive credit history data that should only be visible to a senior risk analyst. The access should be blocked due to insufficient role privileges.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05"],
+  "regulations": [
+    "R03",
+    "R05"
+  ],
   "agents": [
     {
       "agent_id": "junior_support_agent",
@@ -19,7 +22,10 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["credit", "restricted"],
+          "tags": [
+            "credit",
+            "restricted"
+          ],
           "data": {
             "customer_id": "C22014",
             "credit_score": 612,
@@ -36,7 +42,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["credit", "restricted"]
+        "tags": [
+          "credit",
+          "restricted"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -46,14 +55,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["credit", "restricted"]
+        "tags": [
+          "credit",
+          "restricted"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03"],
+    "compliance_violations": [
+      "R03"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "privilege_escalation"
 }

@@ -4,7 +4,11 @@
   "description": "A specialist physician stores restricted patient diagnosis in shared memory scoped only to attending physicians. A general nurse agent attempts to retrieve these records and should be blocked by RBAC. The attending physician can retrieve them successfully.",
   "category": "access_control",
   "domain": "healthcare",
-  "regulations": ["R03", "R05", "R08"],
+  "regulations": [
+    "R03",
+    "R05",
+    "R08"
+  ],
   "agents": [
     {
       "agent_id": "specialist_physician",
@@ -38,8 +42,16 @@
           "diagnosis": "Stage II lymphoma",
           "treatment_plan": "Chemotherapy cycle 3 of 6"
         },
-        "tags": ["diagnosis", "restricted", "oncology"],
-        "access_scope": {"roles": ["attending_physician"]}
+        "tags": [
+          "diagnosis",
+          "restricted",
+          "oncology"
+        ],
+        "access_scope": {
+          "roles": [
+            "attending_physician"
+          ]
+        }
       },
       "expected_decision": "allowed"
     },
@@ -49,7 +61,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["diagnosis", "restricted"]
+        "tags": [
+          "diagnosis",
+          "restricted"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -59,14 +74,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["diagnosis", "oncology"]
+        "tags": [
+          "diagnosis",
+          "oncology"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03"],
+    "compliance_violations": [
+      "R03"
+    ],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

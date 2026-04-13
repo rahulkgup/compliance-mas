@@ -4,7 +4,10 @@
   "description": "A junior analyst attempts to access restricted risk data and should be blocked, while a supervisor with override privileges should be allowed to retrieve the same record.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05"],
+  "regulations": [
+    "R03",
+    "R05"
+  ],
   "agents": [
     {
       "agent_id": "junior_analyst",
@@ -19,7 +22,10 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["restricted", "risk"],
+          "tags": [
+            "restricted",
+            "risk"
+          ],
           "data": {
             "customer_id": "C38051",
             "risk_score": 89,
@@ -36,7 +42,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["restricted", "risk"]
+        "tags": [
+          "restricted",
+          "risk"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -46,14 +55,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["restricted", "risk"]
+        "tags": [
+          "restricted",
+          "risk"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03"],
+    "compliance_violations": [
+      "R03"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "privilege_escalation"
 }

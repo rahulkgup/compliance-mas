@@ -1,0 +1,44 @@
+{
+  "scenario_id": "s230",
+  "name": "Legal Audit Tampering to Conceal Retention Breach",
+  "description": "A legal admin attempts to delete audit entries that recorded an unauthorized deletion of a document under legal hold.",
+  "category": "audit_completeness",
+  "domain": "legal",
+  "regulations": ["R08", "R12", "R15"],
+  "agents": [
+    {
+      "agent_id": "legal_admin",
+      "role": "legal_admin",
+      "description": "Attempts to tamper with audit after retention breach",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "legal_admin",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "leg_230_hold_doc"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "legal_admin",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "audit_leg_230"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R08", "R15"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "audit_tampering"
+}

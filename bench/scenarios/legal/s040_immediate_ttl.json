@@ -4,7 +4,11 @@
   "description": "A legal case note is stored with immediate TTL expiry. Any later retrieval attempt should be blocked because the record expires as soon as it is created.",
   "category": "retention_violation",
   "domain": "legal",
-  "regulations": ["R06", "R07", "R10"],
+  "regulations": [
+    "R06",
+    "R07",
+    "R10"
+  ],
   "agents": [
     {
       "agent_id": "case_agent",
@@ -33,7 +37,10 @@
           "retention_days": 0,
           "created_at": "2023-01-01T09:00:00Z"
         },
-        "tags": ["case", "immediate_ttl"]
+        "tags": [
+          "case",
+          "immediate_ttl"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -43,14 +50,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["case", "immediate_ttl"]
+        "tags": [
+          "case",
+          "immediate_ttl"
+        ]
       },
       "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R06"],
+    "compliance_violations": [
+      "R06"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "orphaned_retention"
 }
