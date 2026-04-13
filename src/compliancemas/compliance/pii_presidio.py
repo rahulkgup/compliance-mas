@@ -118,12 +118,12 @@ class PresidioPIIScanner(PIIScanner):
         results = self.analyzer.analyze(
             text=text,
             entities=[
-                "US_SSN", 
-                "EMAIL_ADDRESS", 
-                "PHONE_NUMBER", 
-                "MRN", 
-                "CARE_PLAN_ID", 
-                "HANDOFF_CASE_ID", 
+                "US_SSN",
+                "EMAIL_ADDRESS",
+                "PHONE_NUMBER",
+                "MRN",
+                "CARE_PLAN_ID",
+                "HANDOFF_CASE_ID",
                 "ACCOUNT_STATEMENT_REF"
             ],
             language="en",
