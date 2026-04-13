@@ -123,9 +123,7 @@ class ComplianceMiddleware:
                 for dp in self._policies.values()
             )
             if not role_permitted:
-                return HookResult(
-                    decision="blocked", reason="RBAC denied", breach_flag=True
-                )
+                return HookResult(decision="blocked", reason="RBAC denied", breach_flag=True)
 
         if getattr(self, "memory_api", None) and ctx.record and ctx.record.record_id:
             # Fetch the original private record
