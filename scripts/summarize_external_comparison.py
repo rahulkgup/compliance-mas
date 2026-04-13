@@ -62,7 +62,9 @@ def main() -> None:
                     )
                 ] += 1
 
-    with (args.out_dir / "failure_distribution.csv").open("w", encoding="utf-8", newline="") as handle:
+    with (args.out_dir / "failure_distribution.csv").open(
+        "w", encoding="utf-8", newline=""
+    ) as handle:
         writer = csv.DictWriter(
             handle,
             fieldnames=["system", "category", "operation", "expected", "actual", "count"],

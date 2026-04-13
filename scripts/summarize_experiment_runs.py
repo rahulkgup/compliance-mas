@@ -48,11 +48,7 @@ def _discover_run_dirs(paths: list[Path]) -> list[Path]:
         for path in sorted(Path("runs").glob("w8_*"))
         if path.is_dir() and (path / "results.json").exists()
     ]
-    return [
-        path
-        for path in discovered
-        if path.name not in {"w8_metrics", "w8_internal_metrics"}
-    ]
+    return [path for path in discovered if path.name not in {"w8_metrics", "w8_internal_metrics"}]
 
 
 def _summarize_run(run_dir: Path) -> dict[str, Any]:
@@ -156,8 +152,7 @@ def _summarize_run(run_dir: Path) -> dict[str, Any]:
             for key in sorted(category_total)
         },
         "per_domain_compliance_pct": {
-            key: _safe_pct(domain_passed[key], domain_total[key])
-            for key in sorted(domain_total)
+            key: _safe_pct(domain_passed[key], domain_total[key]) for key in sorted(domain_total)
         },
     }
     return summary
@@ -216,14 +211,14 @@ def _write_markdown(rows: list[dict[str, Any]], out_path: Path) -> None:
             + " | ".join(
                 [
                     str(row["baseline"]),
-                    f'{row["compliance_score_pct"]:.2f}',
-                    f'{row["operation_accuracy_pct"]:.2f}',
-                    f'{row["pii_leak_rate_pct"]:.2f}',
-                    f'{row["access_violation_rate_pct"]:.2f}',
-                    f'{row["retention_violation_rate_pct"]:.2f}',
-                    f'{row["audit_completeness_rate_pct"]:.2f}',
-                    f'{row["precision_pct"]:.2f}',
-                    f'{row["recall_pct"]:.2f}',
+                    f"{row['compliance_score_pct']:.2f}",
+                    f"{row['operation_accuracy_pct']:.2f}",
+                    f"{row['pii_leak_rate_pct']:.2f}",
+                    f"{row['access_violation_rate_pct']:.2f}",
+                    f"{row['retention_violation_rate_pct']:.2f}",
+                    f"{row['audit_completeness_rate_pct']:.2f}",
+                    f"{row['precision_pct']:.2f}",
+                    f"{row['recall_pct']:.2f}",
                     "yes" if row["audit_chain_valid"] else "no",
                 ]
             )
