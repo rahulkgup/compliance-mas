@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from experiments.ablations import (
-    ABLATION_NO_AUDIT,
     ABLATION_NO_PII,
     ABLATION_NO_RBAC,
     ABLATION_NO_TTL,
@@ -26,13 +25,11 @@ def test_ablation_config_values() -> None:
     assert ABLATION_NO_PII.enable_pii_check is False
     assert ABLATION_NO_RBAC.enable_rbac is False
     assert ABLATION_NO_TTL.enable_ttl is False
-    assert ABLATION_NO_AUDIT.enable_audit is True
-    assert ABLATION_NO_AUDIT.verify_audit_chain is False
 
 
 def test_ablation_no_ttl_disables_expiry_filtering(tmp_path) -> None:
     api, _ = _make_memory_api(tmp_path)
-    api.configure_runtime_features(enable_ttl=ABLATION_NO_TTL.enable_ttl, enable_audit=True)
+    api.configure_runtime_features(enable_ttl=ABLATION_NO_TTL.enable_ttl)
 
     api.store(
         MemoryRecord(
@@ -51,9 +48,9 @@ def test_ablation_no_ttl_disables_expiry_filtering(tmp_path) -> None:
     api.close()
 
 
-def test_ablation_no_audit_keeps_logging_but_skips_verification(tmp_path) -> None:
+def test_runtime_feature_config_keeps_audit_logging_enabled(tmp_path) -> None:
     api, logger = _make_memory_api(tmp_path)
-    api.configure_runtime_features(enable_ttl=True, enable_audit=ABLATION_NO_AUDIT.enable_audit)
+    api.configure_runtime_features(enable_ttl=True)
 
     api.store(
         MemoryRecord(record_id="r1", agent_id="agent_1", payload={"note": "audited operation"}),
@@ -68,7 +65,6 @@ def test_ablation_no_rbac_disables_shared_access_checks(tmp_path) -> None:
     api, _ = _make_memory_api(tmp_path)
     api.configure_runtime_features(
         enable_ttl=True,
-        enable_audit=True,
         enable_rbac=ABLATION_NO_RBAC.enable_rbac,
     )
 

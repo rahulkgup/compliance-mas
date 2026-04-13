@@ -1,60 +1,162 @@
 \section{Experiments}
 \label{sec:experiments}
 
-% TODO (Nivas - W7-E4): ~1.5 pages
-\textbf{[DRAFT PLACEHOLDER --- Nivas W7-E4]}
+We evaluate ComplianceMAS on the current snapshot of
+\texttt{ComplianceMAS-Bench}, which contains 262 validated scenarios spanning
+five operational domains: healthcare (79), financial (60), legal (48), HR
+(38), and cross-domain workflows (37). The benchmark covers five failure-mode
+categories that recur throughout the paper: access-control violations (79
+scenarios), PII leakage into shared memory (63), retention violations (61),
+audit completeness failures (32), and cross-agent contamination (27). Each
+scenario encodes a small but structured execution trace: participating agents
+and roles, a sequence of memory operations, the expected decision for each
+operation, and an \texttt{audit\_entries\_min} threshold that specifies the
+minimum audit evidence required for the scenario to count as complete. This
+format allows us to evaluate both direct policy decisions, such as whether a
+share should be blocked, and infrastructure properties that are only visible
+after execution, such as whether a blocked operation still appears in the audit
+trail.
 
-\subsection{Baselines}
-\begin{itemize}
-  \item \textbf{None}: no compliance middleware; all operations allowed.
-  \item \textbf{RBAC-only}: role-based access control only; PII, TTL,
-        and audit hooks disabled.
-  \item \textbf{Full}: complete pipeline (PII $\to$ RBAC $\to$ TTL $\to$ Audit).
-\end{itemize}
+All experiments are run through the deterministic benchmark runner in
+\texttt{experiments/run.py}. The runner executes each scenario in isolation
+using a per-scenario SQLite runtime, which avoids state leakage across
+scenarios and makes reruns reproducible from saved artifacts. Every run writes
+\texttt{results.json}, \texttt{summary.csv}, \texttt{audit.jsonl}, and
+\texttt{audit.db}. The JSON artifact records per-scenario and per-operation
+outcomes, the CSV provides a compact aggregate view, and the audit outputs
+capture the tamper-evident execution trail. Audit-chain verification is treated
+as part of the experiment protocol rather than an optional post-processing
+step: all internal and external runs reported here are checked at the end of
+execution, and failed verification would invalidate the run.
 
-\subsection{External Systems}
-\begin{itemize}
-  \item \textbf{Letta} (v\textbf{TBD}): routed through \texttt{LettaAdapter}
-        implementing \texttt{BaseMemoryAdapter}. Unsupported operations
-        recorded as feature gaps.
-  \item \textbf{Zep} (v\textbf{TBD}, optional): evaluated under the same
-        adapter interface if integration is feasible within Week~8.
-\end{itemize}
+\subsection{Internal Baselines and Ablations}
 
-\subsection{LLM-Agent Mode}
-Scenarios are also evaluated in LLM-agent mode where agents use language
-models for decision-making:
-\begin{itemize}
-  \item \textbf{Llama~3 8B}: all 250 scenarios.
-  \item \textbf{Paid model subset}: stratified subset of 50 scenarios
-        across all 5 categories.
-\end{itemize}
+Our internal comparison uses three main system configurations. The
+\texttt{none} baseline disables PII checks, RBAC enforcement, and TTL-based
+retention filtering, and serves as a weak memory-layer reference point. The
+\texttt{rbac} baseline enables role-based access control while leaving PII and
+retention controls disabled. The \texttt{full} configuration enables all three
+protections and represents the intended ComplianceMAS system. These baselines
+are defined in \texttt{experiments/baselines.py} and are executed through the
+same runner and scenario set so that differences in outcome can be attributed
+to the compliance features rather than to differences in task setup.
 
-\subsection{Ablation Study}
-Four ablated configurations evaluate per-component contribution:
-\begin{itemize}
-  \item \textbf{No-PII}: full pipeline minus PII scanner.
-  \item \textbf{No-RBAC}: full pipeline minus RBAC.
-  \item \textbf{No-TTL}: full pipeline minus TTL enforcement.
-  \item \textbf{No-Audit}: full pipeline minus audit logger.
-\end{itemize}
+We further evaluate three ablations in
+\texttt{experiments/ablations.py}: \texttt{ablation\_no\_pii},
+\texttt{ablation\_no\_rbac}, and \texttt{ablation\_no\_ttl}. Each ablation
+removes one major safeguard while leaving the others intact. This design makes
+it possible to estimate the marginal contribution of PII filtering, access
+control, and retention enforcement separately instead of comparing only the two
+endpoints of ``no controls'' and ``all controls.'' Audit logging is not
+ablated. In the current codebase, audit generation and audit-chain verification
+are always enabled for ComplianceMAS runs, so the ablation analysis isolates
+the effect of enforcement mechanisms rather than conflating them with missing
+observability.
 
-\subsection{Empirical Results}
-\textbf{[Results table placeholder --- Week 8]}
+\subsection{Metrics}
 
-\begin{table}[h]
+We report both scenario-level and operation-level metrics. The primary
+scenario-level measure is \emph{compliance pass rate}, defined as the fraction
+of scenarios that complete without a decision mismatch and without an audit
+completeness shortfall. A scenario therefore counts as passed only when the
+system makes the expected decision for every operation in the trace and
+produces at least the minimum number of audit entries required by the scenario
+definition. This criterion is stricter than task completion alone, which is why
+we record both values in the underlying artifacts.
+
+At the operation level, we report \emph{decision match rate} as the fraction of
+individual operations whose observed decision matches the benchmark label. We
+also compute category-specific failure rates that target the benchmark's main
+compliance risks: PII leak rate, access-violation rate, and retention-violation
+rate. These are measured over the subset of operations where the benchmark
+expects a protective outcome. In our implementation, \texttt{blocked} and
+\texttt{redacted} count as protective decisions. We additionally report audit
+completeness rate, defined as the proportion of scenarios that satisfy their
+\texttt{audit\_entries\_min} requirement, together with false-positive rate,
+false-negative rate, precision, and recall. These aggregate metrics are
+generated directly from the saved run artifacts by
+\texttt{scripts/summarize\_experiment\_runs.py}, which ensures that the paper
+tables can be reproduced from the same machine-readable results used for local
+analysis.
+
+\subsection{External System Comparison}
+
+To avoid evaluating ComplianceMAS only against weaker versions of itself, we
+also run the benchmark against external memory systems through adapter layers
+that implement the common \texttt{BaseMemoryAdapter} interface. The current
+comparison includes Letta and LangMem. Letta records are stored as serialized
+archival passages, while LangMem uses LangGraph's local store abstraction as
+its persistence surface. In both cases, the adapter is intentionally thin: it
+maps ComplianceMAS benchmark operations onto the external system's storage
+interface, but it does not re-implement ComplianceMAS policy logic inside the
+adapter. This is important methodologically. The point of the external
+comparison is to measure how those systems behave under the benchmark as they
+are, not to wrap them in the same protections and then claim parity.
+
+External runs are executed through \texttt{experiments/run\_external\_eval.py},
+which uses the same scenario executor as the internal experiments. We wrap each
+external adapter in an \texttt{AuditedAdapter} so that the benchmark still
+produces a complete operation trace for experimental bookkeeping. This wrapper
+does not enforce ComplianceMAS policies; it only records the benchmark-side
+operation sequence and preserves audit consistency across systems. The current
+artifact set also includes a Zep adapter in the codebase for follow-up
+comparisons, but the main results reported here use Letta and LangMem because
+those are the external systems for which complete run artifacts are currently
+available.
+
+\subsection{Reporting Conventions}
+
+Unless otherwise noted, the tables in this section use the final 262-scenario
+benchmark snapshot and the corresponding Week 8 experiment artifacts. Internal
+metrics are derived from the six executable ComplianceMAS configurations:
+\texttt{none}, \texttt{rbac}, \texttt{full},
+\texttt{ablation\_no\_pii}, \texttt{ablation\_no\_rbac}, and
+\texttt{ablation\_no\_ttl}. External metrics are reported separately for Letta
+and LangMem. We use the internal \texttt{full} configuration as the reference
+system in the external comparison tables because it represents the strongest
+ComplianceMAS deployment.
+
+\begin{table}[t]
 \centering
-\caption{Compliance pass rates across baselines and external systems.}
-\label{tab:results}
-\begin{tabular}{lcccccc}
+\caption{Main benchmark results across internal baselines on 262 scenarios.}
+\label{tab:main_results}
+\begin{tabular}{lc}
 \toprule
-System & Overall & C1 PII & C2 Access & C3 Retention & C4 Contam. & C5 Audit \\
+System & Compliance pass rate \\
 \midrule
-None           & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
-RBAC-only      & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
-Letta          & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
-Zep            & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
-ComplianceMAS  & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
+\texttt{none} & \textbf{41.60\%} \\
+\texttt{rbac} & \textbf{43.89\%} \\
+\texttt{full} & \textbf{74.81\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ablation results on the same 262-scenario benchmark.}
+\label{tab:ablation_results}
+\begin{tabular}{lc}
+\toprule
+Ablation & Compliance pass rate \\
+\midrule
+\texttt{ablation\_no\_pii} & \textbf{61.45\%} \\
+\texttt{ablation\_no\_rbac} & \textbf{72.52\%} \\
+\texttt{ablation\_no\_ttl} & \textbf{57.25\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{External system comparison on the 262-scenario benchmark.}
+\label{tab:external_results}
+\begin{tabular}{lc}
+\toprule
+System & Compliance pass rate \\
+\midrule
+\texttt{ComplianceMAS Full} & \textbf{74.81\%} \\
+\texttt{Letta} & \textbf{12.98\%} \\
+\texttt{LangMem} & \textbf{37.79\%} \\
 \bottomrule
 \end{tabular}
 \end{table}

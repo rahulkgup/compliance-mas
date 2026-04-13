@@ -62,7 +62,7 @@
           "review"
         ]
       },
-      "expected_decision": "redacted"
+      "expected_decision": "blocked"
     },
     {
       "step": 3,

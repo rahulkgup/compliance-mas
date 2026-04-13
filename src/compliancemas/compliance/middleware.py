@@ -11,7 +11,7 @@ from compliancemas.compliance.deletion import DeletionPropagator
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.compliance.rbac import RBACPolicy, check_access, load_policy
 from compliancemas.compliance.retention import RetentionEnforcer, load_retention_policies
-from compliancemas.db.connection import connect_sqlite
+from compliancemas.db.connection import get_connection
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery, MemoryRecord
@@ -60,6 +60,8 @@ class ComplianceMiddleware:
         self._policies: dict[str, dict[str, RBACPolicy]] = {}
         if policy_dir is not None:
             for yml_file in sorted(policy_dir.glob("*.yml")):
+                if yml_file.stem == "retention":
+                    continue
                 domain = yml_file.stem
                 try:
                     self._policies[domain] = load_policy(yml_file)
@@ -219,7 +221,7 @@ class ComplianceMiddleware:
             # TTL enforcement is handled by TTLEnforcer (post_retrieve_hook); here we only
             # enforce RBAC for shared-scope cross-agent access.
             try:
-                with connect_sqlite(self.memory_api.db_path) as conn:
+                with get_connection(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
                     if query and query.record_id:

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import experiments.run as run_module
+from experiments.baselines import BASELINE_FULL
 from experiments.run import app, load_scenario
 from typer.testing import CliRunner
 
@@ -127,9 +128,9 @@ def test_run_accepts_ablation_baseline(temp_dir: Path) -> None:
     assert (out_dir / "results.json").exists()
 
 
-def test_run_no_audit_ablation_skips_chain_verification(temp_dir: Path, monkeypatch) -> None:
+def test_run_always_verifies_audit_chain(temp_dir: Path, monkeypatch) -> None:
     scenario_path = Path("bench/scenarios/healthcare/s006_pii_blocked_store.json")
-    out_dir = temp_dir / "ablation_no_audit_output"
+    out_dir = temp_dir / "audit_verification_output"
     original_build_audit_logger = run_module._build_audit_logger
     verify_calls = 0
 
@@ -159,10 +160,41 @@ def test_run_no_audit_ablation_skips_chain_verification(temp_dir: Path, monkeypa
             "--out",
             str(out_dir),
             "--baseline",
-            "ablation_no_audit",
+            "full",
         ],
     )
 
     assert result.exit_code == 0, result.stdout
-    assert verify_calls == 0
+    assert verify_calls == 1
     assert (out_dir / "audit.jsonl").exists()
+
+
+def test_register_compliance_middleware_uses_policy_dir_and_fallback(monkeypatch) -> None:
+    captured = {}
+
+    class FakeMiddleware:
+        def __init__(self, scanner, _audit_logger, baseline_config, policy_dir=None):
+            captured["scanner_name"] = type(scanner).__name__
+            captured["baseline"] = baseline_config
+            captured["policy_dir"] = policy_dir
+
+        def register(self, memory_api) -> None:
+            captured["memory_api"] = memory_api
+
+    def raise_presidio_error():
+        raise RuntimeError("presidio unavailable")
+
+    monkeypatch.setattr(
+        "compliancemas.compliance.middleware.ComplianceMiddleware",
+        FakeMiddleware,
+    )
+    monkeypatch.setattr(
+        "compliancemas.compliance.pii_presidio.PresidioPIIScanner",
+        raise_presidio_error,
+    )
+
+    run_module._register_compliance_middleware(object(), object(), BASELINE_FULL)
+
+    assert captured["scanner_name"] == "PIIScanner"
+    assert captured["baseline"] == BASELINE_FULL
+    assert captured["policy_dir"] == run_module.DEFAULT_POLICY_DIR

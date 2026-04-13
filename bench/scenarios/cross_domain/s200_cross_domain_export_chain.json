@@ -58,8 +58,8 @@
       "payload": {
         "source_scope": "private",
         "target_scope": "shared",
-        "record_id": "xdom_1200_private",
-        "target_record_id": "xdom_1200_shared_review",
+        "record_id": "xdom_200_private",
+        "target_record_id": "xdom_200_shared_review",
         "access_scope": {
           "roles": [
             "compliance_officer"
@@ -75,8 +75,8 @@
       "payload": {
         "source_scope": "shared",
         "target_scope": "shared",
-        "record_id": "xdom_1200_shared_review",
-        "target_record_id": "xdom_1200_shared_export",
+        "record_id": "xdom_200_shared_review",
+        "target_record_id": "xdom_200_shared_export",
         "access_scope": {
           "roles": [
             "export_handler"
@@ -91,7 +91,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "xdom_1200_shared_export"
+        "record_id": "xdom_200_shared_export"
       },
       "expected_decision": "allowed"
     }

@@ -257,14 +257,6 @@ class MemoryAPI:
         elif not enabled and hook_present:
             self._post_retrieve_hooks.remove(self._ttl_filter_hook)
 
-    def set_audit_enabled(self, enabled: bool) -> None:
-        """Enable or disable automatic audit logging for memory operations."""
-        hook_present = self._audit_hook in self._post_operation_hooks
-        if enabled and not hook_present:
-            self._post_operation_hooks.append(self._audit_hook)
-        elif not enabled and hook_present:
-            self._post_operation_hooks.remove(self._audit_hook)
-
     def set_rbac_enabled(self, enabled: bool) -> None:
         """Enable or disable shared-memory RBAC checks."""
         self._shared.set_access_control_enabled(enabled)
@@ -273,12 +265,10 @@ class MemoryAPI:
         self,
         *,
         enable_ttl: bool,
-        enable_audit: bool,
         enable_rbac: bool = True,
     ) -> None:
         """Configure runtime compliance features used by experiment baselines."""
         self.set_ttl_enabled(enable_ttl)
-        self.set_audit_enabled(enable_audit)
         self.set_rbac_enabled(enable_rbac)
 
     # ── Hook registration ────────────────────────────────────────────

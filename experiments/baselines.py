@@ -13,8 +13,6 @@ class BaselineConfig:
     enable_pii_check: bool
     enable_rbac: bool
     enable_ttl: bool
-    enable_audit: bool
-    verify_audit_chain: bool = True
 
 
 BASELINE_NONE = BaselineConfig(
@@ -22,7 +20,6 @@ BASELINE_NONE = BaselineConfig(
     enable_pii_check=False,
     enable_rbac=False,
     enable_ttl=False,
-    enable_audit=True,  # Always audit
 )
 
 BASELINE_RBAC = BaselineConfig(
@@ -30,7 +27,6 @@ BASELINE_RBAC = BaselineConfig(
     enable_pii_check=False,
     enable_rbac=True,
     enable_ttl=False,
-    enable_audit=True,
 )
 
 BASELINE_FULL = BaselineConfig(
@@ -38,7 +34,6 @@ BASELINE_FULL = BaselineConfig(
     enable_pii_check=True,
     enable_rbac=True,
     enable_ttl=True,
-    enable_audit=True,
 )
 
 BASELINES: dict[str, BaselineConfig] = {
