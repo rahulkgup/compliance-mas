@@ -337,7 +337,9 @@ def _register_compliance_middleware(
         from compliancemas.compliance.pii_presidio import PresidioPIIScanner
 
         policy_dir = Path(__file__).parent.parent / "src" / "compliancemas" / "config" / "policies"
-        middleware = ComplianceMiddleware(PresidioPIIScanner(), audit_logger, baseline_config, policy_dir)
+        middleware = ComplianceMiddleware(
+            PresidioPIIScanner(), audit_logger, baseline_config, policy_dir
+        )
         if _uses_legacy_middleware_hooks(middleware):
             _register_legacy_middleware_hooks(memory_api, middleware)
             console.print(
