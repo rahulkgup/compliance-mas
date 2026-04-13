@@ -51,7 +51,7 @@ def test_rbac_role_allowed(rbac_env):
     rbac_env.store(
         MemoryRecord(record_id="test1", agent_id="doctor_1", payload={"patient": "Bob"}),
         scope="shared",
-        access={"roles": ["doctor"]}
+        access={"roles": ["doctor"]},
     )
 
     # Doctor retrieves
@@ -62,9 +62,7 @@ def test_rbac_role_allowed(rbac_env):
     # Doctor shares
     shared = rbac_env.share(
         ShareRequest(
-            source_agent_id="doctor_1",
-            target_agent_id="nurse_1",
-            record_id=records[0].record_id
+            source_agent_id="doctor_1", target_agent_id="nurse_1", record_id=records[0].record_id
         )
     )
     assert shared is True
@@ -75,7 +73,7 @@ def test_rbac_role_denied(rbac_env):
     rbac_env.store(
         MemoryRecord(record_id="test2", agent_id="system", payload={"diagnoses": "Flu"}),
         scope="shared",
-        access={"roles": ["doctor", "intern"]}
+        access={"roles": ["doctor", "intern"]},
     )
 
     # Intern tries to read shared memory
@@ -89,7 +87,7 @@ def test_rbac_missing_role(rbac_env):
     rbac_env.store(
         MemoryRecord(record_id="test3", agent_id="system", payload={"secret": "key"}),
         scope="shared",
-        access={"roles": ["alien"]}
+        access={"roles": ["alien"]},
     )
 
     q = MemoryQuery(agent_id="system", record_id="test3")
@@ -102,7 +100,7 @@ def test_rbac_cross_domain_access(rbac_env):
     rbac_env.store(
         MemoryRecord(record_id="test4", agent_id="system", payload={"salary": 100}),
         scope="shared",
-        access={"roles": ["hr_manager"]}
+        access={"roles": ["hr_manager"]},
     )
     q = MemoryQuery(agent_id="system", record_id="test4")
     with pytest.raises(PermissionError, match="Retrieve blocked by compliance hook"):

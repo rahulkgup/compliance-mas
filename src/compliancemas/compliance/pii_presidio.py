@@ -96,7 +96,9 @@ class PresidioPIIScanner(PIIScanner):
             score=0.9,
         )
         self.analyzer.registry.add_recognizer(
-            PatternRecognizer(supported_entity="ACCOUNT_STATEMENT_REF", patterns=[account_ref_pattern])
+            PatternRecognizer(
+                supported_entity="ACCOUNT_STATEMENT_REF", patterns=[account_ref_pattern]
+            )
         )
 
         # Map Presidio entity types to project enum
@@ -124,7 +126,7 @@ class PresidioPIIScanner(PIIScanner):
                 "MRN",
                 "CARE_PLAN_ID",
                 "HANDOFF_CASE_ID",
-                "ACCOUNT_STATEMENT_REF"
+                "ACCOUNT_STATEMENT_REF",
             ],
             language="en",
         )
