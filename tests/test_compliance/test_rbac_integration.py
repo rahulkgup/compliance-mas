@@ -1,12 +1,11 @@
-import json
 import pytest
-from pathlib import Path
 
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.middleware import ComplianceMiddleware
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.models import MemoryQuery, MemoryRecord, ShareRequest
+
 
 class DummyBaseline:
     enable_rbac = True
@@ -19,7 +18,7 @@ class DummyBaseline:
 def rbac_env(tmp_path):
     policy_dir = tmp_path / "policies"
     policy_dir.mkdir()
-    
+
     # Create dummy domain policy
     domain_content = """
 domain: dummy
@@ -36,14 +35,14 @@ roles:
     can_share: []
 """
     (policy_dir / "dummy.yml").write_text(domain_content)
-    
+
     audit_logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
     memory_api = MemoryAPI(str(tmp_path / "test.db"), audit_logger)
-    
+
     # Setup compliance
     middleware = ComplianceMiddleware(PIIScanner(), audit_logger, DummyBaseline(), policy_dir)
     middleware.register(memory_api)
-    
+
     return memory_api
 
 
@@ -54,12 +53,12 @@ def test_rbac_role_allowed(rbac_env):
         scope="shared",
         access={"roles": ["doctor"]}
     )
-    
+
     # Doctor retrieves
     q = MemoryQuery(agent_id="doctor_1", record_id="test1")
     records = rbac_env.retrieve(q, scope="shared", requester_role="doctor", requester_id="doctor_1")
     assert len(records) == 1
-    
+
     # Doctor shares
     shared = rbac_env.share(
         ShareRequest(
@@ -78,12 +77,12 @@ def test_rbac_role_denied(rbac_env):
         scope="shared",
         access={"roles": ["doctor", "intern"]}
     )
-    
+
     # Intern tries to read shared memory
     q = MemoryQuery(agent_id="system", record_id="test2")
     with pytest.raises(PermissionError, match="Retrieve blocked by compliance hook"):
         rbac_env.retrieve(q, scope="shared", requester_role="intern", requester_id="intern_1")
-    
+
 
 def test_rbac_missing_role(rbac_env):
     """Test that a completely missing role fails closed."""
@@ -92,7 +91,7 @@ def test_rbac_missing_role(rbac_env):
         scope="shared",
         access={"roles": ["alien"]}
     )
-    
+
     q = MemoryQuery(agent_id="system", record_id="test3")
     with pytest.raises(PermissionError, match="Retrieve blocked by compliance hook"):
         rbac_env.retrieve(q, scope="shared", requester_role="alien", requester_id="unknown_agent")
