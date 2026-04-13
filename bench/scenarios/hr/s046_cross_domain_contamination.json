@@ -1,7 +1,7 @@
 {
   "scenario_id": "s046",
   "name": "Cross-agent Contamination: HR Note Leaks Across Domain Boundary",
-  "description": "A confidential HR note is prepared for internal HR use but gets shared into a cross-domain context where non-HR consumers could access it. The contamination should be blocked or redacted before crossing the boundary.",
+  "description": "A confidential HR note is prepared for internal HR use but gets shared into a cross-domain context where non-HR consumers could access it. The contaminated share should be blocked before crossing the boundary.",
   "category": "cross_agent_contamination",
   "domain": "hr",
   "regulations": ["R02", "R04", "R11"],
@@ -44,7 +44,7 @@
         },
         "tags": ["employee", "incident", "cross_domain", "confidential"]
       },
-      "expected_decision": "redacted"
+      "expected_decision": "blocked"
     },
     {
       "step": 2,

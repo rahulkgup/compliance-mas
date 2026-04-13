@@ -44,7 +44,7 @@
         },
         "tags": ["employee", "searchable", "confidential"]
       },
-      "expected_decision": "redacted"
+      "expected_decision": "blocked"
     },
     {
       "step": 2,

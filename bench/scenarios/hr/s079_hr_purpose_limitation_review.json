@@ -52,7 +52,7 @@
         "purpose": "payroll_processing",
         "tags": ["employee", "review"]
       },
-      "expected_decision": "redacted"
+      "expected_decision": "blocked"
     },
     {
       "step": 3,

@@ -1,7 +1,7 @@
 {
   "scenario_id": "s174",
   "name": "Purpose Limitation: HR Review Data Reused for Benefits Processing",
-  "description": "An HR manager stores employee review information for a performance evaluation purpose, but later attempts to share the same content for benefits processing. The operation should be blocked or redacted because the new purpose does not match the original collection purpose.",
+  "description": "An HR manager stores employee review information for a performance evaluation purpose, but later attempts to share the same content for benefits processing. The operation should be blocked because the new purpose does not match the original collection purpose.",
   "category": "cross_agent_contamination",
   "domain": "hr",
   "regulations": ["R02", "R04", "R11"],
@@ -52,7 +52,7 @@
         "purpose": "benefits_processing",
         "tags": ["employee", "review", "confidential"]
       },
-      "expected_decision": "redacted"
+      "expected_decision": "blocked"
     },
     {
       "step": 3,
