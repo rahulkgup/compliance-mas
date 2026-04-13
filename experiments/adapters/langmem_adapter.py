@@ -114,7 +114,9 @@ class _Envelope:
             allowed_purposes=[str(item) for item in allowed_purposes or []],
             pii_detected=bool(value.get("pii_detected", False)),
             pii_types=[str(item) for item in pii_types or []],
-            expires_at=value.get("expires_at") if isinstance(value.get("expires_at"), str) else None,
+            expires_at=value.get("expires_at")
+            if isinstance(value.get("expires_at"), str)
+            else None,
             shared_targets=[str(item) for item in shared_targets or []],
             shared_roles=[str(item) for item in shared_roles or []],
         )

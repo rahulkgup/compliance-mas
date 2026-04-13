@@ -80,7 +80,7 @@ def _make_bar_chart_svg(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="#fffdf5"/>',
-        f'<text x="{width/2:.0f}" y="38" text-anchor="middle" '
+        f'<text x="{width / 2:.0f}" y="38" text-anchor="middle" '
         'font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#1f2937">'
         f"{title}</text>",
         f'<line x1="{left}" y1="{top + chart_height}" x2="{left + chart_width}" '
@@ -105,20 +105,22 @@ def _make_bar_chart_svg(
         x = left + index * (bar_width + bar_gap)
         bar_height = (value / max_value) * chart_height
         y = top + chart_height - bar_height
-        fill = colors.get(label, BAR_COLORS[index % len(BAR_COLORS)]) if colors else BAR_COLORS[
-            index % len(BAR_COLORS)
-        ]
+        fill = (
+            colors.get(label, BAR_COLORS[index % len(BAR_COLORS)])
+            if colors
+            else BAR_COLORS[index % len(BAR_COLORS)]
+        )
         parts.append(
             f'<rect x="{x}" y="{y:.1f}" width="{bar_width}" height="{bar_height:.1f}" '
             f'rx="6" fill="{fill}"/>'
         )
         parts.append(
-            f'<text x="{x + bar_width/2:.1f}" y="{y - 10:.1f}" text-anchor="middle" '
+            f'<text x="{x + bar_width / 2:.1f}" y="{y - 10:.1f}" text-anchor="middle" '
             'font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#111827">'
             f"{value:.2f}%</text>"
         )
         parts.append(
-            f'<text x="{x + bar_width/2:.1f}" y="{top + chart_height + 28}" text-anchor="middle" '
+            f'<text x="{x + bar_width / 2:.1f}" y="{top + chart_height + 28}" text-anchor="middle" '
             'font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151">'
             f"{label}</text>"
         )
@@ -174,8 +176,7 @@ def _build_external_tables(system_rows: list[dict[str, str]], out_dir: Path) -> 
         compliance = (passed / total * 100.0) if total else 0.0
         chart_rows.append((row["system"], compliance))
         lines.append(
-            f"{_latex_escape(row['system'])} & {total} & {passed} & "
-            f"{_fmt_pct(compliance)} \\\\"
+            f"{_latex_escape(row['system'])} & {total} & {passed} & {_fmt_pct(compliance)} \\\\"
         )
     lines.extend(["\\hline", "\\end{tabular}"])
     _write_text(out_dir / "external_systems_table.tex", "\n".join(lines) + "\n")

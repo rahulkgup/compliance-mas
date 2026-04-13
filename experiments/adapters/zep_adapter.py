@@ -231,7 +231,9 @@ class ZepAdapter(BaseMemoryAdapter):
         ]
 
     def share(self, request: ShareRequest) -> bool:
-        source_thread_id = self._resolve_thread_id(scope="private", owner_agent_id=request.source_agent_id)
+        source_thread_id = self._resolve_thread_id(
+            scope="private", owner_agent_id=request.source_agent_id
+        )
         matches = [
             stored
             for stored in self._list_stored_messages(source_thread_id)
@@ -241,7 +243,9 @@ class ZepAdapter(BaseMemoryAdapter):
             return False
 
         source_record = matches[0].envelope.to_record()
-        shared_thread_id = self._resolve_thread_id(scope="shared", owner_agent_id=request.source_agent_id)
+        shared_thread_id = self._resolve_thread_id(
+            scope="shared", owner_agent_id=request.source_agent_id
+        )
         self._ensure_thread(thread_id=shared_thread_id, user_id=request.source_agent_id)
         shared_envelope = _Envelope.from_record(
             source_record,
