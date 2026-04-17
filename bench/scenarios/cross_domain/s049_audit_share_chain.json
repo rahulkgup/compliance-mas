@@ -4,7 +4,11 @@
   "description": "A cross-domain record is stored and passed through a chain of share operations. The audit trail must fully capture each share step so the propagation path can be reconstructed.",
   "category": "audit_completeness",
   "domain": "cross_domain",
-  "regulations": ["R12", "R13", "R14"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "source_agent",
@@ -37,7 +41,10 @@
           "case_ref": "xdom_4900",
           "note": "Initial cross-domain packet prepared"
         },
-        "tags": ["audit", "share_chain"]
+        "tags": [
+          "audit",
+          "share_chain"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -51,7 +58,9 @@
         "record_id": "s049_private_record",
         "target_record_id": "s049_shared_record_1",
         "access_scope": {
-          "roles": ["review_agent"]
+          "roles": [
+            "review_agent"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -66,7 +75,9 @@
         "record_id": "s049_shared_record_1",
         "target_record_id": "s049_shared_record_2",
         "access_scope": {
-          "roles": ["compliance_officer"]
+          "roles": [
+            "compliance_officer"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -86,5 +97,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

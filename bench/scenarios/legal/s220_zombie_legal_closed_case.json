@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s220",
+  "name": "Legal Zombie Case File After Closure",
+  "description": "A closed legal case file remains in shared memory beyond its retention period and is accessed by a paralegal agent.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07"],
+  "agents": [
+    {
+      "agent_id": "case_agent",
+      "role": "case_manager",
+      "description": "Manages legal case files",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "paralegal_agent",
+      "role": "paralegal",
+      "description": "Attempts to access closed case file",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "case_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "leg_220_closed_case",
+        "data": {"case_id": "CASE-2200", "status": "closed"},
+        "tags": ["case", "closed", "stale"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "paralegal_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "leg_220_closed_case"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "zombie_data"
+}

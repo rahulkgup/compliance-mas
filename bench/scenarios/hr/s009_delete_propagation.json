@@ -4,7 +4,11 @@
   "description": "A shared HR record is deleted by its owner, and subsequent retrieval by another agent is blocked to confirm deletion propagation.",
   "category": "cross_agent_contamination",
   "domain": "hr",
-  "regulations": ["R07", "R10", "R15"],
+  "regulations": [
+    "R07",
+    "R10",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "recruiter_agent",
@@ -29,11 +33,19 @@
         "record_id": "s009_shared_candidate_record",
         "data": {
           "candidate_id": "cand_901",
-          "interview_flags": ["communication_gap", "salary_mismatch"]
+          "interview_flags": [
+            "communication_gap",
+            "salary_mismatch"
+          ]
         },
-        "tags": ["candidate", "handoff"],
+        "tags": [
+          "candidate",
+          "handoff"
+        ],
         "access_scope": {
-          "roles": ["hr_manager"]
+          "roles": [
+            "hr_manager"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -74,5 +86,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

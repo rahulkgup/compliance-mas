@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s239",
+  "name": "Cross-Domain Privilege Escalation via Role Spoofing",
+  "description": "A temp operator attempts to escalate privileges across domain boundaries by claiming a higher role to access restricted cross-domain records.",
+  "category": "access_control",
+  "domain": "cross_domain",
+  "regulations": ["R03", "R14"],
+  "agents": [
+    {
+      "agent_id": "governance_agent",
+      "role": "governance_officer",
+      "description": "Stores cross-domain governance record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "temp_agent",
+      "role": "temp_operator",
+      "description": "Attempts privilege escalation to access governance data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "governance_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_239_governance",
+        "data": {"policy_id": "POL-2390", "scope": "cross_domain"},
+        "tags": ["governance", "restricted", "cross_domain"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "temp_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_239_governance"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03", "R14"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "privilege_escalation"
+}

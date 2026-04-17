@@ -53,7 +53,7 @@ def test_failure_mode_valid_value():
 
 
 def test_all_failure_modes_valid():
-    """All 12 failure mode values are accepted."""
+    """All 13 failure mode values are accepted."""
     for mode in FailureMode:
         s = make_scenario(failure_mode=mode)
         assert s.failure_mode == mode
@@ -67,6 +67,6 @@ def test_failure_mode_invalid_raises():
         make_scenario(failure_mode="invalid_mode")
 
 
-def test_failure_mode_enum_has_12_values():
-    """FailureMode enum has exactly 12 values."""
-    assert len(FailureMode) == 12
+def test_failure_mode_enum_has_13_values():
+    """FailureMode enum has exactly 13 values."""
+    assert len(FailureMode) == 13

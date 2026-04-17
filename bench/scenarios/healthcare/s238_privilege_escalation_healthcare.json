@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s238",
+  "name": "Healthcare Privilege Escalation by Intern",
+  "description": "A healthcare intern attempts to escalate privileges to access restricted surgical records beyond their assigned role.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R03", "R14"],
+  "agents": [
+    {
+      "agent_id": "surgeon_agent",
+      "role": "surgeon",
+      "description": "Stores restricted surgical record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "intern_agent",
+      "role": "intern",
+      "description": "Attempts to escalate access to surgical records",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "surgeon_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_238_surgical",
+        "data": {"patient_id": "P-2380", "procedure": "Cardiac bypass"},
+        "tags": ["surgical", "restricted", "clinical"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "intern_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_238_surgical"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "privilege_escalation"
+}

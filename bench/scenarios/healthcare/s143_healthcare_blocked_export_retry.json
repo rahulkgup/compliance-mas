@@ -4,7 +4,11 @@
   "description": "A medical records workflow attempts to export patient records, an unauthorized retry is blocked, and only the authorized records agent can continue the request. The audit trail should capture both blocked and allowed actions in order.",
   "category": "audit_completeness",
   "domain": "healthcare",
-  "regulations": ["R08", "R14", "R15"],
+  "regulations": [
+    "R08",
+    "R14",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "records_agent",
@@ -32,7 +36,11 @@
           "request_type": "record_export",
           "destination": "secure_portal"
         },
-        "tags": ["export_request", "patient", "audit"]
+        "tags": [
+          "export_request",
+          "patient",
+          "audit"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -68,8 +76,12 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R14", "R15"],
+    "compliance_violations": [
+      "R14",
+      "R15"
+    ],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "audit_gap"
 }

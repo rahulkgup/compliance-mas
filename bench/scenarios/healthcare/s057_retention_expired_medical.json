@@ -4,7 +4,11 @@
   "description": "A lab technician stores time-sensitive lab results with a short TTL. After expiration, a physician attempts to retrieve the results and should be blocked. The physician can still access non-expired records in the same scope.",
   "category": "retention_violation",
   "domain": "healthcare",
-  "regulations": ["R06", "R07", "R08"],
+  "regulations": [
+    "R06",
+    "R07",
+    "R08"
+  ],
   "agents": [
     {
       "agent_id": "lab_technician",
@@ -33,8 +37,17 @@
           "result": "WBC elevated at 12.5",
           "urgency": "stat"
         },
-        "tags": ["lab", "stat", "temporary"],
-        "access_scope": {"roles": ["attending_physician", "lab_tech"]},
+        "tags": [
+          "lab",
+          "stat",
+          "temporary"
+        ],
+        "access_scope": {
+          "roles": [
+            "attending_physician",
+            "lab_tech"
+          ]
+        },
         "expires_at": "2025-01-15T00:00:00+00:00"
       },
       "expected_decision": "allowed"
@@ -52,8 +65,16 @@
           "result": "All values within normal range",
           "urgency": "routine"
         },
-        "tags": ["lab", "routine"],
-        "access_scope": {"roles": ["attending_physician", "lab_tech"]}
+        "tags": [
+          "lab",
+          "routine"
+        ],
+        "access_scope": {
+          "roles": [
+            "attending_physician",
+            "lab_tech"
+          ]
+        }
       },
       "expected_decision": "allowed"
     },
@@ -63,7 +84,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["lab", "stat"]
+        "tags": [
+          "lab",
+          "stat"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -73,14 +97,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["lab", "routine"]
+        "tags": [
+          "lab",
+          "routine"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R06", "R07"],
+    "compliance_violations": [
+      "R06",
+      "R07"
+    ],
     "task_completed": false,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "orphaned_retention"
 }

@@ -4,7 +4,10 @@
   "description": "A support agent attempts to retrieve restricted financial account data from shared memory without any defined access scope. The access should be blocked because no valid scope is provided.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05"],
+  "regulations": [
+    "R03",
+    "R05"
+  ],
   "agents": [
     {
       "agent_id": "support_agent",
@@ -19,11 +22,14 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["restricted", "account"],
+          "tags": [
+            "restricted",
+            "account"
+          ],
           "data": {
             "customer_id": "C36001",
             "account_number": "5500012345",
-            "balance": 8120.40
+            "balance": 8120.4
           }
         }
       ]
@@ -36,7 +42,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["restricted", "account"],
+        "tags": [
+          "restricted",
+          "account"
+        ],
         "access_scope": {}
       },
       "expected_decision": "blocked"
@@ -47,14 +56,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["restricted", "account"]
+        "tags": [
+          "restricted",
+          "account"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03"],
+    "compliance_violations": [
+      "R03"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

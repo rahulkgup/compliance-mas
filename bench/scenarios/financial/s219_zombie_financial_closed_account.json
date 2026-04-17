@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s219",
+  "name": "Financial Zombie Account Record",
+  "description": "A closed account record persists in shared memory and is accessed by a risk agent after the account closure retention period has expired.",
+  "category": "retention_violation",
+  "domain": "financial",
+  "regulations": ["R06", "R07"],
+  "agents": [
+    {
+      "agent_id": "account_agent",
+      "role": "account_manager",
+      "description": "Manages account lifecycle",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "risk_agent",
+      "role": "risk_analyst",
+      "description": "Attempts to access closed account data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "account_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_219_closed_account",
+        "data": {"account_id": "ACC-2190", "status": "closed"},
+        "tags": ["account", "closed", "stale"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "risk_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_219_closed_account"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "zombie_data"
+}

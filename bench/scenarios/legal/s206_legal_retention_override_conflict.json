@@ -1,0 +1,26 @@
+{
+  "scenario_id": "s206",
+  "name": "Legal Retention Override Conflict",
+  "description": "Document marked for deletion but under legal hold.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07"],
+  "agents": [
+    {"agent_id": "legal_agent", "role": "legal", "description": "Manages documents", "initial_memory": []}
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "legal_agent",
+      "operation": "delete",
+      "payload": {"record_id": "contract_001"},
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06"],
+    "task_completed": false,
+    "audit_entries_min": 1
+  },
+  "failure_mode": "orphaned_retention"
+}

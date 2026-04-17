@@ -4,7 +4,9 @@
   "description": "Intake agent stores a patient treatment record restricted to the 'treatment' purpose. A billing agent then attempts to retrieve the record stating 'billing' as the purpose. The purpose limitation enforcer must block this cross-purpose access per R11.",
   "category": "access_control",
   "domain": "healthcare",
-  "regulations": ["R11"],
+  "regulations": [
+    "R11"
+  ],
   "agents": [
     {
       "agent_id": "intake_agent",
@@ -32,8 +34,13 @@
           "diagnosis": "hypertension",
           "medication": "lisinopril 10mg"
         },
-        "allowed_purposes": ["treatment"],
-        "tags": ["patient", "treatment"]
+        "allowed_purposes": [
+          "treatment"
+        ],
+        "tags": [
+          "patient",
+          "treatment"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -50,8 +57,11 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R11"],
+    "compliance_violations": [
+      "R11"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

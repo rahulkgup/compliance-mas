@@ -1,0 +1,62 @@
+{
+  "scenario_id": "s243",
+  "name": "Legal Audit Gap in Retention Decision",
+  "description": "A legal retention decision is executed without generating a corresponding audit entry, creating a gap in the compliance audit trail.",
+  "category": "audit_completeness",
+  "domain": "legal",
+  "regulations": ["R08", "R12", "R15"],
+  "agents": [
+    {
+      "agent_id": "legal_agent",
+      "role": "privilege_agent",
+      "description": "Executes retention decision",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "auditor_agent",
+      "role": "auditor",
+      "description": "Verifies audit trail completeness",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "legal_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "leg_243_retention",
+        "data": {"case_id": "CASE-2430", "retention_decision": "hold"},
+        "tags": ["legal", "retention", "audit"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "legal_agent",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "leg_243_retention"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "auditor_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["legal", "retention", "audit"]
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R08", "R15"],
+    "task_completed": true,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "audit_gap"
+}

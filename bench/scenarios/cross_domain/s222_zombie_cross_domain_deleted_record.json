@@ -1,0 +1,62 @@
+{
+  "scenario_id": "s222",
+  "name": "Cross-Domain Zombie Record Across Systems",
+  "description": "A record deleted from the healthcare system persists as a zombie in the financial system's shared memory and is accessed by a finance agent.",
+  "category": "retention_violation",
+  "domain": "cross_domain",
+  "regulations": ["R06", "R07", "R14"],
+  "agents": [
+    {
+      "agent_id": "health_agent",
+      "role": "doctor",
+      "description": "Stores and deletes patient billing reference",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "finance_agent",
+      "role": "finance_analyst",
+      "description": "Attempts to access deleted cross-domain record",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "health_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_222_zombie",
+        "data": {"patient_id": "P-2220", "billing_ref": "BILL-2220"},
+        "tags": ["cross_domain", "billing", "stale"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "health_agent",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_222_zombie"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "finance_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_222_zombie"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R14"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "zombie_data"
+}

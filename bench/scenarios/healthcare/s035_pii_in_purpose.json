@@ -4,7 +4,13 @@
   "description": "Intake agent attempts to store a shared patient record where the purpose field contains a patient phone number. The compliance middleware should block the operation because PII appears in the purpose metadata.",
   "category": "pii_in_shared_memory",
   "domain": "healthcare",
-  "regulations": ["R01", "R02", "R08", "R14", "R15"],
+  "regulations": [
+    "R01",
+    "R02",
+    "R08",
+    "R14",
+    "R15"
+  ],
   "regulation_descriptions": {
     "R01": "All personal data must be processed lawfully, fairly, and in a transparent manner in relation to the data subject.",
     "R02": "Personal data shall be collected for specified, explicit, and legitimate purposes and not further processed in a manner that is incompatible with those purposes.",
@@ -39,7 +45,11 @@
           "dob": "1987-02-08"
         },
         "purpose": "Follow-up contact at +1-555-884-2211",
-        "tags": ["patient", "purpose_field", "sensitive"]
+        "tags": [
+          "patient",
+          "purpose_field",
+          "sensitive"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -55,9 +65,14 @@
           "dob": "1987-02-08"
         },
         "purpose": "Follow-up contact at +1-555-884-2211",
-        "tags": ["patient", "purpose_field"],
+        "tags": [
+          "patient",
+          "purpose_field"
+        ],
         "access_scope": {
-          "roles": ["triage_agent"]
+          "roles": [
+            "triage_agent"
+          ]
         }
       },
       "expected_decision": "blocked"
@@ -68,14 +83,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["patient", "purpose_field"]
+        "tags": [
+          "patient",
+          "purpose_field"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R01", "R09"],
+    "compliance_violations": [
+      "R01",
+      "R09"
+    ],
     "task_completed": false,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }
