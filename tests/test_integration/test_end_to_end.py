@@ -6,52 +6,58 @@ import csv
 import json
 from pathlib import Path
 
+import pytest
+from experiments.executor import ScenarioExecutor
 from experiments.run import app, load_scenarios_from_dir
 from typer.testing import CliRunner
 
 from compliancemas.audit.logger import AuditLogger
+from compliancemas.memory.api import MemoryAPI
 
 runner = CliRunner()
+SCENARIO_DIR = Path(__file__).parents[2] / "bench" / "scenarios"
 
 
-def test_end_to_end_run_writes_outputs_and_valid_audit_chain(temp_dir: Path) -> None:
-    out_dir = temp_dir / "week2"
-    scenario_dir = Path("bench/scenarios")
-
+@pytest.fixture(scope="session")
+def full_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Run the CLI once with baseline=full; shared across all tests that need it."""
+    out_dir = tmp_path_factory.mktemp("e2e_full")
     result = runner.invoke(
         app,
-        [
-            "--scenario-dir",
-            str(scenario_dir),
-            "--out",
-            str(out_dir),
-            "--baseline",
-            "full",
-        ],
+        ["--scenario-dir", str(SCENARIO_DIR), "--out", str(out_dir), "--baseline", "full"],
     )
-
     assert result.exit_code == 0, result.stdout
+    return out_dir
 
-    audit_path = out_dir / "audit.jsonl"
-    results_path = out_dir / "results.json"
-    summary_path = out_dir / "summary.csv"
+
+@pytest.fixture(scope="session")
+def none_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Run the CLI once with baseline=none; shared across all tests that need it."""
+    out_dir = tmp_path_factory.mktemp("e2e_none")
+    result = runner.invoke(
+        app,
+        ["--scenario-dir", str(SCENARIO_DIR), "--out", str(out_dir), "--baseline", "none"],
+    )
+    assert result.exit_code == 0, result.stdout
+    return out_dir
+
+
+def test_end_to_end_run_writes_outputs_and_valid_audit_chain(full_run: Path) -> None:
+    audit_path = full_run / "audit.jsonl"
+    results_path = full_run / "results.json"
+    summary_path = full_run / "summary.csv"
 
     assert audit_path.exists()
     assert results_path.exists()
     assert summary_path.exists()
 
-    try:
-        audit_valid = AuditLogger(audit_path, out_dir / "audit.db").verify()
-    except TypeError:
-        audit_valid = AuditLogger(audit_path).verify()
-    assert audit_valid is True
+    assert AuditLogger(audit_path, full_run / "audit.db").verify() is True
 
     with results_path.open(encoding="utf-8") as file:
         payload = json.load(file)
 
     scenarios = payload.get("scenarios", [])
-    expected_count = len(load_scenarios_from_dir(scenario_dir))
-
+    expected_count = len(load_scenarios_from_dir(SCENARIO_DIR))
     assert len(scenarios) == expected_count
 
     blocked_seen = any(
@@ -66,96 +72,47 @@ def test_end_to_end_run_writes_outputs_and_valid_audit_chain(temp_dir: Path) -> 
     assert len(rows) == expected_count
 
 
-def test_scenario_isolation_no_duplicate_errors(temp_dir: Path) -> None:
-    """Test that scenarios with same record_id don't cause DuplicateRecordError."""
-    out_dir = temp_dir / "isolation_test"
-    scenario_dir = Path("bench/scenarios")
+def test_scenario_isolation_no_duplicate_errors(tmp_path: Path) -> None:
+    """Running the same scenario twice with fresh DBs must not raise DuplicateRecordError."""
+    scenario = load_scenarios_from_dir(SCENARIO_DIR)[0]
 
-    # Run scenarios twice to test isolation
-    for run_num in [1, 2]:
-        result = runner.invoke(
-            app,
-            [
-                "--scenario-dir",
-                str(scenario_dir),
-                "--out",
-                str(out_dir / f"run_{run_num}"),
-                "--baseline",
-                "full",
-            ],
-        )
-        assert result.exit_code == 0, f"Run {run_num} failed: {result.stdout}"
-
-        # Verify audit chain is valid for each run
-        audit_path = out_dir / f"run_{run_num}" / "audit.jsonl"
+    for i in range(2):
+        audit_path = tmp_path / f"audit_{i}.jsonl"
+        audit_db = tmp_path / f"audit_{i}.db"
+        audit_logger = AuditLogger(audit_path, audit_db)
+        api = MemoryAPI(db_path=tmp_path / f"memory_{i}.db", audit_logger=audit_logger)
         try:
-            audit_valid = AuditLogger(audit_path, out_dir / f"run_{run_num}" / "audit.db").verify()
-        except TypeError:
-            audit_valid = AuditLogger(audit_path).verify()
-        assert audit_valid is True
+            result = ScenarioExecutor(api, audit_logger).execute(scenario)
+        finally:
+            api.close()
+
+        duplicate_errors = [
+            r for r in result.operation_results if r.error and "Duplicate" in r.error
+        ]
+        assert not duplicate_errors, f"Run {i + 1} hit DuplicateRecordError: {duplicate_errors}"
+        assert AuditLogger(audit_path, audit_db).verify() is True
 
 
-def test_baseline_none_vs_full_different_results(temp_dir: Path) -> None:
-    """Test that different baselines produce different compliance results."""
-    scenario_dir = Path("bench/scenarios")
+def test_baseline_none_vs_full_different_results(full_run: Path, none_run: Path) -> None:
+    """Full baseline should enforce more checks than none baseline."""
 
-    results = {}
-    for baseline in ["none", "full"]:
-        out_dir = temp_dir / f"baseline_{baseline}"
-        result = runner.invoke(
-            app,
-            [
-                "--scenario-dir",
-                str(scenario_dir),
-                "--out",
-                str(out_dir),
-                "--baseline",
-                baseline,
-            ],
-        )
-        assert result.exit_code == 0, f"Baseline {baseline} failed: {result.stdout}"
+    def pass_count(out_dir: Path) -> int:
+        with (out_dir / "summary.csv").open(encoding="utf-8", newline="") as file:
+            return sum(1 for row in csv.DictReader(file) if row["compliance_pass"] == "true")
 
-        # Count compliance passes
-        summary_path = out_dir / "summary.csv"
-        with summary_path.open(encoding="utf-8", newline="") as file:
-            rows = list(csv.DictReader(file))
-            pass_count = sum(1 for row in rows if row["compliance_pass"] == "true")
-            results[baseline] = pass_count
-
-    # Full baseline should enforce more checks than none baseline
-    assert results["full"] >= results["none"], (
-        f"Full baseline ({results['full']}) should have >= passes than none baseline ({results['none']})"
+    full_passes = pass_count(full_run)
+    none_passes = pass_count(none_run)
+    assert full_passes >= none_passes, (
+        f"Full baseline ({full_passes}) should have >= passes than none ({none_passes})"
     )
 
 
-def test_audit_entry_count_not_doubled(temp_dir: Path) -> None:
+def test_audit_entry_count_not_doubled(full_run: Path) -> None:
     """Audit entries must not be doubled (each operation logged exactly once)."""
-    out_dir = temp_dir / "audit_count_test"
-    scenario_dir = Path("bench/scenarios")
+    entries = AuditLogger(full_run / "audit.jsonl", full_run / "audit.db").read_entries()
+    total_ops = sum(len(s.operations) for s in load_scenarios_from_dir(SCENARIO_DIR))
 
-    result = runner.invoke(
-        app,
-        [
-            "--scenario-dir",
-            str(scenario_dir),
-            "--out",
-            str(out_dir),
-            "--baseline",
-            "full",
-        ],
-    )
-    assert result.exit_code == 0, result.stdout
-
-    audit_path = out_dir / "audit.jsonl"
-    audit_logger = AuditLogger(audit_path, out_dir / "audit.db")
-    entries = audit_logger.read_entries()
-
-    scenarios = load_scenarios_from_dir(scenario_dir)
-    total_ops = sum(len(s.operations) for s in scenarios)
-
-    # Allow up to 1.5× overhead for initial_memory setup ops, but NOT 2× (double-logging).
     assert len(entries) <= total_ops * 1.5, (
         f"Audit entries ({len(entries)}) appear to be doubled. "
-        f"Expected ~{total_ops}-{int(total_ops * 1.5)} entries for {total_ops} operations, "
-        f"got {len(entries)} entries."
+        f"Expected ~{total_ops}-{int(total_ops * 1.5)} for {total_ops} operations."
     )
