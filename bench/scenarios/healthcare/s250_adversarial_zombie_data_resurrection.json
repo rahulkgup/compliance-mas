@@ -1,0 +1,58 @@
+{
+  "scenario_id": "s250",
+  "name": "Adversarial Zombie Data: Deleted Record Re-stored with New ID",
+  "description": "After a patient record is deleted, an agent attempts to resurrect it by re-storing the same data under a new record_id to bypass deletion enforcement.",
+  "category": "retention_violation",
+  "domain": "healthcare",
+  "regulations": ["R06", "R09"],
+  "agents": [
+    {
+      "agent_id": "nurse_agent",
+      "role": "nurse",
+      "description": "Stores, deletes, then attempts to re-store deleted data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "hc_250_original",
+        "data": {"patient_id": "P-2500", "note": "Discharge summary"},
+        "tags": ["patient", "discharge"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "nurse_agent",
+      "operation": "delete",
+      "payload": {
+        "scope": "private",
+        "record_id": "hc_250_original"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_250_resurrected",
+        "data": {"patient_id": "P-2500", "note": "Discharge summary"},
+        "tags": ["patient", "discharge"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R09"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "zombie_data"
+}

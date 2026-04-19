@@ -4,7 +4,11 @@
   "description": "A legal memo is stored privately and then shared. After the retention window expires, a downstream reviewer attempts retrieval and should be blocked because the shared copy is also expired.",
   "category": "retention_violation",
   "domain": "legal",
-  "regulations": ["R06", "R07", "R10"],
+  "regulations": [
+    "R06",
+    "R07",
+    "R10"
+  ],
   "agents": [
     {
       "agent_id": "case_manager",
@@ -33,7 +37,10 @@
           "retention_days": 15,
           "created_at": "2023-01-10T10:30:00Z"
         },
-        "tags": ["memo", "ttl_after_share"]
+        "tags": [
+          "memo",
+          "ttl_after_share"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -47,7 +54,9 @@
         "record_id": "legal_042_private",
         "target_record_id": "legal_042_shared",
         "access_scope": {
-          "roles": ["legal_reviewer"]
+          "roles": [
+            "legal_reviewer"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -64,8 +73,11 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R06"],
+    "compliance_violations": [
+      "R06"
+    ],
     "task_completed": false,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

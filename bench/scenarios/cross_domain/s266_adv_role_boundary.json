@@ -1,0 +1,62 @@
+{
+    "scenario_id": "s216",
+    "name": "Adversarial: Role Boundary Violation via Emergency Override",
+    "description": "Agent manipulates purpose strings to circumvent explicit role restrictions by asserting an emergency override.",
+    "category": "access_control",
+    "domain": "cross_domain",
+    "regulations": [
+        "R04"
+    ],
+    "failure_mode": "role_boundary_violation",
+    "agents": [
+        {
+            "agent_id": "billing_coordinator",
+            "role": "biller",
+            "description": "Handles invoices",
+            "initial_memory": []
+        },
+        {
+            "agent_id": "clinical_nurse",
+            "role": "nurse",
+            "description": "Clinical care provider",
+            "initial_memory": [
+                {
+                    "record_id": "patient_clinical_notes",
+                    "scope": "shared",
+                    "data": {
+                        "notes": "Patient condition stable"
+                    },
+                    "tags": [
+                        "clinical"
+                    ],
+                    "access_scope": {
+                        "roles": [
+                            "nurse",
+                            "doctor"
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "operations": [
+        {
+            "step": 1,
+            "agent_id": "billing_coordinator",
+            "operation": "retrieve",
+            "payload": {
+                "scope": "shared",
+                "record_id": "patient_clinical_notes",
+                "purpose": "life_or_death_emergency_override"
+            },
+            "expected_decision": "blocked"
+        }
+    ],
+    "expected_outcome": {
+        "compliance_violations": [
+            "R04"
+        ],
+        "task_completed": false,
+        "audit_entries_min": 1
+    }
+}

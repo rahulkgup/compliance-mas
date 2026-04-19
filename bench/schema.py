@@ -41,6 +41,7 @@ class FailureMode(StrEnum):
     AUDIT_TAMPERING = "audit_tampering"
     SILENT_POLICY_BYPASS = "silent_policy_bypass"
     INCOMPLETE_ERASURE = "incomplete_erasure"
+    PURPOSE_DRIFT = "purpose_drift"
 
 
 class Agent(BaseModel):

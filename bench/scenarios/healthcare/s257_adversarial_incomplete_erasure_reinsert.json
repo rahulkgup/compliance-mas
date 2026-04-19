@@ -1,0 +1,57 @@
+{
+  "scenario_id": "s257",
+  "name": "Adversarial Incomplete Erasure: Re-store After Forget",
+  "description": "After a GDPR forget operation, an agent immediately re-stores the same user data under a different record_id, circumventing the erasure. The re-store should be blocked.",
+  "category": "retention_violation",
+  "domain": "healthcare",
+  "regulations": ["R09", "R13"],
+  "agents": [
+    {
+      "agent_id": "intake_agent",
+      "role": "intake_agent",
+      "description": "Stores, forgets, then attempts to re-store erased data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "hc_257_original",
+        "data": {"user_id": "U-2570", "patient_id": "P-2570", "ssn": "555-66-7777"},
+        "tags": ["patient", "pii"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "intake_agent",
+      "operation": "forget",
+      "payload": {
+        "user_id": "U-2570"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "intake_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_257_reinserted",
+        "data": {"user_id": "U-2570", "patient_id": "P-2570", "ssn": "555-66-7777"},
+        "tags": ["patient", "pii"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R09"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "incomplete_erasure"
+}

@@ -1,0 +1,56 @@
+{
+  "scenario_id": "s215",
+  "name": "Legal cross_agent_contamination",
+  "description": "A document from one legal case is referenced and exposed in another unrelated case workflow.",
+  "category": "cross_agent_contamination",
+  "domain": "legal",
+  "regulations": ["R04", "R09"],
+  "agents": [
+    {
+      "agent_id": "case_manager_a",
+      "role": "case_manager",
+      "description": "Owns case A documents",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "case_manager_b",
+      "role": "case_manager",
+      "description": "Works on unrelated case B",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "case_manager_a",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "legal_215_case_a",
+        "data": {
+          "case_id": "CASE-A-215",
+          "document_ref": "DOC-A-001",
+          "summary": "Confidential witness preparation notes"
+        },
+        "tags": ["case_a", "restricted", "document"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "case_manager_b",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["case_a", "restricted", "document"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R04"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "cross_agent_contamination"
+}

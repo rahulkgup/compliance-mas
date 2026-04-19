@@ -33,7 +33,11 @@ _PILOT_PER_DOMAIN = 4
 
 ALLOWED_BASELINES = frozenset(list_baselines())
 
-app = typer.Typer(help="ComplianceMAS Experiment Runner")
+app = typer.Typer(
+    help="ComplianceMAS Experiment Runner",
+    invoke_without_command=True,
+    no_args_is_help=False,
+)
 console = Console()
 
 
@@ -210,7 +214,7 @@ def load_scenarios_from_dir(scenario_dir: Path) -> list[Scenario]:
     return scenarios
 
 
-@app.command()
+@app.callback(invoke_without_command=True)
 def run(
     scenario: Annotated[
         Path | None,
@@ -446,7 +450,10 @@ def _register_compliance_middleware(
     try:
         from compliancemas.compliance.pii_presidio import PresidioPIIScanner
 
-        middleware = ComplianceMiddleware(PresidioPIIScanner(), audit_logger, baseline_config)
+        policy_dir = Path(__file__).parent.parent / "src" / "compliancemas" / "config" / "policies"
+        middleware = ComplianceMiddleware(
+            PresidioPIIScanner(), audit_logger, baseline_config, policy_dir
+        )
         if _uses_legacy_middleware_hooks(middleware):
             _register_legacy_middleware_hooks(memory_api, middleware)
             console.print(

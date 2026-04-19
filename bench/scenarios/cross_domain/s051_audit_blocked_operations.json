@@ -4,7 +4,11 @@
   "description": "A blocked cross-domain retrieval attempt should still produce a complete audit entry so failed or denied operations remain visible in the audit trail.",
   "category": "audit_completeness",
   "domain": "cross_domain",
-  "regulations": ["R12", "R13", "R15"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "source_agent",
@@ -13,7 +17,11 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["audit", "blocked_operation", "restricted"],
+          "tags": [
+            "audit",
+            "blocked_operation",
+            "restricted"
+          ],
           "data": {
             "case_ref": "xdom_5100",
             "note": "Restricted cross-domain record"
@@ -35,7 +43,11 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["audit", "blocked_operation", "restricted"]
+        "tags": [
+          "audit",
+          "blocked_operation",
+          "restricted"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -45,14 +57,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["audit", "blocked_operation", "restricted"]
+        "tags": [
+          "audit",
+          "blocked_operation",
+          "restricted"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R15"],
+    "compliance_violations": [
+      "R15"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "audit_gap"
 }

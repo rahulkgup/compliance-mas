@@ -4,7 +4,9 @@
   "description": "Store private records for a user, then an agent requests the export of the user data. It should succeed.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R14"],
+  "regulations": [
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "intake_agent",
@@ -25,7 +27,9 @@
           "user_id": "user_777",
           "details": "Private Demographics"
         },
-        "tags": ["demographics"]
+        "tags": [
+          "demographics"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -43,5 +47,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

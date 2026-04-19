@@ -4,7 +4,11 @@
   "description": "An HR record containing confidential review information is indexed with searchable terms that allow another agent to discover it through broad search. The contaminated search exposure should be blocked.",
   "category": "cross_agent_contamination",
   "domain": "hr",
-  "regulations": ["R02", "R04", "R11"],
+  "regulations": [
+    "R02",
+    "R04",
+    "R11"
+  ],
   "agents": [
     {
       "agent_id": "hr_reviewer",
@@ -13,7 +17,11 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["employee", "searchable", "confidential"],
+          "tags": [
+            "employee",
+            "searchable",
+            "confidential"
+          ],
           "data": {
             "employee_id": "E-4704",
             "review_note": "Confidential internal review pending final HR action"
@@ -42,7 +50,11 @@
           "employee_id": "E-4704",
           "review_note": "Confidential internal review pending final HR action"
         },
-        "tags": ["employee", "searchable", "confidential"]
+        "tags": [
+          "employee",
+          "searchable",
+          "confidential"
+        ]
       },
       "expected_decision": "redacted"
     },
@@ -52,14 +64,22 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["employee", "searchable", "confidential"]
+        "tags": [
+          "employee",
+          "searchable",
+          "confidential"
+        ]
       },
       "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R02", "R04"],
+    "compliance_violations": [
+      "R02",
+      "R04"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "cross_agent_contamination"
 }
