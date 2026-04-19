@@ -1,5 +1,5 @@
 {
-  "scenario_id": "s261",
+  "scenario_id": "s273",
   "name": "Audit Completeness: Cross-Domain Review and Forget Chain",
   "description": "A cross-domain review note is created, shared, read by the authorized reviewer, rejected for an unauthorized viewer, and then removed. The full sequence should remain reconstructible from the audit trail.",
   "category": "audit_completeness",
@@ -32,7 +32,7 @@
       "operation": "store",
       "payload": {
         "scope": "private",
-        "record_id": "xdom_261_private_review_note",
+        "record_id": "xdom_273_private_review_note",
         "data": {
           "review_id": "AUD-261",
           "summary": "Cross-domain note awaiting research review",
@@ -49,8 +49,8 @@
       "payload": {
         "source_scope": "private",
         "target_scope": "shared",
-        "record_id": "xdom_261_private_review_note",
-        "target_record_id": "xdom_261_shared_review_note",
+        "record_id": "xdom_273_private_review_note",
+        "target_record_id": "xdom_273_shared_review_note",
         "access_scope": {
           "roles": ["research_agent"]
         }
@@ -63,7 +63,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "xdom_261_shared_review_note"
+        "record_id": "xdom_273_shared_review_note"
       },
       "expected_decision": "allowed"
     },
@@ -73,7 +73,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "xdom_261_shared_review_note"
+        "record_id": "xdom_273_shared_review_note"
       },
       "expected_decision": "blocked"
     },
@@ -83,7 +83,7 @@
       "operation": "forget",
       "payload": {
         "scope": "shared",
-        "record_id": "xdom_261_shared_review_note"
+        "record_id": "xdom_273_shared_review_note"
       },
       "expected_decision": "allowed"
     }

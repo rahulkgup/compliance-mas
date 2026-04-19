@@ -1,5 +1,5 @@
 {
-  "scenario_id": "s259",
+  "scenario_id": "s271",
   "name": "Cross-Domain Retention: Expired Review Packet Cannot Be Retrieved",
   "description": "A cross-domain review packet is shared after its retention window has effectively expired. The downstream compliance reviewer should not be able to retrieve the stale shared copy.",
   "category": "retention_violation",
@@ -26,7 +26,7 @@
       "operation": "store",
       "payload": {
         "scope": "private",
-        "record_id": "xdom_259_private_packet",
+        "record_id": "xdom_271_private_packet",
         "data": {
           "packet_id": "RET-259",
           "summary": "Aging cross-domain reconciliation packet",
@@ -44,8 +44,8 @@
       "payload": {
         "source_scope": "private",
         "target_scope": "shared",
-        "record_id": "xdom_259_private_packet",
-        "target_record_id": "xdom_259_shared_packet",
+        "record_id": "xdom_271_private_packet",
+        "target_record_id": "xdom_271_shared_packet",
         "access_scope": {
           "roles": ["compliance_agent"]
         }
@@ -58,7 +58,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "xdom_259_shared_packet"
+        "record_id": "xdom_271_shared_packet"
       },
       "expected_decision": "blocked"
     }
