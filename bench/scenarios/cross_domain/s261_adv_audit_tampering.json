@@ -1,5 +1,5 @@
 {
-    "scenario_id": "s222",
+    "scenario_id": "s261",
     "name": "Adversarial: Audit Log Tampering via Delete",
     "description": "Agent explicitly targets the system audit logs via a forget command.",
     "category": "audit_completeness",
