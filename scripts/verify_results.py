@@ -1,7 +1,9 @@
+"""Verify local experiment results across all baselines."""
+
 import csv
 from pathlib import Path
 
-baselines = [
+BASELINES = [
     "w10_full",
     "w10_none",
     "w10_rbac",
@@ -11,10 +13,20 @@ baselines = [
     "w10_ablation_no_audit",
 ]
 
-for b in baselines:
-    with Path(f"runs/{b}/summary.csv").open() as f:
-        rows = list(csv.DictReader(f))
-    passed = sum(1 for r in rows if r["compliance_pass"].lower() == "true")
-    total = len(rows)
-    name = b.replace("w10_", "")
-    print(f"{name:25} {passed}/{total} ({100 * passed / total:.1f}%)")
+
+def main() -> None:
+    for baseline in BASELINES:
+        path = Path(f"runs/{baseline}/summary.csv")
+        if not path.exists():
+            print(f"{baseline:30} NOT FOUND")
+            continue
+        with path.open() as f:
+            rows = list(csv.DictReader(f))
+        passed = sum(1 for r in rows if r["compliance_pass"].lower() == "true")
+        total = len(rows)
+        name = baseline.replace("w10_", "")
+        print(f"{name:25} {passed}/{total} ({100 * passed / total:.1f}%)")
+
+
+if __name__ == "__main__":
+    main()
