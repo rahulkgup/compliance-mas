@@ -127,3 +127,39 @@ roles:
     can_write: []
     can_share: []
     can_delete: []
+  legal:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  legal_admin:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  auditor:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared

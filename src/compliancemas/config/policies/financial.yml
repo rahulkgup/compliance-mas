@@ -239,3 +239,39 @@ roles:
     can_write: []
     can_share: []
     can_delete: []
+  support:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  loan_manager:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  transaction_processor:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
