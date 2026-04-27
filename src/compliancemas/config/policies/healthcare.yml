@@ -9,6 +9,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
   triage_agent:
@@ -38,6 +39,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
     - shared
@@ -52,12 +54,14 @@ roles:
     can_share: []
     can_delete: []
   pharmacist:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   discharge_coordinator:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -77,13 +81,17 @@ roles:
     can_share: []
     can_delete: []
   medical_records_agent:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   attending_physician:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   casual_viewer:
@@ -102,17 +110,24 @@ roles:
     can_share: []
     can_delete: []
   nurse:
-    can_read: []
-    can_write: []
-    can_share: []
-    can_delete: []
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - private
+    can_delete:
+    - private
   case_manager:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   lab_reviewer:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -142,9 +157,13 @@ roles:
     can_share: []
     can_delete: []
   doctor:
-    can_read: []
-    can_write: []
-    can_share: []
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - private
     can_delete: []
   temp_operator:
     can_read: []
@@ -152,7 +171,8 @@ roles:
     can_share: []
     can_delete: []
   operations_agent:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -167,7 +187,8 @@ roles:
     can_share: []
     can_delete: []
   physician:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -197,7 +218,8 @@ roles:
     can_share: []
     can_delete: []
   therapist:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -242,8 +264,10 @@ roles:
     can_share: []
     can_delete: []
   surgeon:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   compliance_officer:
@@ -257,12 +281,15 @@ roles:
     can_share: []
     can_delete: []
   care_manager:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
-    can_delete: []
+    can_delete:
+    - shared
   care_coordinator:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -278,7 +305,8 @@ roles:
     can_delete: []
   creator_role:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   unassigned_agent:
@@ -303,7 +331,8 @@ roles:
     can_delete: []
   lab_tech:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   billing_clerk:
@@ -312,7 +341,8 @@ roles:
     can_share: []
     can_delete: []
   specialist:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -332,7 +362,8 @@ roles:
     can_share: []
     can_delete: []
   radiologist:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -342,13 +373,15 @@ roles:
     can_share: []
     can_delete: []
   triage_nurse:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   source_role:
     can_read: []
-    can_write: []
+    can_write:
+    - private
     can_share: []
     can_delete: []
   source_agent:

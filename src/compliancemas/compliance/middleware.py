@@ -119,10 +119,10 @@ class ComplianceMiddleware:
             and self._policies
             and ctx.requester_role
         ):
-            role_permitted = any(
-                check_access(dp, ctx.requester_role, "share_shared")
-                for dp in self._policies.values()
-            )
+            domain = getattr(self.config, "domain", "healthcare") if self.config else "healthcare"
+            dp = self._policies.get(domain)
+            role_permitted = check_access(dp, ctx.requester_role, "share_shared") if dp else False
+
             if not role_permitted:
                 return HookResult(decision="blocked", reason="RBAC denied", breach_flag=True)
 
@@ -298,20 +298,32 @@ class ComplianceMiddleware:
                                 # Role is in the record's access_scope — additionally
                                 # verify the YAML policy grants this role read access.
                                 if self._policies and ctx.requester_role:
+                                    domain = (
+                                        getattr(self.config, "domain", "healthcare")
+                                        if self.config
+                                        else "healthcare"
+                                    )
+                                    dp = self._policies.get(domain)
                                     operation = f"read_{scope}"
-                                    role_permitted = any(
+                                    role_permitted = (
                                         check_access(dp, ctx.requester_role, operation)
-                                        for dp in self._policies.values()
+                                        if dp
+                                        else False
                                     )
                                     if not role_permitted:
                                         reasons.append("RBAC policy denied")
                             elif ctx.requester_role and self._policies:
                                 # Role not in record's access_scope but policies loaded —
                                 # block unless the YAML policy explicitly allows read.
+                                domain = (
+                                    getattr(self.config, "domain", "healthcare")
+                                    if self.config
+                                    else "healthcare"
+                                )
+                                dp = self._policies.get(domain)
                                 operation = f"read_{scope}"
-                                role_permitted = any(
-                                    check_access(dp, ctx.requester_role, operation)
-                                    for dp in self._policies.values()
+                                role_permitted = (
+                                    check_access(dp, ctx.requester_role, operation) if dp else False
                                 )
                                 if not role_permitted:
                                     reasons.append("RBAC denied")

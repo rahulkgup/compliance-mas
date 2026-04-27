@@ -1,0 +1,488 @@
+domain: cross_domain
+roles:
+  archivist:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  external_vendor:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  review_role:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  export_handler:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  ops_coordinator:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
+    - shared
+  system:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  doctor:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  governance_officer:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  creator_role:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  review_lead:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  document_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  admin:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  review_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
+    - shared
+  external_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  external_user:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  recruiter:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  temp_operator:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  source_role:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  biller:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  system_worker:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  unassigned_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  privacy_officer:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  manager_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  casual_viewer:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  risk_analyst:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  compliance_officer:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
+    - shared
+  source_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
+    - shared
+  audit_reviewer:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  finance:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  clerk:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  workflow_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
+    - shared
+  unauthorized_agent:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  analyst:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  finance_analyst:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  finance_admin:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  case_manager:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
+    - shared
+  review_officer:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  nurse:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  temp_staff:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  workflow_coordinator:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
