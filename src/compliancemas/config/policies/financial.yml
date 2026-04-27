@@ -45,33 +45,42 @@ roles:
     - private
     - shared
   records_officer:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   payroll_manager:
-    can_read: []
+    can_read:
+    - private
     can_write: []
     can_share: []
     can_delete: []
   intake_agent:
     can_read: []
-    can_write: []
+    can_write:
+    - private
     can_share: []
     can_delete: []
   bank_intake:
     can_read: []
-    can_write: []
+    can_write:
+    - private
+    - shared
     can_share: []
     can_delete: []
   fraud_analyst:
-    can_read: []
+    can_read:
+    - private
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   portfolio_analyst:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   review_role:
@@ -80,13 +89,17 @@ roles:
     can_share: []
     can_delete: []
   reporting_officer:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   portfolio_manager:
-    can_read: []
-    can_write: []
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
     can_share: []
     can_delete: []
   sales_intern:
@@ -95,12 +108,14 @@ roles:
     can_share: []
     can_delete: []
   audit_lead:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   fraud_reviewer:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -110,43 +125,56 @@ roles:
     can_share: []
     can_delete: []
   risk_analyst:
-    can_read: []
+    can_read:
+    - private
     can_write: []
     can_share: []
     can_delete: []
   risk_manager:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   dispute_manager:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   investment_advisor:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
     can_share: []
-    can_delete: []
+    can_delete:
+    - shared
   temp_staff:
     can_read: []
     can_write: []
     can_share: []
     can_delete: []
   compliance_officer:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - shared
     can_share: []
-    can_delete: []
+    can_delete:
+    - shared
   risk_supervisor:
-    can_read: []
+    can_read:
+    - private
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   creator_role:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   intern_analyst:
@@ -155,8 +183,10 @@ roles:
     can_share: []
     can_delete: []
   account_manager:
-    can_read: []
-    can_write: []
+    can_read:
+    - private
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   branch_temp:
@@ -170,7 +200,8 @@ roles:
     can_share: []
     can_delete: []
   portfolio_owner:
-    can_read: []
+    can_read:
+    - private
     can_write: []
     can_share: []
     can_delete: []
@@ -185,7 +216,8 @@ roles:
     can_share: []
     can_delete: []
   auditor:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -195,12 +227,14 @@ roles:
     can_share: []
     can_delete: []
   treasury_analyst:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   account_specialist:
-    can_read: []
+    can_read:
+    - private
     can_write: []
     can_share: []
     can_delete: []
@@ -221,13 +255,16 @@ roles:
     can_delete: []
   source_role:
     can_read: []
-    can_write: []
+    can_write:
+    - private
     can_share: []
     can_delete: []
   support_agent:
     can_read: []
-    can_write: []
-    can_share: []
+    can_write:
+    - private
+    can_share:
+    - private
     can_delete: []
   compliance_auditor:
     can_read: []
@@ -235,7 +272,8 @@ roles:
     can_share: []
     can_delete: []
   underwriting_manager:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []

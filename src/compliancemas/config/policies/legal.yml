@@ -33,23 +33,32 @@ roles:
     - private
     - shared
   senior_counsel:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   attorney:
     can_read: []
-    can_write: []
-    can_share: []
+    can_write:
+    - private
+    can_share:
+    - private
     can_delete: []
   case_manager:
-    can_read: []
-    can_write: []
-    can_share: []
-    can_delete: []
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - private
+    can_delete:
+    - shared
   creator_role:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   external_user:
@@ -59,21 +68,25 @@ roles:
     can_delete: []
   legal_intake_agent:
     can_read: []
-    can_write: []
+    can_write:
+    - private
     can_share: []
     can_delete: []
   evidence_manager:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   compliance_counsel:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   paralegal:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -84,7 +97,9 @@ roles:
     can_delete: []
   lawyer:
     can_read: []
-    can_write: []
+    can_write:
+    - private
+    - shared
     can_share: []
     can_delete: []
   review_role:
@@ -94,7 +109,8 @@ roles:
     can_delete: []
   contract_manager:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   office_assistant:
@@ -103,7 +119,8 @@ roles:
     can_share: []
     can_delete: []
   legal_reviewer:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -124,7 +141,8 @@ roles:
     can_delete: []
   source_role:
     can_read: []
-    can_write: []
+    can_write:
+    - private
     can_share: []
     can_delete: []
   legal:

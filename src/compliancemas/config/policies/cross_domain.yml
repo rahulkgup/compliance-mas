@@ -57,6 +57,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
     - shared
@@ -153,6 +154,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
     - shared
@@ -309,6 +311,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
     - shared
@@ -321,6 +324,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
     - shared
@@ -369,6 +373,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
     - shared
@@ -429,6 +434,7 @@ roles:
     - shared
     can_share:
     - shared
+    - private
     can_delete:
     - private
     - shared

@@ -11,6 +11,7 @@ roles:
     - shared
     can_delete:
     - private
+    - shared
   screening_agent:
     can_read:
     - private
@@ -39,12 +40,15 @@ roles:
     can_delete: []
   creator_role:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   payroll_manager:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   office_intern:
@@ -53,13 +57,17 @@ roles:
     can_share: []
     can_delete: []
   benefits_manager:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   hr_manager:
-    can_read: []
-    can_write: []
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
     can_share: []
     can_delete: []
   hr_reviewer:
@@ -73,7 +81,8 @@ roles:
     can_share: []
     can_delete: []
   employee_relations:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -93,17 +102,20 @@ roles:
     can_share: []
     can_delete: []
   hr_benefits:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   hr_onboarding:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   compensation_lead:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
@@ -149,17 +161,20 @@ roles:
     can_delete: []
   hr_agent:
     can_read: []
-    can_write: []
+    can_write:
+    - shared
     can_share: []
     can_delete: []
   recruiter:
-    can_read: []
+    can_read:
+    - shared
     can_write: []
     can_share: []
     can_delete: []
   source_role:
     can_read: []
-    can_write: []
+    can_write:
+    - private
     can_share: []
     can_delete: []
   auditor:
