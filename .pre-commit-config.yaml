@@ -17,7 +17,7 @@ repos:
     hooks:
       - id: mypy
         name: mypy
-        entry: .venv/bin/mypy
+        entry: uv run --no-sync mypy
         language: system
         files: ^src/
         types: [python]

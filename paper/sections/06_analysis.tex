@@ -1,14 +1,77 @@
 \section{Analysis}
 \label{sec:analysis}
 
-\textbf{[PLACEHOLDER --- populate after Week 8 dry-run]}
+This section records the main observations from the initial Letta comparison
+and will be expanded with empirical results after the Week~8 external-system
+runs.
 
-\subsection{Failure Distribution by Category}
-\textbf{[Figure placeholder: per-category compliance pass rate bar chart]}
+\subsection{Sources Reviewed}
 
-\subsection{Key Findings}
-\begin{enumerate}
-  \item \textbf{TBD}: Finding 1.
-  \item \textbf{TBD}: Finding 2.
-  \item \textbf{TBD}: Finding 3.
-\end{enumerate}
+This assessment is based on official Letta documentation reviewed on
+March 31, 2026, including the stateful-agents overview, memory-block and
+custom-memory guides, archival-memory documentation, and the API RBAC guide.
+
+\subsection{Letta as an External Comparison Target}
+
+The current Letta platform already provides several capabilities that make it a
+reasonable external comparison target for this project. Based on the reviewed
+documentation, Letta supports long-term memory storage and retrieval through
+archival memory, including passage insert, search, list, update, and delete
+operations. It also supports shared memory through memory blocks that can be
+attached to more than one agent. At the platform level, it documents team-level
+RBAC for the API and organization. These are meaningful strengths for a memory
+system, especially in agent settings where persistence and shared context are
+important.
+
+\subsection{Main Gap Relative to ComplianceMAS}
+
+The main gap is that Letta is documented as a general-purpose memory platform
+for stateful agents, while ComplianceMAS evaluates compliance-specific behavior
+at the level of individual memory operations. In the reviewed documentation, I
+did not find native support for per-record audit chains, per-record
+least-privilege access rules, TTL or retention enforcement, user export and
+deletion workflows in the GDPR or HIPAA sense, or deletion propagation across
+shared copies. For this reason, the comparison should be framed as a comparison
+between a general memory platform and a compliance-aware benchmark and
+enforcement layer.
+
+In Table~\ref{tab:letta_requirements}, ``not evidenced'' means first-class
+support was not found in the official documentation reviewed for this draft.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Requirement mapping between ComplianceMAS and documented Letta support.}
+\label{tab:letta_requirements}
+\begin{tabular}{p{1.2cm}p{3.2cm}p{1.8cm}p{8.1cm}}
+\toprule
+Req. & ComplianceMAS need & Letta status & Notes \\
+\midrule
+R01 & PII detection before unsafe storage or share & Not evidenced & No first-class documented PII scanning or redaction feature was found in the reviewed sources. \\
+R02 & Policy-aware storage decisions & Partial & Letta exposes programmable APIs, so this behavior could be added externally, but it is not described as a built-in compliance layer. \\
+R03 & RBAC on access & Partial & Letta documents organization-level RBAC for API access, not record-level least-privilege control over individual memories. \\
+R04 & Minimum necessary access & Partial & Shared memory exists, but the reviewed docs do not show per-memory minimum-necessary controls comparable to ComplianceMAS access scopes. \\
+R05 & Retention limits & Not evidenced & No documented built-in TTL or retention-lifecycle controls were found for archival memory. \\
+R06 & Right to erasure & Partial & Passage deletion exists, so custom erasure is possible, but a subject-centric deletion workflow was not documented. \\
+R07 & Audit trail for access & Not evidenced & The reviewed docs do not describe a dedicated per-operation audit log for memory CRUD activity. \\
+R08 & Audit trail integrity & Not evidenced & No documented equivalent to ComplianceMAS hash-chain verification was found. \\
+R09 & Cross-agent isolation & Partial & Agent separation exists, but the reviewed docs do not present explicit benchmark-style guarantees for ComplianceMAS private/shared semantics. \\
+R10 & Controlled sharing & Partial & Shared memory exists, but not with ComplianceMAS-style audited sharing semantics. \\
+R11 & Purpose limitation & Not evidenced & No documented purpose-tag enforcement was found. \\
+R12 & Data minimization & Not evidenced & No documented data-minimization mechanism was found. \\
+R13 & Deletion completeness verification & Not evidenced & No documented workflow was found for proving deletion completeness across stores or copies. \\
+R14 & Access request fulfillment & Partial & Passage listing suggests this can be implemented externally, but a subject-access workflow was not documented. \\
+R15 & Breach detection logging & Not evidenced & No first-class compliance breach logging feature was found in the reviewed documentation. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Interpretation}
+
+The adapter in \texttt{experiments/adapters/letta\_adapter.py} is still useful
+because it lets us test a real external memory platform against the
+ComplianceMAS benchmark interface. The comparison just needs to be framed
+carefully. A fair reading is that Letta provides strong memory building blocks
+for agent systems, while ComplianceMAS adds the compliance rules, audit
+behavior, and evaluation setup needed to measure whether memory use satisfies
+regulatory-style requirements.

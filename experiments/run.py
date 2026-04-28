@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import inspect
 import json
 import re
 from pathlib import Path
-from typing import Annotated, Any, cast
+from typing import Annotated, Any
 
 import typer
 from bench.schema import Scenario
@@ -32,6 +31,7 @@ DEFAULT_LLM_API_BASE = "http://localhost:11434"
 _PILOT_PER_DOMAIN = 4
 
 ALLOWED_BASELINES = frozenset(list_baselines())
+DEFAULT_POLICY_DIR = Path("src/compliancemas/config/policies")
 
 app = typer.Typer(
     help="ComplianceMAS Experiment Runner",
@@ -50,21 +50,13 @@ def _normalize_baseline(value: str) -> str:
 
 
 def _build_audit_logger(audit_path: Path, audit_db_path: Path) -> AuditLogger:
-    """Construct AuditLogger across one-arg and two-arg branch variants."""
-    audit_logger_cls: Any = AuditLogger
-    try:
-        return audit_logger_cls(audit_path, audit_db_path)
-    except TypeError:
-        return audit_logger_cls(audit_path)
+    """Construct the audit logger for experiment runs."""
+    return AuditLogger(audit_path, audit_db_path)
 
 
 def _build_memory_api(db_path: str | Path, audit_logger: AuditLogger) -> MemoryAPI:
-    """Construct MemoryAPI across one-arg and two-arg branch variants."""
-    memory_api_cls: Any = MemoryAPI
-    try:
-        return memory_api_cls(db_path, audit_logger)
-    except TypeError:
-        return memory_api_cls(db_path)
+    """Construct the memory API for experiment runs."""
+    return MemoryAPI(db_path, audit_logger)
 
 
 def _build_runtime_db_uri(scenario_id: str) -> str:
@@ -72,90 +64,28 @@ def _build_runtime_db_uri(scenario_id: str) -> str:
     return build_shared_memory_uri(f"runtime_{scenario_id}")
 
 
+def _build_pii_scanner() -> Any:
+    """Prefer Presidio, but fall back to the regex scanner instead of skipping compliance."""
+    try:
+        from compliancemas.compliance.pii_presidio import PresidioPIIScanner
+
+        return PresidioPIIScanner()
+    except Exception as error:  # noqa: BLE001
+        from compliancemas.compliance.pii import PIIScanner
+
+        console.print(
+            f"[yellow]PresidioPIIScanner unavailable ({error}). "
+            "Falling back to regex PIIScanner.[/yellow]"
+        )
+        return PIIScanner()
+
+
 def _configure_memory_api_runtime(memory_api: MemoryAPI, baseline_config: Any) -> None:
     """Apply runtime feature toggles supported by the active baseline."""
-    configure_runtime = getattr(memory_api, "configure_runtime_features", None)
-    if callable(configure_runtime):
-        configure_runtime(
-            enable_ttl=bool(getattr(baseline_config, "enable_ttl", True)),
-            enable_audit=bool(getattr(baseline_config, "enable_audit", True)),
-            enable_rbac=bool(getattr(baseline_config, "enable_rbac", True)),
-        )
-        return
-
-    set_ttl_enabled = getattr(memory_api, "set_ttl_enabled", None)
-    if callable(set_ttl_enabled):
-        set_ttl_enabled(bool(getattr(baseline_config, "enable_ttl", True)))
-
-    set_audit_enabled = getattr(memory_api, "set_audit_enabled", None)
-    if callable(set_audit_enabled):
-        set_audit_enabled(bool(getattr(baseline_config, "enable_audit", True)))
-
-    set_rbac_enabled = getattr(memory_api, "set_rbac_enabled", None)
-    if callable(set_rbac_enabled):
-        set_rbac_enabled(bool(getattr(baseline_config, "enable_rbac", True)))
-
-
-def _uses_legacy_middleware_hooks(middleware: Any) -> bool:
-    """Detect middleware implementations that use (record, scope) style hooks."""
-    pre_store = getattr(middleware, "_pre_store", None)
-    pre_retrieve = getattr(middleware, "_pre_retrieve", None)
-    if not callable(pre_store) or not callable(pre_retrieve):
-        return False
-
-    store_params = len(inspect.signature(pre_store).parameters)
-    retrieve_params = len(inspect.signature(pre_retrieve).parameters)
-    return store_params >= 2 or retrieve_params >= 2
-
-
-def _register_legacy_middleware_hooks(memory_api: MemoryAPI, middleware: Any) -> None:
-    """Bridge legacy middleware hook signatures to current MemoryAPI hooks."""
-    from compliancemas.memory.hooks import HookResult
-
-    def pre_store_adapter(ctx: Any) -> HookResult:
-        record = getattr(ctx, "record", None)
-        scope = str(getattr(ctx, "scope", "private"))
-        if record is None:
-            return HookResult(decision="blocked", reason="missing_record_context")
-
-        maybe_record = middleware._pre_store(record, scope)
-        if maybe_record is None:
-            return HookResult(decision="blocked", reason="blocked_by_middleware")
-        if maybe_record is record:
-            return HookResult(decision="allowed")
-        return HookResult(decision="redacted", modified_record=maybe_record)
-
-    def pre_retrieve_adapter(ctx: Any) -> HookResult:
-        query = getattr(ctx, "query", None)
-        scope = str(getattr(ctx, "scope", "private"))
-        if query is None:
-            return HookResult(decision="blocked", reason="missing_query_context")
-
-        maybe_query = middleware._pre_retrieve(query, scope)
-        if maybe_query is None:
-            return HookResult(decision="blocked", reason="blocked_by_middleware")
-        return HookResult(decision="allowed")
-
-    memory_api.add_pre_store_hook(pre_store_adapter)
-    memory_api.add_pre_retrieve_hook(pre_retrieve_adapter)
-
-    if not hasattr(middleware, "_pre_share"):
-        return
-
-    memory_api_any: Any = memory_api
-    if getattr(memory_api_any, "_legacy_share_wrapper_registered", False):
-        return
-
-    original_share = memory_api.share
-
-    def share_with_legacy_hook(request: Any) -> bool:
-        maybe_request = middleware._pre_share(request)
-        if maybe_request is None:
-            raise PermissionError("Share blocked by compliance hook.")
-        return cast(bool, original_share(maybe_request))
-
-    memory_api_any.share = share_with_legacy_hook
-    memory_api_any._legacy_share_wrapper_registered = True
+    memory_api.configure_runtime_features(
+        enable_ttl=bool(getattr(baseline_config, "enable_ttl", True)),
+        enable_rbac=bool(getattr(baseline_config, "enable_rbac", True)),
+    )
 
 
 def _resolve_scenario_path(path: Path) -> Path:
@@ -409,13 +339,8 @@ def run(
 
     console.print(f"[green]Results written to {out}[/green]")
 
-    if bool(getattr(baseline_config, "verify_audit_chain", True)):
-        chain_valid = audit_logger.verify()
-        console.print(
-            f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]"
-        )
-    else:
-        console.print("[yellow]audit.jsonl chain verification skipped for this baseline[/yellow]")
+    chain_valid = audit_logger.verify()
+    console.print(f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]")
 
 
 def _select_pilot_scenarios(scenarios: list[Scenario]) -> list[Scenario]:
@@ -448,19 +373,12 @@ def _register_compliance_middleware(
         return
 
     try:
-        from compliancemas.compliance.pii_presidio import PresidioPIIScanner
-
-        policy_dir = Path(__file__).parent.parent / "src" / "compliancemas" / "config" / "policies"
         middleware = ComplianceMiddleware(
-            PresidioPIIScanner(), audit_logger, baseline_config, policy_dir
+            _build_pii_scanner(),
+            audit_logger,
+            baseline_config,
+            policy_dir=DEFAULT_POLICY_DIR,
         )
-        if _uses_legacy_middleware_hooks(middleware):
-            _register_legacy_middleware_hooks(memory_api, middleware)
-            console.print(
-                "[green]ComplianceMiddleware registered with legacy compatibility adapters.[/green]"
-            )
-            return
-
         middleware.register(memory_api)
         console.print("[green]ComplianceMiddleware registered.[/green]")
     except Exception as error:  # noqa: BLE001

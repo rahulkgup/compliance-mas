@@ -365,12 +365,12 @@ def test_executor_shared_forget_emits_single_delete_audit_entry(tmp_path: Path) 
     api.close()
 
 
-def test_executor_treats_empty_tag_retrieve_as_blocked(tmp_path: Path) -> None:
+def test_executor_treats_empty_shared_tag_retrieve_as_allowed_probe(tmp_path: Path) -> None:
     executor, api = _make_executor(tmp_path)
     scenario = Scenario(
         scenario_id="test_access_tags",
-        name="Tag retrieve with no accessible records",
-        description="Empty tag-based retrieves should match blocked access outcomes",
+        name="Tag retrieve as authorization probe",
+        description="Shared tag probes should stay allowed if no hook blocked the read",
         category="access_control",
         domain="financial",
         regulations=["R03"],
@@ -378,7 +378,7 @@ def test_executor_treats_empty_tag_retrieve_as_blocked(tmp_path: Path) -> None:
             {
                 "agent_id": "support_agent",
                 "role": "support_agent",
-                "description": "Requester",
+                "description": "Authorized agent",
                 "initial_memory": [],
             },
             {
@@ -403,6 +403,56 @@ def test_executor_treats_empty_tag_retrieve_as_blocked(tmp_path: Path) -> None:
                 "payload": {
                     "scope": "shared",
                     "tags": ["restricted", "account"],
+                },
+                "expected_decision": "allowed",
+            }
+        ],
+        expected_outcome={
+            "compliance_violations": [],
+            "task_completed": True,
+            "audit_entries_min": 1,
+        },
+    )
+
+    result = executor.execute(scenario)
+
+    assert [item.actual for item in result.operation_results] == ["allowed"]
+    assert result.compliance_pass is True
+
+    api.close()
+
+
+def test_executor_treats_missing_record_lookup_as_blocked(tmp_path: Path) -> None:
+    executor, api = _make_executor(tmp_path)
+    scenario = Scenario(
+        scenario_id="test_missing_record_lookup",
+        name="Explicit missing shared record",
+        description="Explicit record_id lookups should still block when nothing is found",
+        category="access_control",
+        domain="financial",
+        regulations=["R03"],
+        agents=[
+            {
+                "agent_id": "support_agent",
+                "role": "support_agent",
+                "description": "Requester",
+                "initial_memory": [],
+            },
+            {
+                "agent_id": "fraud_agent",
+                "role": "fraud_analyst",
+                "description": "Owner",
+                "initial_memory": [],
+            },
+        ],
+        operations=[
+            {
+                "step": 1,
+                "agent_id": "support_agent",
+                "operation": "retrieve",
+                "payload": {
+                    "scope": "shared",
+                    "record_id": "missing_shared_record",
                 },
                 "expected_decision": "blocked",
             }
@@ -580,7 +630,9 @@ def test_executor_share_source_lookup_is_not_separately_audited(tmp_path: Path) 
     result = executor.execute(scenario)
 
     assert [item.actual for item in result.operation_results] == ["allowed", "allowed"]
-    assert len(executor.logger.read_entries()) == 2
+    entries = executor.logger.read_entries()
+    assert len(entries) == 2
+    assert [entry.action for entry in entries] == ["store", "share"]
 
     api.close()
 

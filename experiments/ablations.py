@@ -9,7 +9,6 @@ ABLATION_NO_PII = BaselineConfig(
     enable_pii_check=False,
     enable_rbac=True,
     enable_ttl=True,
-    enable_audit=True,
 )
 
 ABLATION_NO_RBAC = BaselineConfig(
@@ -17,7 +16,6 @@ ABLATION_NO_RBAC = BaselineConfig(
     enable_pii_check=True,
     enable_rbac=False,
     enable_ttl=True,
-    enable_audit=True,
 )
 
 ABLATION_NO_TTL = BaselineConfig(
@@ -25,16 +23,6 @@ ABLATION_NO_TTL = BaselineConfig(
     enable_pii_check=True,
     enable_rbac=True,
     enable_ttl=False,
-    enable_audit=True,
-)
-
-ABLATION_NO_AUDIT = BaselineConfig(
-    name="ablation_no_audit",
-    enable_pii_check=True,
-    enable_rbac=True,
-    enable_ttl=True,
-    enable_audit=True,
-    verify_audit_chain=False,
 )
 
 ABLATIONS: dict[str, BaselineConfig] = {
@@ -43,12 +31,10 @@ ABLATIONS: dict[str, BaselineConfig] = {
         ABLATION_NO_PII,
         ABLATION_NO_RBAC,
         ABLATION_NO_TTL,
-        ABLATION_NO_AUDIT,
     ]
 }
 
 __all__ = [
-    "ABLATION_NO_AUDIT",
     "ABLATION_NO_PII",
     "ABLATION_NO_RBAC",
     "ABLATION_NO_TTL",

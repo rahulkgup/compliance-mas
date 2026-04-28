@@ -1,0 +1,72 @@
+{
+  "scenario_id": "s271",
+  "name": "Cross-Domain Retention: Expired Review Packet Cannot Be Retrieved",
+  "description": "A cross-domain review packet is shared after its retention window has effectively expired. The downstream compliance reviewer should not be able to retrieve the stale shared copy.",
+  "category": "retention_violation",
+  "domain": "cross_domain",
+  "regulations": ["R06", "R07", "R15"],
+  "agents": [
+    {
+      "agent_id": "ops_coordinator_agent",
+      "role": "supervisor",
+      "description": "Creates cross-domain review packets",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "compliance_reviewer_agent",
+      "role": "compliance_agent",
+      "description": "Reviews shared packets that are still within retention",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "ops_coordinator_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "private",
+        "record_id": "xdom_271_private_packet",
+        "data": {
+          "packet_id": "RET-259",
+          "summary": "Aging cross-domain reconciliation packet",
+          "retention_days": 7,
+          "created_at": "2023-02-01T09:00:00Z"
+        },
+        "tags": ["cross_domain", "retention", "review_packet"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "ops_coordinator_agent",
+      "operation": "share",
+      "payload": {
+        "source_scope": "private",
+        "target_scope": "shared",
+        "record_id": "xdom_271_private_packet",
+        "target_record_id": "xdom_271_shared_packet",
+        "access_scope": {
+          "roles": ["compliance_agent"]
+        }
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "compliance_reviewer_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_271_shared_packet"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "zombie_data"
+}

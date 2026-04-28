@@ -5,7 +5,9 @@ import pytest
 from compliancemas.audit.logger import AuditLogger
 from compliancemas.compliance.middleware import ComplianceMiddleware
 from compliancemas.compliance.pii import PIIScanner
+from compliancemas.db.connection import build_shared_memory_uri
 from compliancemas.memory.api import MemoryAPI
+from compliancemas.memory.hooks import OperationContext
 from compliancemas.memory.models import MemoryQuery, MemoryRecord
 
 
@@ -320,6 +322,7 @@ class TestComplianceMiddleware:
         mw = ComplianceMiddleware(pii_scanner, audit_logger, policy_dir=policy_dir)
         assert "healthcare" in mw._policies
         assert "physician_agent" in mw._policies["healthcare"]
+        assert "retention" not in mw._policies
 
     def test_middleware_blocks_role_not_in_yaml_policy(self, pii_scanner, audit_logger, memory_api):
         """A role absent from all YAML policies is blocked on shared retrieve."""
@@ -485,3 +488,29 @@ class TestComplianceMiddleware:
 
         assert result == "dm_r3"
         assert any("data_minimization_warning" in msg for msg in caplog.messages)
+
+    def test_pre_retrieve_uses_shared_memory_uri_connections(self, tmp_path, pii_scanner):
+        """Named in-memory SQLite URIs should stay readable inside middleware hooks."""
+        audit_logger = AuditLogger(tmp_path / "audit.jsonl", tmp_path / "audit.db")
+        memory_api = MemoryAPI(build_shared_memory_uri("middleware_pre_retrieve"), audit_logger)
+        middleware = ComplianceMiddleware(pii_scanner, audit_logger)
+        middleware.register(memory_api)
+
+        record = MemoryRecord(
+            record_id="shared_uri_r1",
+            agent_id="owner",
+            payload={"data": "visible"},
+        )
+        memory_api.store(record, scope="private")
+
+        result = middleware._pre_retrieve(
+            OperationContext(
+                operation="retrieve",
+                agent_id="owner",
+                scope="private",
+                query=MemoryQuery(agent_id="owner", record_id="shared_uri_r1"),
+            )
+        )
+
+        assert result.decision == "allowed"
+        memory_api.close()

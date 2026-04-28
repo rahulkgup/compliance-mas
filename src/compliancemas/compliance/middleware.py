@@ -60,6 +60,8 @@ class ComplianceMiddleware:
         self._policies: dict[str, dict[str, RBACPolicy]] = {}
         if policy_dir is not None:
             for yml_file in sorted(policy_dir.glob("*.yml")):
+                if yml_file.stem == "retention":
+                    continue
                 domain = yml_file.stem
                 try:
                     self._policies[domain] = load_policy(yml_file)
