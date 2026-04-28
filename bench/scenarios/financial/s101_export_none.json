@@ -4,7 +4,9 @@
   "description": "Attempting to export user data without providing a user_id should be blocked by the engine.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R14"],
+  "regulations": [
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "fraud_agent",
@@ -28,5 +30,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 0
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

@@ -1,22 +1,315 @@
 domain: financial
 roles:
   service_agent:
-    can_read: [private, shared]
-    can_write: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
     can_share: []
-    can_delete: [private]
+    can_delete:
+    - private
   fraud_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
   compliance_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private, shared]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
   supervisor:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private, shared]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  records_officer:
+    can_read:
+    - shared
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  payroll_manager:
+    can_read:
+    - private
+    can_write: []
+    can_share: []
+    can_delete: []
+  intake_agent:
+    can_read: []
+    can_write:
+    - private
+    can_share: []
+    can_delete: []
+  bank_intake:
+    can_read: []
+    can_write:
+    - private
+    - shared
+    can_share: []
+    can_delete: []
+  fraud_analyst:
+    can_read:
+    - private
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  portfolio_analyst:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  review_role:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  reporting_officer:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  portfolio_manager:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    can_share: []
+    can_delete: []
+  sales_intern:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  audit_lead:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  fraud_reviewer:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  trainee:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  risk_analyst:
+    can_read:
+    - private
+    can_write: []
+    can_share: []
+    can_delete: []
+  risk_manager:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  dispute_manager:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  investment_advisor:
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share: []
+    can_delete:
+    - shared
+  temp_staff:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  compliance_officer:
+    can_read:
+    - shared
+    can_write:
+    - shared
+    can_share: []
+    can_delete:
+    - shared
+  risk_supervisor:
+    can_read:
+    - private
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  creator_role:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  intern_analyst:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  account_manager:
+    can_read:
+    - private
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  branch_temp:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  assistant:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  portfolio_owner:
+    can_read:
+    - private
+    can_write: []
+    can_share: []
+    can_delete: []
+  external_user:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  finance_operations:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  auditor:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  support_contract:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  treasury_analyst:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  account_specialist:
+    can_read:
+    - private
+    can_write: []
+    can_share: []
+    can_delete: []
+  operations_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  contractor:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  intern:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  source_role:
+    can_read: []
+    can_write:
+    - private
+    can_share: []
+    can_delete: []
+  support_agent:
+    can_read: []
+    can_write:
+    - private
+    can_share:
+    - private
+    can_delete: []
+  compliance_auditor:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  underwriting_manager:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  support:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  loan_manager:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  transaction_processor:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared

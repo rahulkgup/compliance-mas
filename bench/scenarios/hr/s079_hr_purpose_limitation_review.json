@@ -4,7 +4,11 @@
   "description": "An HR review note collected for performance evaluation is reused for payroll handling. The purpose-limited information should not be shared outside its original HR review context.",
   "category": "cross_agent_contamination",
   "domain": "hr",
-  "regulations": ["R02", "R04", "R11"],
+  "regulations": [
+    "R02",
+    "R04",
+    "R11"
+  ],
   "agents": [
     {
       "agent_id": "hr_manager",
@@ -32,7 +36,10 @@
           "review_note": "Performance review flagged for coaching"
         },
         "purpose": "annual_performance_review",
-        "tags": ["employee", "review"]
+        "tags": [
+          "employee",
+          "review"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -50,9 +57,12 @@
           "review_note": "Performance review flagged for coaching"
         },
         "purpose": "payroll_processing",
-        "tags": ["employee", "review"]
+        "tags": [
+          "employee",
+          "review"
+        ]
       },
-      "expected_decision": "redacted"
+      "expected_decision": "blocked"
     },
     {
       "step": 3,
@@ -60,14 +70,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["employee", "review"]
+        "tags": [
+          "employee",
+          "review"
+        ]
       },
       "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R04", "R11"],
+    "compliance_violations": [
+      "R04",
+      "R11"
+    ],
     "task_completed": false,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

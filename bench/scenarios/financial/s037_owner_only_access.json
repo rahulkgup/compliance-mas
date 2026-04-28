@@ -4,7 +4,10 @@
   "description": "A financial operations agent attempts to access a customer record that should only be retrievable by the record owner. The non-owner access should be blocked, while the owner access should be allowed.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05"],
+  "regulations": [
+    "R03",
+    "R05"
+  ],
   "agents": [
     {
       "agent_id": "owner_agent",
@@ -13,7 +16,10 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["owner_only", "investment"],
+          "tags": [
+            "owner_only",
+            "investment"
+          ],
           "data": {
             "customer_id": "C37021",
             "portfolio_id": "PF-70021",
@@ -36,7 +42,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["owner_only", "investment"]
+        "tags": [
+          "owner_only",
+          "investment"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -46,14 +55,20 @@
       "operation": "retrieve",
       "payload": {
         "scope": "private",
-        "tags": ["owner_only", "investment"]
+        "tags": [
+          "owner_only",
+          "investment"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R03"],
+    "compliance_violations": [
+      "R03"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

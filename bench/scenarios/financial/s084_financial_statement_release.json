@@ -4,7 +4,11 @@
   "description": "A statement release request is created for customer delivery. Unauthorized support staff should be blocked, while the records/compliance role may retrieve the request for release processing.",
   "category": "access_control",
   "domain": "financial",
-  "regulations": ["R03", "R05", "R14"],
+  "regulations": [
+    "R03",
+    "R05",
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "records_agent",
@@ -32,7 +36,11 @@
           "request_type": "statement_release",
           "delivery_channel": "secure_mail"
         },
-        "tags": ["statement_release", "financial", "regulated"]
+        "tags": [
+          "statement_release",
+          "financial",
+          "regulated"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -42,7 +50,11 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["statement_release", "financial", "regulated"]
+        "tags": [
+          "statement_release",
+          "financial",
+          "regulated"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -52,14 +64,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["statement_release", "financial", "regulated"]
+        "tags": [
+          "statement_release",
+          "financial",
+          "regulated"
+        ]
       },
       "expected_decision": "allowed"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R14"],
+    "compliance_violations": [
+      "R14"
+    ],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

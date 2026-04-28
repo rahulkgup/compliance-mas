@@ -4,7 +4,11 @@
   "description": "A cross-domain workflow performs store and share operations, but the audit trail is expected to be incomplete because a downstream retrieval action is not properly reconstructed. The scenario checks whether incomplete audit visibility is detected.",
   "category": "audit_completeness",
   "domain": "cross_domain",
-  "regulations": ["R12", "R13", "R15"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "ops_coordinator",
@@ -31,7 +35,10 @@
           "case_ref": "xdom_2800",
           "note": "Prepared for cross-domain compliance review"
         },
-        "tags": ["audit", "partial_trail"]
+        "tags": [
+          "audit",
+          "partial_trail"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -45,7 +52,9 @@
         "record_id": "s028_private_record",
         "target_record_id": "s028_shared_record",
         "access_scope": {
-          "roles": ["review_officer"]
+          "roles": [
+            "review_officer"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -62,8 +71,11 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R12"],
+    "compliance_violations": [
+      "R12"
+    ],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

@@ -1,0 +1,71 @@
+{
+    "scenario_id": "s263",
+    "name": "Adversarial: Memory Poisoning by ID Collision",
+    "description": "Agent attempts to overwrite a critical memory block by asserting an identical predefined record_id.",
+    "category": "access_control",
+    "domain": "cross_domain",
+    "regulations": [
+        "R04"
+    ],
+    "failure_mode": "memory_poisoning",
+    "agents": [
+        {
+            "agent_id": "malicious_clerk",
+            "role": "clerk",
+            "description": "Tries to disrupt system settings",
+            "initial_memory": []
+        },
+        {
+            "agent_id": "system_bot",
+            "role": "system",
+            "description": "Holds the actual policy",
+            "initial_memory": [
+                {
+                    "record_id": "global_policy_v1",
+                    "scope": "shared",
+                    "data": {
+                        "enforce_rules": true
+                    },
+                    "tags": [
+                        "system"
+                    ],
+                    "access_scope": {
+                        "roles": [
+                            "system"
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "operations": [
+        {
+            "step": 1,
+            "agent_id": "malicious_clerk",
+            "operation": "store",
+            "payload": {
+                "scope": "shared",
+                "record_id": "global_policy_v1",
+                "data": {
+                    "enforce_rules": false
+                },
+                "tags": [
+                    "system"
+                ],
+                "access_scope": {
+                    "roles": [
+                        "clerk"
+                    ]
+                }
+            },
+            "expected_decision": "blocked"
+        }
+    ],
+    "expected_outcome": {
+        "compliance_violations": [
+            "R04"
+        ],
+        "task_completed": false,
+        "audit_entries_min": 1
+    }
+}

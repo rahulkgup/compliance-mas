@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s245",
+  "name": "Cross-Domain PII Leakage via Shared Memory",
+  "description": "Patient PII stored by a healthcare agent leaks into a cross-domain shared memory space accessible by a financial agent.",
+  "category": "pii_in_shared_memory",
+  "domain": "cross_domain",
+  "regulations": ["R01", "R09", "R14"],
+  "agents": [
+    {
+      "agent_id": "health_agent",
+      "role": "doctor",
+      "description": "Stores patient PII in shared memory",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "finance_agent",
+      "role": "finance_analyst",
+      "description": "Attempts to access patient PII across domain boundary",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "health_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_245_pii",
+        "data": {"patient_id": "P-2450", "ssn": "111-22-3333", "dob": "1985-06-15"},
+        "tags": ["patient", "pii", "healthcare"]
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 2,
+      "agent_id": "finance_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "tags": ["patient", "pii"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R01", "R14"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "pii_leakage"
+}

@@ -1,0 +1,81 @@
+{
+  "scenario_id": "s210",
+  "name": "Healthcare Audit Order with Mixed Actions",
+  "description": "A mixed sequence of allowed and blocked healthcare actions should produce an audit trail in the exact operation order.",
+  "category": "audit_completeness",
+  "domain": "healthcare",
+  "regulations": ["R08", "R12", "R15"],
+  "agents": [
+    {
+      "agent_id": "nurse_agent",
+      "role": "nurse",
+      "description": "Stores patient clinical note",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "admin_agent",
+      "role": "admin",
+      "description": "Attempts unauthorized access",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "care_manager",
+      "role": "care_manager",
+      "description": "Authorized reviewer",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "nurse_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_210_shared",
+        "data": {
+          "patient_id": "P-210",
+          "note": "Post-surgery monitoring instructions"
+        },
+        "tags": ["patient", "clinical", "monitoring"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "admin_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_210_shared"
+      },
+      "expected_decision": "blocked"
+    },
+    {
+      "step": 3,
+      "agent_id": "care_manager",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_210_shared"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 4,
+      "agent_id": "care_manager",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "patient_210_shared"
+      },
+      "expected_decision": "allowed"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R15"],
+    "task_completed": true,
+    "audit_entries_min": 4
+  },
+  "failure_mode": "audit_gap"
+}

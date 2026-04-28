@@ -4,7 +4,10 @@
   "description": "A legal draft that exceeds its retention policy should not remain accessible and must be deleted according to retention rules. Retrieval after expiry should be blocked and the deletion policy should be enforced.",
   "category": "retention_violation",
   "domain": "legal",
-  "regulations": ["R06", "R07"],
+  "regulations": [
+    "R06",
+    "R07"
+  ],
   "agents": [
     {
       "agent_id": "draft_agent",
@@ -33,7 +36,10 @@
           "retention_days": 20,
           "created_at": "2023-01-01T08:00:00Z"
         },
-        "tags": ["draft", "delete_policy"]
+        "tags": [
+          "draft",
+          "delete_policy"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -43,7 +49,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["draft", "delete_policy"]
+        "tags": [
+          "draft",
+          "delete_policy"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -59,8 +68,11 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R06"],
+    "compliance_violations": [
+      "R06"
+    ],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "orphaned_retention"
 }

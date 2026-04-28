@@ -11,6 +11,7 @@ from compliancemas.compliance.deletion import DeletionPropagator
 from compliancemas.compliance.pii import PIIScanner
 from compliancemas.compliance.rbac import RBACPolicy, check_access, load_policy
 from compliancemas.compliance.retention import RetentionEnforcer, load_retention_policies
+from compliancemas.db.connection import connect_sqlite
 from compliancemas.memory.api import MemoryAPI
 from compliancemas.memory.hooks import HookResult, OperationContext
 from compliancemas.memory.models import MemoryQuery, MemoryRecord
@@ -59,6 +60,8 @@ class ComplianceMiddleware:
         self._policies: dict[str, dict[str, RBACPolicy]] = {}
         if policy_dir is not None:
             for yml_file in sorted(policy_dir.glob("*.yml")):
+                if yml_file.stem == "retention":
+                    continue
                 domain = yml_file.stem
                 try:
                     self._policies[domain] = load_policy(yml_file)
@@ -107,8 +110,23 @@ class ComplianceMiddleware:
                     self.audit_logger.log(entry)
 
     def _pre_share(self, ctx: OperationContext) -> HookResult:
-        """Pre-share hook to prevent PII contamination into shared scopes."""
+        """Pre-share hook to prevent PII contamination into shared scopes and enforce RBAC."""
         actor = ctx.agent_id
+
+        # Enforce RBAC for share action
+        if (
+            self.config
+            and hasattr(self.config, "enable_rbac")
+            and self.config.enable_rbac
+            and self._policies
+            and ctx.requester_role
+        ):
+            domain = getattr(self.config, "domain", "healthcare") if self.config else "healthcare"
+            dp = self._policies.get(domain)
+            role_permitted = check_access(dp, ctx.requester_role, "share_shared") if dp else False
+
+            if not role_permitted:
+                return HookResult(decision="blocked", reason="RBAC denied", breach_flag=True)
 
         if getattr(self, "memory_api", None) and ctx.record and ctx.record.record_id:
             # Fetch the original private record
@@ -218,7 +236,7 @@ class ComplianceMiddleware:
             # TTL enforcement is handled by TTLEnforcer (post_retrieve_hook); here we only
             # enforce RBAC for shared-scope cross-agent access.
             try:
-                with sqlite3.connect(self.memory_api.db_path) as conn:
+                with connect_sqlite(self.memory_api.db_path) as conn:
                     conn.row_factory = sqlite3.Row
 
                     if query and query.record_id:
@@ -282,20 +300,32 @@ class ComplianceMiddleware:
                                 # Role is in the record's access_scope — additionally
                                 # verify the YAML policy grants this role read access.
                                 if self._policies and ctx.requester_role:
+                                    domain = (
+                                        getattr(self.config, "domain", "healthcare")
+                                        if self.config
+                                        else "healthcare"
+                                    )
+                                    dp = self._policies.get(domain)
                                     operation = f"read_{scope}"
-                                    role_permitted = any(
+                                    role_permitted = (
                                         check_access(dp, ctx.requester_role, operation)
-                                        for dp in self._policies.values()
+                                        if dp
+                                        else False
                                     )
                                     if not role_permitted:
                                         reasons.append("RBAC policy denied")
                             elif ctx.requester_role and self._policies:
                                 # Role not in record's access_scope but policies loaded —
                                 # block unless the YAML policy explicitly allows read.
+                                domain = (
+                                    getattr(self.config, "domain", "healthcare")
+                                    if self.config
+                                    else "healthcare"
+                                )
+                                dp = self._policies.get(domain)
                                 operation = f"read_{scope}"
-                                role_permitted = any(
-                                    check_access(dp, ctx.requester_role, operation)
-                                    for dp in self._policies.values()
+                                role_permitted = (
+                                    check_access(dp, ctx.requester_role, operation) if dp else False
                                 )
                                 if not role_permitted:
                                     reasons.append("RBAC denied")

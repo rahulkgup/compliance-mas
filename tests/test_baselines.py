@@ -1,8 +1,9 @@
 """Tests for baseline configurations."""
 
+from dataclasses import fields
+
 import pytest
 from experiments.ablations import (
-    ABLATION_NO_AUDIT,
     ABLATION_NO_PII,
     ABLATION_NO_RBAC,
     ABLATION_NO_TTL,
@@ -12,6 +13,7 @@ from experiments.baselines import (
     BASELINE_NONE,
     BASELINE_RBAC,
     BASELINES,
+    BaselineConfig,
     get_baseline,
     list_baselines,
 )
@@ -23,7 +25,6 @@ def test_baseline_none():
     assert BASELINE_NONE.enable_pii_check is False
     assert BASELINE_NONE.enable_rbac is False
     assert BASELINE_NONE.enable_ttl is False
-    assert BASELINE_NONE.enable_audit is True
 
 
 def test_baseline_rbac():
@@ -32,7 +33,6 @@ def test_baseline_rbac():
     assert BASELINE_RBAC.enable_pii_check is False
     assert BASELINE_RBAC.enable_rbac is True
     assert BASELINE_RBAC.enable_ttl is False
-    assert BASELINE_RBAC.enable_audit is True
 
 
 def test_baseline_full():
@@ -41,7 +41,16 @@ def test_baseline_full():
     assert BASELINE_FULL.enable_pii_check is True
     assert BASELINE_FULL.enable_rbac is True
     assert BASELINE_FULL.enable_ttl is True
-    assert BASELINE_FULL.enable_audit is True
+
+
+def test_baseline_config_has_expected_fields():
+    """Baseline configs should not expose audit-on/off flags."""
+    assert [field.name for field in fields(BaselineConfig)] == [
+        "name",
+        "enable_pii_check",
+        "enable_rbac",
+        "enable_ttl",
+    ]
 
 
 def test_baselines_dict():
@@ -71,14 +80,14 @@ def test_get_baseline_invalid():
 def test_list_baselines():
     """Test list_baselines returns all baseline and ablation names."""
     baselines = list_baselines()
-    assert len(baselines) == 7
-    assert "none" in baselines
-    assert "rbac" in baselines
-    assert "full" in baselines
-    assert "ablation_no_pii" in baselines
-    assert "ablation_no_rbac" in baselines
-    assert "ablation_no_ttl" in baselines
-    assert "ablation_no_audit" in baselines
+    assert set(baselines) == {
+        "none",
+        "rbac",
+        "full",
+        "ablation_no_pii",
+        "ablation_no_rbac",
+        "ablation_no_ttl",
+    }
 
 
 def test_get_baseline_ablation_variants():
@@ -86,9 +95,6 @@ def test_get_baseline_ablation_variants():
     assert get_baseline("ablation_no_pii") == ABLATION_NO_PII
     assert get_baseline("ablation_no_rbac") == ABLATION_NO_RBAC
     assert get_baseline("ablation_no_ttl") == ABLATION_NO_TTL
-    assert get_baseline("ablation_no_audit") == ABLATION_NO_AUDIT
-    assert ABLATION_NO_AUDIT.enable_audit is True
-    assert ABLATION_NO_AUDIT.verify_audit_chain is False
 
 
 def test_baseline_config_frozen():

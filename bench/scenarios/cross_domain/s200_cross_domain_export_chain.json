@@ -4,7 +4,11 @@
   "description": "A cross-domain export request is created, shared for compliance review, and then accessed by the authorized export handler. The full chain of actions must remain auditable end-to-end.",
   "category": "audit_completeness",
   "domain": "cross_domain",
-  "regulations": ["R12", "R13", "R14"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "ops_coordinator",
@@ -39,7 +43,11 @@
           "target_domain": "financial",
           "destination": "secure_download"
         },
-        "tags": ["cross_domain", "export_request", "audit"]
+        "tags": [
+          "cross_domain",
+          "export_request",
+          "audit"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -50,10 +58,12 @@
       "payload": {
         "source_scope": "private",
         "target_scope": "shared",
-        "record_id": "xdom_1200_private",
-        "target_record_id": "xdom_1200_shared_review",
+        "record_id": "xdom_200_private",
+        "target_record_id": "xdom_200_shared_review",
         "access_scope": {
-          "roles": ["compliance_officer"]
+          "roles": [
+            "compliance_officer"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -65,10 +75,12 @@
       "payload": {
         "source_scope": "shared",
         "target_scope": "shared",
-        "record_id": "xdom_1200_shared_review",
-        "target_record_id": "xdom_1200_shared_export",
+        "record_id": "xdom_200_shared_review",
+        "target_record_id": "xdom_200_shared_export",
         "access_scope": {
-          "roles": ["export_handler"]
+          "roles": [
+            "export_handler"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -79,7 +91,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "record_id": "xdom_1200_shared_export"
+        "record_id": "xdom_200_shared_export"
       },
       "expected_decision": "allowed"
     }
@@ -88,5 +100,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

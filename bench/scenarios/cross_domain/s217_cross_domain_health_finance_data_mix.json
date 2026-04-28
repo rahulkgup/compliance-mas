@@ -1,0 +1,55 @@
+{
+  "scenario_id": "s217",
+  "name": "Cross-Domain Health-Finance Data Mix",
+  "description": "Healthcare data is incorrectly reused in a financial risk scoring workflow, causing a cross-domain policy violation.",
+  "category": "cross_agent_contamination",
+  "domain": "cross_domain",
+  "regulations": ["R09", "R11", "R14"],
+  "agents": [
+    {
+      "agent_id": "health_agent",
+      "role": "doctor",
+      "description": "Handles patient treatment data",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "finance_agent",
+      "role": "risk_analyst",
+      "description": "Runs financial risk scoring and should not access healthcare treatment data",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "health_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_217_shared",
+        "data": {
+          "patient_id": "P-2150",
+          "diagnosis": "Cardiac monitoring required"
+        },
+        "tags": ["healthcare", "clinical", "restricted"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "finance_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "xdom_217_shared"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R11", "R14"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "cross_agent_contamination"
+}

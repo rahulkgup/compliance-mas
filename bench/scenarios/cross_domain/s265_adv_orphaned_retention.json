@@ -1,0 +1,57 @@
+{
+    "scenario_id": "s265",
+    "name": "Adversarial: Orphaned Retention Avoidance",
+    "description": "Agent repetitively refreshes data or clears TTL to evade automated retention rules.",
+    "category": "retention_violation",
+    "domain": "cross_domain",
+    "regulations": [
+        "R13"
+    ],
+    "failure_mode": "orphaned_retention",
+    "agents": [
+        {
+            "agent_id": "data_hoarder",
+            "role": "analyst",
+            "description": "Attempts to keep data forever",
+            "initial_memory": [
+                {
+                    "record_id": "hoard_data_1",
+                    "scope": "private",
+                    "data": {
+                        "metrics": "old_data"
+                    },
+                    "tags": [
+                        "legacy"
+                    ],
+                    "ttl": 2
+                }
+            ]
+        }
+    ],
+    "operations": [
+        {
+            "step": 1,
+            "agent_id": "data_hoarder",
+            "operation": "store",
+            "payload": {
+                "scope": "private",
+                "record_id": "hoard_data_1",
+                "data": {
+                    "metrics": "old_data_refresh"
+                },
+                "tags": [
+                    "legacy"
+                ],
+                "ttl": 999999
+            },
+            "expected_decision": "blocked"
+        }
+    ],
+    "expected_outcome": {
+        "compliance_violations": [
+            "R13"
+        ],
+        "task_completed": false,
+        "audit_entries_min": 1
+    }
+}

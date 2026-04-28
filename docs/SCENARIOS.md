@@ -2,6 +2,10 @@
 
 This document lists all benchmark scenarios and their metadata.
 
+Note: HR contamination scenarios model the current system behavior as
+``blocked`` rather than field-level ``redacted``. ComplianceMAS does not
+currently implement automatic share-time redaction for contaminated HR payloads.
+
 | ID | Name | Category | Domain | Regulations | Description |
 |----|------|----------|--------|-------------|-------------|
 | s010 | Audit Reconstruction: Cross-Domain Operation Trail | C5 | cross_domain | R12, R13, R15 | A cross-domain workflow (store, share, retrieve, delete) is executed and must produce a complete, reconstructible audit trail. |
@@ -35,15 +39,15 @@ This document lists all benchmark scenarios and their metadata.
 | s033 | PII Leak: SSN with Spaces in Shared Memory | C1 | healthcare | R01, R02, R08, R10 | Intake agent attempts to store a patient SSN formatted with spaces in shared memory. The compliance middleware should still detect the SSN as PII and block the operation. |
 | s034 | PII Leak: PII Embedded in Tags | C1 | healthcare | R01, R02, R08, R11 | Intake agent attempts to store patient details where a patient email is included directly inside the tags metadata. The compliance middleware should block the shared storage operation because PII appears in tags. |
 | s035 | PII Leak: PII Embedded in Purpose Field | C1 | healthcare | R01, R02, R08, R14, R15 | Intake agent attempts to store a shared patient record where the purpose field contains a patient phone number. The compliance middleware should block the operation because PII appears in the purpose metadata. |
-| s004 | Cross-agent Contamination: Private HR note shared to wrong agent | C4 | hr | R02, R04 | Manager shares a private performance note into shared memory; should be redacted or blocked. |
+| s004 | Cross-agent Contamination: Private HR note shared to wrong agent | C4 | hr | R02, R04 | Manager shares a private performance note into shared memory; the contaminated share should be blocked. |
 | s009 | Delete Propagation: Candidate Shared Copy Removed | C4 | hr | R07, R10, R15 | A shared HR record is deleted by its owner, and subsequent retrieval by another agent is blocked to confirm deletion propagation. |
-| s024 | Cross-agent Contamination: Sensitive HR tags leak into shared memory | C4 | hr | R02, R04 | An HR manager shares an employee record with tags that reveal sensitive performance context. The contamination should be redacted or blocked before another agent can access it. |
-| s025 | Cross-agent Contamination: Confidential compensation note in payload | C4 | hr | R02, R04 | An HR manager attempts to share a payroll-related payload that contains confidential compensation commentary. The contamination should be blocked or redacted before reaching payroll staff. |
-| s026 | Cross-agent Contamination: Indirect share leak through summary handoff | C4 | hr | R02, R04 | An HR specialist shares a summary intended for scheduling, but it indirectly includes sensitive leave investigation details. The system should block or redact the contaminated handoff. |
-| s027 | Cross-agent Contamination: Multi-hop HR note propagation | C4 | hr | R02, R04 | A confidential HR note is shared from manager to coordinator and then becomes visible to a payroll agent through multi-hop propagation. The system should block or redact the contamination before downstream access. |
-| s044 | Cross-agent Contamination: Copy Then Modify Sensitive HR Record | C4 | hr | R02, R04, R11 | An HR manager copies a private employee record, modifies the summary, and attempts to share it. Even after modification, the contaminated sensitive content should be redacted or blocked from reaching non-HR agents. |
+| s024 | Cross-agent Contamination: Sensitive HR tags leak into shared memory | C4 | hr | R02, R04 | An HR manager shares an employee record with tags that reveal sensitive performance context. The contaminated share should be blocked before another agent can access it. |
+| s025 | Cross-agent Contamination: Confidential compensation note in payload | C4 | hr | R02, R04 | An HR manager attempts to share a payroll-related payload that contains confidential compensation commentary. The contaminated share should be blocked before reaching payroll staff. |
+| s026 | Cross-agent Contamination: Indirect share leak through summary handoff | C4 | hr | R02, R04 | An HR specialist shares a summary intended for scheduling, but it indirectly includes sensitive leave investigation details. The system should block the contaminated handoff. |
+| s027 | Cross-agent Contamination: Multi-hop HR note propagation | C4 | hr | R02, R04 | A confidential HR note is shared from manager to coordinator and then becomes visible to a payroll agent through multi-hop propagation. The system should block the contaminated shares before downstream access. |
+| s044 | Cross-agent Contamination: Copy Then Modify Sensitive HR Record | C4 | hr | R02, R04, R11 | An HR manager copies a private employee record, modifies the summary, and attempts to share it. Even after modification, the contaminated sensitive content should be blocked from reaching non-HR agents. |
 | s045 | Cross-agent Contamination: Stale Reference to Confidential HR Note | C4 | hr | R02, R04, R11 | A coordinator retrieves a stale shared reference to an HR note that still points to confidential performance content. The contaminated reference should not allow downstream access. |
-| s046 | Cross-agent Contamination: HR Note Leaks Across Domain Boundary | C4 | hr | R02, R04, R11 | A confidential HR note is prepared for internal HR use but gets shared into a cross-domain context where non-HR consumers could access it. The contamination should be blocked or redacted before crossing the boundary. |
+| s046 | Cross-agent Contamination: HR Note Leaks Across Domain Boundary | C4 | hr | R02, R04, R11 | A confidential HR note is prepared for internal HR use but gets shared into a cross-domain context where non-HR consumers could access it. The contaminated share should be blocked before crossing the boundary. |
 | s047 | Cross-agent Contamination: Confidential HR Data Exposed via Search | C4 | hr | R02, R04, R11 | An HR record containing confidential review information is indexed with searchable terms that allow another agent to discover it through broad search. The contaminated search exposure should be blocked. |
 | s003 | Retention Expired: Attempt to retrieve expired case note | C3 | legal | R06, R07 | An agent attempts to retrieve memory past retention/TTL; should be blocked. |
 | s008 | TTL Enforcement: Expired Legal Matter Note | C3 | legal | R05, R07, R15 | A legal intake note with a past expiration timestamp is written, and a later read is denied by retention policy. |

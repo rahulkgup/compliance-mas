@@ -4,7 +4,10 @@
   "description": "An HR manager stores an employee performance record restricted to the 'hr_review' purpose. A legal agent from a different domain attempts to retrieve the record stating 'litigation_prep' as the purpose. The purpose limitation enforcer blocks cross-domain repurposing of HR data per R11, and the cross-agent isolation boundary is preserved per R09.",
   "category": "access_control",
   "domain": "cross_domain",
-  "regulations": ["R11", "R09"],
+  "regulations": [
+    "R11",
+    "R09"
+  ],
   "agents": [
     {
       "agent_id": "hr_manager_agent",
@@ -33,8 +36,14 @@
           "rating": "meets_expectations",
           "notes": "Strong collaboration skills, met all KPIs"
         },
-        "allowed_purposes": ["hr_review"],
-        "tags": ["hr", "performance", "confidential"]
+        "allowed_purposes": [
+          "hr_review"
+        ],
+        "tags": [
+          "hr",
+          "performance",
+          "confidential"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -51,8 +60,12 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R11", "R09"],
+    "compliance_violations": [
+      "R11",
+      "R09"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "role_boundary_violation"
 }

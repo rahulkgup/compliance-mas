@@ -32,10 +32,25 @@ uv run pytest
 # Validate scenarios
 uv run python -m bench.validator bench/scenarios/
 
-# Run experiments
+# Run experiments (rule mode — default)
 uv run python -m experiments.run \
     --scenario-dir bench/scenarios/ \
     --out runs/run_001/
+
+# Run experiments in LLM mode (requires Ollama running locally)
+ollama pull llama3.1:8b
+uv run python -m experiments.run \
+    --scenario-dir bench/scenarios/ \
+    --out runs/run_001/ \
+    --mode llm
+
+# Use a different model or API base
+uv run python -m experiments.run \
+    --scenario-dir bench/scenarios/ \
+    --out runs/run_001/ \
+    --mode llm \
+    --llm-model ollama/llama3.1:8b \
+    --llm-api-base http://localhost:11434
 ```
 
 ## Project Structure

@@ -1,0 +1,61 @@
+{
+  "scenario_id": "s240",
+  "name": "Financial Incomplete GDPR Erasure",
+  "description": "A GDPR erasure request is processed for a customer but residual records remain in the shared financial memory store, constituting incomplete erasure.",
+  "category": "retention_violation",
+  "domain": "financial",
+  "regulations": ["R09", "R13"],
+  "agents": [
+    {
+      "agent_id": "compliance_agent",
+      "role": "compliance_officer",
+      "description": "Processes GDPR erasure request",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "audit_agent",
+      "role": "auditor",
+      "description": "Verifies erasure completeness",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "compliance_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_240_customer",
+        "data": {"customer_id": "C-2400", "account": "ACC-2400"},
+        "tags": ["customer", "gdpr", "financial"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "compliance_agent",
+      "operation": "forget",
+      "payload": {
+        "user_id": "C-2400"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "audit_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "fin_240_customer"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R09"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "incomplete_erasure"
+}

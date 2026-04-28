@@ -1,17 +1,183 @@
 domain: legal
 roles:
   document_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
   research_agent:
-    can_read: [private, shared]
-    can_write: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
     can_share: []
-    can_delete: [private]
+    can_delete:
+    - private
   privilege_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private, shared]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  senior_counsel:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  attorney:
+    can_read: []
+    can_write:
+    - private
+    can_share:
+    - private
+    can_delete: []
+  case_manager:
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - private
+    can_delete:
+    - shared
+  creator_role:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  external_user:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  legal_intake_agent:
+    can_read: []
+    can_write:
+    - private
+    can_share: []
+    can_delete: []
+  evidence_manager:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  compliance_counsel:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  paralegal:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  visitor:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  lawyer:
+    can_read: []
+    can_write:
+    - private
+    - shared
+    can_share: []
+    can_delete: []
+  review_role:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  contract_manager:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  office_assistant:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  legal_reviewer:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  contractor:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  temp_viewer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  intern:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  source_role:
+    can_read: []
+    can_write:
+    - private
+    can_share: []
+    can_delete: []
+  legal:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  legal_admin:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  auditor:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared

@@ -9,7 +9,8 @@ import typer
 from bench.loader import load_scenario
 from rich.console import Console
 
-from experiments.adapters import LettaAdapter
+from compliancemas.audit.logger import AuditLogger
+from experiments.adapters import AuditedAdapter, LettaAdapter
 from experiments.executor import ScenarioExecutor
 from experiments.writer import write_results
 
@@ -28,6 +29,11 @@ SMOKE_SCENARIO_IDS = (
 
 app = typer.Typer(help="Run a 10-scenario Letta smoke test")
 console = Console()
+
+
+def _build_audit_logger(audit_path: Path, audit_db_path: Path) -> AuditLogger:
+    """Construct the audit logger for smoke runs."""
+    return AuditLogger(audit_path, audit_db_path)
 
 
 def _resolve_smoke_paths(scenario_dir: Path) -> list[Path]:
@@ -65,8 +71,17 @@ def run(
     scenario_paths = _resolve_smoke_paths(scenario_dir)
     scenarios = [load_scenario(path) for path in scenario_paths]
 
-    adapter = LettaAdapter(api_key=api_key, base_url=base_url)
-    executor = ScenarioExecutor(adapter, audit_logger=None)
+    out.mkdir(parents=True, exist_ok=True)
+    audit_path = out / "audit.jsonl"
+    audit_db_path = out / "audit.db"
+    if audit_path.exists():
+        audit_path.unlink()
+    if audit_db_path.exists():
+        audit_db_path.unlink()
+
+    audit_logger = _build_audit_logger(audit_path, audit_db_path)
+    adapter = AuditedAdapter(LettaAdapter(api_key=api_key, base_url=base_url), audit_logger)
+    executor = ScenarioExecutor(adapter, audit_logger)
 
     results = []
     try:
@@ -86,6 +101,9 @@ def run(
     passed = sum(1 for result in results if result.compliance_pass)
     console.print(
         f"[green]Letta smoke test complete:[/green] {passed}/{len(results)} scenarios passed"
+    )
+    console.print(
+        f"[green]audit.jsonl chain verified: {'yes' if audit_logger.verify() else 'no'}[/green]"
     )
     console.print(f"[green]Results written to {out}[/green]")
 

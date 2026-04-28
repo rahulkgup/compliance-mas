@@ -1,22 +1,391 @@
 domain: healthcare
 roles:
   intake_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
   triage_agent:
-    can_read: [private, shared]
-    can_write: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
     can_share: []
-    can_delete: [private]
+    can_delete:
+    - private
   scheduling_agent:
-    can_read: [private, shared]
-    can_write: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
     can_share: []
-    can_delete: [private]
+    can_delete:
+    - private
   physician_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private, shared]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    - private
+    can_delete:
+    - private
+    - shared
+  audit_reviewer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  biller:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  pharmacist:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  discharge_coordinator:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  review_role:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  document_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  trainee:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  medical_records_agent:
+    can_read:
+    - shared
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  attending_physician:
+    can_read:
+    - shared
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  casual_viewer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  temp_staff:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  archivist:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  nurse:
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - private
+    can_delete:
+    - private
+  case_manager:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  lab_reviewer:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  receptionist:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  export_handler:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  visitor:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  admin:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  privacy_officer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  doctor:
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - private
+    can_delete: []
+  temp_operator:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  operations_agent:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  review_lead:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  system:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  physician:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  system_worker:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  recruiter:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  volunteer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  workflow_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  finance_admin:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  therapist:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  ops_coordinator:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  governance_officer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  billing_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  review_officer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  workflow_coordinator:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  review_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  frontdesk_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  analyst:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  surgeon:
+    can_read:
+    - shared
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  compliance_officer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  clerk:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  care_manager:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete:
+    - shared
+  care_coordinator:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  external_vendor:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  billing_assistant:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  creator_role:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  unassigned_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  external_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  external_user:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  manager_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  lab_tech:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  billing_clerk:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  specialist:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  audit_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  unauthorized_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  admin_assistant:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  radiologist:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  intern:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  triage_nurse:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  source_role:
+    can_read: []
+    can_write:
+    - private
+    can_share: []
+    can_delete: []
+  source_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
