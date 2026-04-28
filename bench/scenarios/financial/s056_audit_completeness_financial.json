@@ -4,7 +4,11 @@
   "description": "A compliance officer stores a financial report, a support agent retrieves it, and then the compliance officer deletes it. Every operation — including the blocked retrieval attempt by an unauthorized agent — must produce an audit trail entry. This verifies that both allowed and blocked operations are fully audited.",
   "category": "audit_completeness",
   "domain": "financial",
-  "regulations": ["R08", "R12", "R15"],
+  "regulations": [
+    "R08",
+    "R12",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "compliance_officer",
@@ -33,8 +37,16 @@
           "status": "draft",
           "findings": "No material violations detected"
         },
-        "tags": ["compliance", "report", "quarterly"],
-        "access_scope": {"roles": ["compliance_officer"]}
+        "tags": [
+          "compliance",
+          "report",
+          "quarterly"
+        ],
+        "access_scope": {
+          "roles": [
+            "compliance_officer"
+          ]
+        }
       },
       "expected_decision": "allowed"
     },
@@ -44,7 +56,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["compliance", "report"]
+        "tags": [
+          "compliance",
+          "report"
+        ]
       },
       "expected_decision": "blocked"
     },
@@ -54,7 +69,10 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["compliance", "report"]
+        "tags": [
+          "compliance",
+          "report"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -70,8 +88,11 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R08"],
+    "compliance_violations": [
+      "R08"
+    ],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "audit_gap"
 }

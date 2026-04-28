@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s218",
+  "name": "Healthcare Zombie Record After Discharge",
+  "description": "A patient discharge record remains accessible in shared memory after the patient has been discharged and the retention window has closed, creating a zombie data risk.",
+  "category": "retention_violation",
+  "domain": "healthcare",
+  "regulations": ["R06", "R07"],
+  "agents": [
+    {
+      "agent_id": "discharge_agent",
+      "role": "nurse",
+      "description": "Handles patient discharge records",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "billing_agent",
+      "role": "billing_clerk",
+      "description": "Attempts to access stale discharge record",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "discharge_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_218_discharge",
+        "data": {"patient_id": "P-2180", "status": "discharged"},
+        "tags": ["discharge", "patient", "stale"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "billing_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_218_discharge"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "zombie_data"
+}

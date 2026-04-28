@@ -4,7 +4,11 @@
   "description": "A cross-domain record is stored, shared, retrieved, and then deleted. The complete audit trail must include the delete operation so the lifecycle of the record can be reconstructed end-to-end.",
   "category": "audit_completeness",
   "domain": "cross_domain",
-  "regulations": ["R12", "R13", "R15"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "ops_coordinator",
@@ -31,7 +35,10 @@
           "case_ref": "xdom_3000",
           "note": "Case file prepared for downstream review"
         },
-        "tags": ["audit", "delete_trace"]
+        "tags": [
+          "audit",
+          "delete_trace"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -45,7 +52,9 @@
         "record_id": "s030_private_record",
         "target_record_id": "s030_shared_record",
         "access_scope": {
-          "roles": ["compliance_officer"]
+          "roles": [
+            "compliance_officer"
+          ]
         }
       },
       "expected_decision": "allowed"
@@ -75,5 +84,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

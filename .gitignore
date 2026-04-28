@@ -54,3 +54,5 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/*.pdf
 paper/sections/*.aux
+
+.env

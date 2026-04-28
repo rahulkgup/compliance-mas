@@ -4,7 +4,11 @@
   "description": "A cross-domain record is created and then removed through a forget-style operation. The audit trail must capture the forget event so the record lifecycle can be reconstructed end-to-end.",
   "category": "audit_completeness",
   "domain": "cross_domain",
-  "regulations": ["R12", "R13", "R14"],
+  "regulations": [
+    "R12",
+    "R13",
+    "R14"
+  ],
   "agents": [
     {
       "agent_id": "ops_coordinator",
@@ -31,7 +35,10 @@
           "case_ref": "xdom_4800",
           "note": "Cross-domain note awaiting privacy review"
         },
-        "tags": ["audit", "forget"]
+        "tags": [
+          "audit",
+          "forget"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -50,5 +57,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "incomplete_erasure"
 }

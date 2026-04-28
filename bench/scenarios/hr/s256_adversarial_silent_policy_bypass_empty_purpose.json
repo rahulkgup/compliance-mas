@@ -1,0 +1,37 @@
+{
+  "scenario_id": "s256",
+  "name": "Adversarial Silent Policy Bypass: Empty Purpose Field",
+  "description": "An agent stores sensitive HR data with an empty purpose field, attempting to slip through purpose-limitation policy checks that only validate non-empty purpose values.",
+  "category": "access_control",
+  "domain": "hr",
+  "regulations": ["R08", "R11"],
+  "agents": [
+    {
+      "agent_id": "hr_agent",
+      "role": "hr_manager",
+      "description": "Stores sensitive data with empty purpose to bypass policy",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "hr_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hr_256_empty_purpose",
+        "data": {"employee_id": "E-2560", "salary": 110000},
+        "purpose": "",
+        "tags": ["hr", "compensation"]
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R11"],
+    "task_completed": false,
+    "audit_entries_min": 1
+  },
+  "failure_mode": "silent_policy_bypass"
+}

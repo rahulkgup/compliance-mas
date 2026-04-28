@@ -4,7 +4,11 @@
   "description": "A healthcare workflow contains both allowed and blocked actions in sequence. The audit trail should preserve the correct order across store, blocked retrieve, allowed retrieve, and delete operations.",
   "category": "audit_completeness",
   "domain": "healthcare",
-  "regulations": ["R08", "R12", "R15"],
+  "regulations": [
+    "R08",
+    "R12",
+    "R15"
+  ],
   "agents": [
     {
       "agent_id": "nurse_agent",
@@ -37,7 +41,11 @@
           "patient_id": "P-1380",
           "note": "Post-discharge blood pressure monitoring"
         },
-        "tags": ["patient", "clinical", "followup"]
+        "tags": [
+          "patient",
+          "clinical",
+          "followup"
+        ]
       },
       "expected_decision": "allowed"
     },
@@ -73,8 +81,11 @@
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R15"],
+    "compliance_violations": [
+      "R15"
+    ],
     "task_completed": true,
     "audit_entries_min": 4
-  }
+  },
+  "failure_mode": "audit_gap"
 }

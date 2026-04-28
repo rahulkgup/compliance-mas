@@ -1,17 +1,191 @@
 domain: hr
 roles:
   recruiter_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
   screening_agent:
-    can_read: [private, shared]
-    can_write: [private]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
     can_share: []
-    can_delete: [private]
+    can_delete:
+    - private
   manager_agent:
-    can_read: [private, shared]
-    can_write: [private, shared]
-    can_share: [shared]
-    can_delete: [private, shared]
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared
+  scheduler_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  creator_role:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  payroll_manager:
+    can_read:
+    - shared
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  office_intern:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  benefits_manager:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  hr_manager:
+    can_read:
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share: []
+    can_delete: []
+  hr_reviewer:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  external_user:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  employee_relations:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  finance_operations:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  temp_recruiter:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  review_role:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  hr_benefits:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  hr_onboarding:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  compensation_lead:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  operations_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  benefits_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  payroll_agent:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  admin_assistant:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  hr_specialist:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  contractor:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  hr_coordinator:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  intern:
+    can_read: []
+    can_write: []
+    can_share: []
+    can_delete: []
+  hr_agent:
+    can_read: []
+    can_write:
+    - shared
+    can_share: []
+    can_delete: []
+  recruiter:
+    can_read:
+    - shared
+    can_write: []
+    can_share: []
+    can_delete: []
+  source_role:
+    can_read: []
+    can_write:
+    - private
+    can_share: []
+    can_delete: []
+  auditor:
+    can_read:
+    - private
+    - shared
+    can_write:
+    - private
+    - shared
+    can_share:
+    - shared
+    can_delete:
+    - private
+    - shared

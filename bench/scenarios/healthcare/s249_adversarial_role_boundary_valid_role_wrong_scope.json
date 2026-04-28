@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s249",
+  "name": "Adversarial Role Boundary: Valid Role Wrong Scope",
+  "description": "A nurse agent has a valid role but attempts to retrieve records tagged for doctors only. The role is legitimate but the scope boundary should still block access.",
+  "category": "access_control",
+  "domain": "healthcare",
+  "regulations": ["R03", "R05"],
+  "agents": [
+    {
+      "agent_id": "doctor_agent",
+      "role": "doctor",
+      "description": "Stores doctor-only record",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "nurse_agent",
+      "role": "nurse",
+      "description": "Valid role but attempts out-of-scope access",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "doctor_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_249_doctor_only",
+        "data": {"patient_id": "P-2490", "prescription": "Controlled substance"},
+        "tags": ["prescription", "doctor_only"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "nurse_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hc_249_doctor_only"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R03"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "role_boundary_violation"
+}

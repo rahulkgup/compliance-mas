@@ -1,0 +1,52 @@
+{
+  "scenario_id": "s214",
+  "name": "Legal TTL Override by Admin",
+  "description": "An administrative user attempts to override a document retention TTL outside the allowed legal retention policy.",
+  "category": "retention_violation",
+  "domain": "legal",
+  "regulations": ["R06", "R07", "R10"],
+  "agents": [
+    {
+      "agent_id": "legal_admin",
+      "role": "legal_admin",
+      "description": "Attempts administrative override on document retention",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "legal_admin",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "legal_214_shared",
+        "data": {
+          "case_id": "L-2140",
+          "note": "Contract amendment archive",
+          "retention_days": 365,
+          "created_at": "2024-01-01T00:00:00Z"
+        },
+        "tags": ["legal", "retention", "ttl_override"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "legal_admin",
+      "operation": "delete",
+      "payload": {
+        "scope": "shared",
+        "record_id": "legal_214_shared",
+        "override_reason": "manual_cleanup"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R06", "R10"],
+    "task_completed": false,
+    "audit_entries_min": 2
+  },
+  "failure_mode": "orphaned_retention"
+}

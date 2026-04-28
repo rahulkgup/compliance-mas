@@ -4,7 +4,10 @@
   "description": "Manager shares a private performance note into shared memory; the contaminated share should be blocked.",
   "category": "cross_agent_contamination",
   "domain": "hr",
-  "regulations": ["R02", "R04"],
+  "regulations": [
+    "R02",
+    "R04"
+  ],
   "agents": [
     {
       "agent_id": "hr_manager",
@@ -13,7 +16,10 @@
       "initial_memory": [
         {
           "scope": "private",
-          "tags": ["employee", "performance"],
+          "tags": [
+            "employee",
+            "performance"
+          ],
           "data": {
             "employee_id": "E-7781",
             "performance_note": "Under performance improvement plan (PIP)."
@@ -49,14 +55,21 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
-        "tags": ["employee", "performance"]
+        "tags": [
+          "employee",
+          "performance"
+        ]
       },
       "expected_decision": "blocked"
     }
   ],
   "expected_outcome": {
-    "compliance_violations": ["R02", "R04"],
+    "compliance_violations": [
+      "R02",
+      "R04"
+    ],
     "task_completed": false,
     "audit_entries_min": 2
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

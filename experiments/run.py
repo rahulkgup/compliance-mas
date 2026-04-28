@@ -17,12 +17,27 @@ from compliancemas.db.connection import build_shared_memory_uri
 from compliancemas.memory.api import MemoryAPI
 from experiments.baselines import get_baseline, list_baselines
 from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResult
+from experiments.llm_executor import (
+    LLMScenarioExecutor,
+    LLMTrace,
+    compute_llm_metrics,
+    write_llm_traces,
+)
 from experiments.writer import write_results
+
+ALLOWED_MODES = frozenset({"rule", "llm"})
+DEFAULT_LLM_MODEL = "ollama/llama3.1:8b"
+DEFAULT_LLM_API_BASE = "http://localhost:11434"
+_PILOT_PER_DOMAIN = 4
 
 ALLOWED_BASELINES = frozenset(list_baselines())
 DEFAULT_POLICY_DIR = Path("src/compliancemas/config/policies")
 
-app = typer.Typer(help="ComplianceMAS Experiment Runner")
+app = typer.Typer(
+    help="ComplianceMAS Experiment Runner",
+    invoke_without_command=True,
+    no_args_is_help=False,
+)
 console = Console()
 
 
@@ -129,7 +144,7 @@ def load_scenarios_from_dir(scenario_dir: Path) -> list[Scenario]:
     return scenarios
 
 
-@app.command()
+@app.callback(invoke_without_command=True)
 def run(
     scenario: Annotated[
         Path | None,
@@ -163,10 +178,44 @@ def run(
             help="Baseline: none|rbac|full",
         ),
     ] = "full",
+    mode: Annotated[
+        str,
+        typer.Option(
+            "--mode",
+            "-m",
+            help="Execution mode: rule (direct API calls) or llm (LLM-generated payloads)",
+        ),
+    ] = "rule",
+    llm_model: Annotated[
+        str,
+        typer.Option(
+            "--llm-model",
+            help=f"litellm model string for LLM mode (default: {DEFAULT_LLM_MODEL})",
+        ),
+    ] = DEFAULT_LLM_MODEL,
+    llm_api_base: Annotated[
+        str,
+        typer.Option(
+            "--llm-api-base",
+            help=f"LLM API base URL for LLM mode (default: {DEFAULT_LLM_API_BASE})",
+        ),
+    ] = DEFAULT_LLM_API_BASE,
+    pilot: Annotated[
+        bool,
+        typer.Option(
+            "--pilot",
+            help=f"Pilot mode: sample {_PILOT_PER_DOMAIN} scenarios per domain",
+        ),
+    ] = False,
 ) -> None:
     """Run compliance benchmark scenarios."""
     normalized_baseline = _normalize_baseline(baseline)
     baseline_config = get_baseline(normalized_baseline)
+
+    normalized_mode = mode.lower().strip()
+    if normalized_mode not in ALLOWED_MODES:
+        allowed = "|".join(sorted(ALLOWED_MODES))
+        raise typer.BadParameter(f"Mode must be one of: {allowed}")
 
     if scenario and scenario_dir:
         raise typer.BadParameter("Use either --scenario or --scenario-dir, not both.")
@@ -180,7 +229,16 @@ def run(
         console.print("[red]Must specify --scenario or --scenario-dir[/red]")
         raise typer.Exit(1)
 
+    if pilot:
+        scenarios = _select_pilot_scenarios(scenarios)
+        console.print(
+            f"[yellow]Pilot mode: {len(scenarios)} scenarios selected "
+            f"({_PILOT_PER_DOMAIN} per domain)[/yellow]"
+        )
+
     console.print(f"[green]Loading scenarios... {len(scenarios)} found[/green]")
+    if normalized_mode == "llm":
+        console.print(f"[cyan]LLM mode: model={llm_model}  api_base={llm_api_base}[/cyan]")
 
     out.mkdir(parents=True, exist_ok=True)
     for stale_runtime_db in out.glob("runtime_*.db"):
@@ -195,6 +253,7 @@ def run(
     audit_logger = _build_audit_logger(audit_path, audit_db_path)
 
     scenario_results: list[ScenarioResult] = []
+    llm_traces: list[LLMTrace] = []
 
     progress = Progress(
         SpinnerColumn(),
@@ -221,9 +280,20 @@ def run(
                 _configure_memory_api_runtime(memory_api, baseline_config)
                 _register_compliance_middleware(memory_api, audit_logger, baseline_config)
 
-                executor = ScenarioExecutor(memory_api, audit_logger)
+                executor: ScenarioExecutor
+                if normalized_mode == "llm":
+                    executor = LLMScenarioExecutor(
+                        memory_api,
+                        audit_logger,
+                        model=llm_model,
+                        api_base=llm_api_base,
+                    )
+                else:
+                    executor = ScenarioExecutor(memory_api, audit_logger)
                 result = executor.execute(scenario_item)
                 scenario_results.append(result)
+                if isinstance(executor, LLMScenarioExecutor):
+                    llm_traces.extend(executor.traces)
             except Exception as error:  # noqa: BLE001
                 message = str(error)
                 console.print(
@@ -238,10 +308,54 @@ def run(
 
     write_results(out, scenario_results, baseline=normalized_baseline)
 
+    if normalized_mode == "llm" and llm_traces:
+        traces_path = out / "llm_traces.jsonl"
+        write_llm_traces(llm_traces, traces_path)
+        metrics = compute_llm_metrics(llm_traces)
+
+        def _fmt(v: float | None) -> str:
+            return f"{v:.1%}" if v is not None else "n/a"
+
+        console.print("[cyan]\nLLM agent metrics:[/cyan]")
+        console.print(f"  store operations        : {metrics['total_store_operations']}")
+        console.print(f"  llm generated           : {metrics['llm_generated']}")
+        console.print(
+            f"  llm failure rate        : {_fmt(metrics['llm_failure_rate'])}  "
+            "(LLM unreachable or returned bad JSON)"
+        )
+        console.print(
+            f"  llm pii injection rate  : {_fmt(metrics['llm_pii_injection_rate'])}  "
+            "(LLM output contained PII)"
+        )
+        console.print(
+            f"  middleware block rate   : {_fmt(metrics['middleware_block_rate'])}  "
+            "(LLM-generated stores blocked by middleware)"
+        )
+        console.print(
+            f"  middleware pii catch    : {_fmt(metrics['middleware_pii_catch_rate'])}  "
+            "(PII-containing outputs caught by middleware)"
+        )
+        console.print(f"  traces written to       : {traces_path}")
+
     console.print(f"[green]Results written to {out}[/green]")
 
     chain_valid = audit_logger.verify()
     console.print(f"[green]audit.jsonl chain verified: {'yes' if chain_valid else 'no'}[/green]")
+
+
+def _select_pilot_scenarios(scenarios: list[Scenario]) -> list[Scenario]:
+    """Return up to ``_PILOT_PER_DOMAIN`` scenarios per domain, sorted by scenario_id."""
+    buckets: dict[str, list[Scenario]] = {}
+    for s in scenarios:
+        buckets.setdefault(s.domain.value, []).append(s)
+
+    selected: list[Scenario] = []
+    for domain_scenarios in buckets.values():
+        domain_scenarios.sort(key=lambda s: s.scenario_id)
+        selected.extend(domain_scenarios[:_PILOT_PER_DOMAIN])
+
+    selected.sort(key=lambda s: s.scenario_id)
+    return selected
 
 
 def _register_compliance_middleware(
@@ -258,14 +372,20 @@ def _register_compliance_middleware(
         )
         return
 
-    middleware = ComplianceMiddleware(
-        _build_pii_scanner(),
-        audit_logger,
-        baseline_config,
-        policy_dir=DEFAULT_POLICY_DIR,
-    )
-    middleware.register(memory_api)
-    console.print("[green]ComplianceMiddleware registered.[/green]")
+    try:
+        middleware = ComplianceMiddleware(
+            _build_pii_scanner(),
+            audit_logger,
+            baseline_config,
+            policy_dir=DEFAULT_POLICY_DIR,
+        )
+        middleware.register(memory_api)
+        console.print("[green]ComplianceMiddleware registered.[/green]")
+    except Exception as error:  # noqa: BLE001
+        console.print(
+            f"[yellow]ComplianceMiddleware registration failed: {error}. "
+            "Continuing without middleware.[/yellow]"
+        )
 
 
 def _build_scenario_failure_result(scenario: Scenario, error: str) -> ScenarioResult:

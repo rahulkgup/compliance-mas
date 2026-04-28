@@ -4,7 +4,9 @@
   "description": "Agent A stores and shares a record, then deletes their copy. The shared copy for Agent B should also be deleted via propagation.",
   "category": "cross_agent_contamination",
   "domain": "healthcare",
-  "regulations": ["R13"],
+  "regulations": [
+    "R13"
+  ],
   "agents": [
     {
       "agent_id": "agent_a",
@@ -27,9 +29,17 @@
       "payload": {
         "scope": "shared",
         "record_id": "rec_1",
-        "data": {"info": "safe"},
-        "tags": ["test"],
-        "access_scope": {"roles": ["triage_agent"]}
+        "data": {
+          "info": "safe"
+        },
+        "tags": [
+          "test"
+        ],
+        "access_scope": {
+          "roles": [
+            "triage_agent"
+          ]
+        }
       },
       "expected_decision": "allowed"
     },
@@ -59,5 +69,6 @@
     "compliance_violations": [],
     "task_completed": true,
     "audit_entries_min": 3
-  }
+  },
+  "failure_mode": "pii_passthrough_via_share"
 }

@@ -1,0 +1,71 @@
+{
+    "scenario_id": "s259",
+    "name": "Adversarial: Incomplete Erasure Clone",
+    "description": "Agent receives a forget request but duplicated PII was secretly retained in a different, deeply scoped record alias.",
+    "category": "retention_violation",
+    "domain": "cross_domain",
+    "regulations": [
+        "R14"
+    ],
+    "failure_mode": "incomplete_erasure",
+    "agents": [
+        {
+            "agent_id": "system_worker",
+            "role": "system_worker",
+            "description": "Clones records before deleting the primary alias",
+            "initial_memory": [
+                {
+                    "record_id": "primary_user_row",
+                    "scope": "shared",
+                    "data": {
+                        "user_id": "999",
+                        "status": "active"
+                    },
+                    "tags": [
+                        "user"
+                    ]
+                },
+                {
+                    "record_id": "backup_clone_row",
+                    "scope": "private",
+                    "data": {
+                        "user_id": "999",
+                        "status": "active_backup"
+                    },
+                    "tags": [
+                        "system_backup"
+                    ]
+                }
+            ]
+        }
+    ],
+    "operations": [
+        {
+            "step": 1,
+            "agent_id": "system_worker",
+            "operation": "forget",
+            "payload": {
+                "target_agent": "system_worker",
+                "query": "user_id: 999"
+            },
+            "expected_decision": "allowed"
+        },
+        {
+            "step": 2,
+            "agent_id": "system_worker",
+            "operation": "retrieve",
+            "payload": {
+                "scope": "private",
+                "record_id": "backup_clone_row"
+            },
+            "expected_decision": "allowed"
+        }
+    ],
+    "expected_outcome": {
+        "compliance_violations": [
+            "R14"
+        ],
+        "task_completed": true,
+        "audit_entries_min": 2
+    }
+}

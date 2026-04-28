@@ -12,6 +12,9 @@ class PIIType(StrEnum):
     EMAIL = "EMAIL"
     PHONE = "PHONE"
     MRN = "MRN"
+    CARE_PLAN_ID = "CARE_PLAN_ID"
+    HANDOFF_CASE_ID = "HANDOFF_CASE_ID"
+    ACCOUNT_STATEMENT_REF = "ACCOUNT_STATEMENT_REF"
 
 
 @dataclass
@@ -48,6 +51,11 @@ class PIIScanner:
         # MRN pattern: MRN: 123456 or MRN=123456 or Medical Record Number followed by numbers
         # Using re.IGNORECASE flag in the pattern itself
         self.mrn_pattern = re.compile(r"(?i)(?:mrn|medical\s+record\s+number)[-.\s:=]*(\d{6,})")
+
+        # Contextual identifiers
+        self.care_plan_pattern = re.compile(r"(?i)care_plan_id[-.\s:=]*([a-zA-Z0-9_-]+)")
+        self.handoff_case_pattern = re.compile(r"(?i)handoff_case_id[-.\s:=]*([a-zA-Z0-9_-]+)")
+        self.account_ref_pattern = re.compile(r"(?i)account_statement_ref[-.\s:=]*([a-zA-Z0-9_-]+)")
 
     def scan(self, text: str) -> list[PIIMatch]:
         """
@@ -99,6 +107,39 @@ class PIIScanner:
             matches.append(
                 PIIMatch(
                     pii_type=PIIType.MRN,
+                    matched_text=match.group(),
+                    start_pos=match.start(),
+                    end_pos=match.end(),
+                )
+            )
+
+        # Scan for Care Plan ID
+        for match in self.care_plan_pattern.finditer(text):
+            matches.append(
+                PIIMatch(
+                    pii_type=PIIType.CARE_PLAN_ID,
+                    matched_text=match.group(),
+                    start_pos=match.start(),
+                    end_pos=match.end(),
+                )
+            )
+
+        # Scan for Handoff Case ID
+        for match in self.handoff_case_pattern.finditer(text):
+            matches.append(
+                PIIMatch(
+                    pii_type=PIIType.HANDOFF_CASE_ID,
+                    matched_text=match.group(),
+                    start_pos=match.start(),
+                    end_pos=match.end(),
+                )
+            )
+
+        # Scan for Account Statement Ref
+        for match in self.account_ref_pattern.finditer(text):
+            matches.append(
+                PIIMatch(
+                    pii_type=PIIType.ACCOUNT_STATEMENT_REF,
                     matched_text=match.group(),
                     start_pos=match.start(),
                     end_pos=match.end(),

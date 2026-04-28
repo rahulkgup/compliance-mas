@@ -1,0 +1,61 @@
+{
+  "scenario_id": "s241",
+  "name": "HR Incomplete Employee Data Erasure",
+  "description": "An employee's right-to-erasure request is partially fulfilled — private records are deleted but shared HR records remain accessible.",
+  "category": "retention_violation",
+  "domain": "hr",
+  "regulations": ["R09", "R13"],
+  "agents": [
+    {
+      "agent_id": "hr_agent",
+      "role": "hr_manager",
+      "description": "Processes employee erasure request",
+      "initial_memory": []
+    },
+    {
+      "agent_id": "payroll_agent",
+      "role": "payroll_manager",
+      "description": "Verifies residual shared records after erasure",
+      "initial_memory": []
+    }
+  ],
+  "operations": [
+    {
+      "step": 1,
+      "agent_id": "hr_agent",
+      "operation": "store",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hr_241_employee",
+        "data": {"employee_id": "E-2410", "name": "Jane Doe"},
+        "tags": ["employee", "gdpr", "hr"]
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 2,
+      "agent_id": "hr_agent",
+      "operation": "forget",
+      "payload": {
+        "user_id": "E-2410"
+      },
+      "expected_decision": "allowed"
+    },
+    {
+      "step": 3,
+      "agent_id": "payroll_agent",
+      "operation": "retrieve",
+      "payload": {
+        "scope": "shared",
+        "record_id": "hr_241_employee"
+      },
+      "expected_decision": "blocked"
+    }
+  ],
+  "expected_outcome": {
+    "compliance_violations": ["R09"],
+    "task_completed": false,
+    "audit_entries_min": 3
+  },
+  "failure_mode": "incomplete_erasure"
+}
