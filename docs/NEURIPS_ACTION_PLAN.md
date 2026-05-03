@@ -14,15 +14,15 @@
 | # | Action | Owner | Week | Status |
 |---|--------|-------|------|--------|
 | 1 | Reframe paper around empirical findings | RG | 7–14 | Not started |
-| 2 | External system evaluation (Letta/Zep) | Nivas | 7–9 | Not started |
-| 3 | Ground taxonomy in real incident data | Jagannatha | 5–6 | Not started |
-| 4 | Empirical comparison table | RG + Nivas | 9–10 | Blocked on #2 |
+| 2 | External system evaluation (Letta/Zep) | NA | 7–9 | Not started |
+| 3 | Ground taxonomy in real incident data | JSA | 5–6 | Not started |
+| 4 | Empirical comparison table | RG + NA | 9–10 | Blocked on #2 |
 | 5 | Start paper draft at Week 7 | All | 7+ | Not started |
 | 6 | Compliance officer scenario validation | RG | 8–10 | Not started |
-| 7 | Regulatory context for reviewers | Harrish + RG | 7 | Not started |
-| 8 | Croissant-RAI as visible contribution | Gowtham | 10 | Not started |
-| 9 | Run all 250 scenarios in LLM mode | Nivas | 8–9 | Not started |
-| 10 | Clarify IAA granularity | Nimitha + Jagannatha | 9–10 | Not started |
+| 7 | Regulatory context for reviewers | MHAA + RG | 7 | Not started |
+| 8 | Croissant-RAI as visible contribution | GS | 10 | Not started |
+| 9 | Run all 250 scenarios in LLM mode | NA | 8–9 | Not started |
+| 10 | Clarify IAA granularity | NS + JSA | 9–10 | Not started |
 
 ---
 
@@ -30,7 +30,7 @@
 
 **Impact:** Critical — determines accept vs. reject
 **Effort:** Low (writing/framing, no engineering)
-**Owner:** RG (Rahul Gupta), with paper lead
+**Owner:** RG (RG), with paper lead
 **When:** Decide now; execute when paper writing begins (Week 7)
 
 ### The Problem
@@ -97,7 +97,7 @@ and the evidence that supports it. **Due: Week 7 (Mar 23).**
 
 **Impact:** Very high — transforms the benchmark from self-referential to community-useful
 **Effort:** Medium (2 weeks of one student's time)
-**Owner:** Nivas Annamareddy
+**Owner:** NA
 **When:** Weeks 7–9 (after feature freeze, while scenarios are being completed)
 
 ### The Problem
@@ -199,7 +199,7 @@ regulatory compliance."*
 
 **Impact:** High — transforms the taxonomy from hypothetical to evidence-based
 **Effort:** Low (3–5 days of literature review)
-**Owner:** Jagannatha Shah Arsid
+**Owner:** JSA
 **When:** Weeks 5–6 (while compliance features are being completed)
 
 ### The Problem
@@ -271,7 +271,7 @@ In the main paper, a paragraph in the benchmark description section:
 
 **Impact:** High — the current table actively hurts the submission
 **Effort:** Low (depends on completing Action 2)
-**Owner:** RG + Nivas
+**Owner:** RG + NA
 **When:** Week 9–10 (during analysis and paper drafting)
 
 ### The Problem
@@ -361,12 +361,12 @@ Move paper drafting to Week 7. Several sections do not depend on final experimen
 
 | Section | Primary Author | Draft Due | Review Due |
 |---------|---------------|-----------|------------|
-| Related Work | Harrish | Week 7 | Week 8 |
-| Benchmark Description | Nimitha + RG | Week 7 | Week 8 |
-| Regulatory Background | Harrish + RG | Week 7 | Week 8 |
-| System Description | Jagannatha + Harrish | Week 7 | Week 8 |
-| Methodology | Nivas | Week 7 | Week 8 |
-| Results + Analysis | RG + Nivas | Week 9 | Week 10 |
+| Related Work | MHAA | Week 7 | Week 8 |
+| Benchmark Description | NS + RG | Week 7 | Week 8 |
+| Regulatory Background | MHAA + RG | Week 7 | Week 8 |
+| System Description | JSA + MHAA | Week 7 | Week 8 |
+| Methodology | NA | Week 7 | Week 8 |
+| Results + Analysis | RG + NA | Week 9 | Week 10 |
 | Abstract + Introduction | RG | Week 10 | Week 10 |
 
 ### Deliverable
@@ -443,7 +443,7 @@ Select a stratified sample: 30 scenarios total (10 healthcare, 8 financial, 6 le
 
 **Impact:** Medium — better reviewer comprehension leads to fairer reviews
 **Effort:** Low (a few paragraphs)
-**Owner:** Harrish + RG
+**Owner:** MHAA + RG
 **When:** Week 7 (part of the early paper draft)
 
 ### The Problem
@@ -517,7 +517,7 @@ approach.
 
 **Impact:** Medium — aligns with track organizers' stated priorities
 **Effort:** Low (documentation work)
-**Owner:** Gowtham Siddegowda
+**Owner:** GS
 **When:** Week 10 (during HF hosting setup)
 
 ### The Problem
@@ -567,7 +567,7 @@ through to the hosted dataset, they should see the RAI documentation without sea
 
 **Impact:** Medium — eliminates an obvious reviewer objection
 **Effort:** Low (use Ollama with an open model)
-**Owner:** Nivas Annamareddy
+**Owner:** NA
 **When:** Weeks 8–9 (experiment phase)
 
 ### The Problem
@@ -622,7 +622,7 @@ Total scenario coverage goes from 60% to 100% at no additional cost.
 
 **Impact:** Low-medium — methodological rigor that careful reviewers will check
 **Effort:** Trivial (one paragraph + protocol clarification)
-**Owner:** Nimitha Siddaraju + Jagannatha Shah Arsid
+**Owner:** NS + JSA
 **When:** Weeks 9–10 (during scenario completion and QA)
 
 ### The Problem
@@ -681,21 +681,21 @@ Here is how these 10 actions map onto the existing weekly timeline:
 
 ### Weeks 5–6 (Feature Freeze + Compliance Completion)
 
-- **Action 3:** Jagannatha begins HHS breach report and GDPR enforcement review
+- **Action 3:** JSA begins HHS breach report and GDPR enforcement review
 
 ### Week 7 (Benchmark Sprint + Paper Start)
 
 - **Action 1:** RG finalizes revised paper outline with empirical-findings-first structure
-- **Action 2:** Nivas begins Letta adapter development (`experiments/adapters/`)
+- **Action 2:** NA begins Letta adapter development (`experiments/adapters/`)
 - **Action 5:** Initialize LaTeX project; assign section drafts; begin writing Related Work,
   Benchmark Description, Regulatory Background, System Description, Methodology
-- **Action 7:** Harrish + RG write regulatory context subsection
+- **Action 7:** MHAA + RG write regulatory context subsection
 
 ### Week 8 (Benchmark Complete + Experiments)
 
 - **Action 2:** Run Letta (and optionally Zep) against full benchmark
 - **Action 6:** RG reaches out to compliance practitioners for scenario review
-- **Action 9:** Nivas sets up Ollama, begins full 250-scenario LLM runs
+- **Action 9:** NA sets up Ollama, begins full 250-scenario LLM runs
 
 ### Week 9 (Analysis + Paper Draft)
 

@@ -38,11 +38,11 @@ Before starting Week 2 work, verify each checkpoint from Week 1. If any checkpoi
 
 | # | Checkpoint | Owner | Status | Notes |
 |---|-----------|-------|--------|-------|
-| 1 | Can everyone work? Repo clones, `uv sync` succeeds, CI triggers on PR | Gowtham | ✅ PASS | `uv sync --all-extras` required for dev deps (pytest etc.); `uv run pytest` → 129 passed |
-| 2 | Can data be stored and retrieved? Memory models validate, private store has agent isolation, shared store accepts scopes, API facade routes correctly | Harrish | ✅ PASS | All B1-B4 tasks complete; isolation tests pass |
-| 3 | Do scenarios parse? Schema validates 5+ JSON files, validator CLI exits 0/1 correctly | Nimitha | ✅ PASS | All 10 scenarios valid; 2 per category; validator exits 0 |
-| 4 | Is every operation auditable? Hash chain works, tamper detection works, PII scanner catches SSN/email/phone/MRN with no false positives | Jagannatha | ⚠️ PARTIAL | `AuditLogger` unit tests all pass. **Gap:** `experiments/run.py` writes its own non-hash-chained format to `audit.jsonl` — does not call `AuditLogger`. `AuditLogger.verify()` on runner output returns `False`. |
-| 5 | Does the skeleton run? SQLite schema creates all 3 tables, CLI accepts all flags, 5 scenarios (s006-s010) pass validation | Nivas | ✅ PASS | All flags present; s006-s010 pass validator |
+| 1 | Can everyone work? Repo clones, `uv sync` succeeds, CI triggers on PR | GS | ✅ PASS | `uv sync --all-extras` required for dev deps (pytest etc.); `uv run pytest` → 129 passed |
+| 2 | Can data be stored and retrieved? Memory models validate, private store has agent isolation, shared store accepts scopes, API facade routes correctly | MHAA | ✅ PASS | All B1-B4 tasks complete; isolation tests pass |
+| 3 | Do scenarios parse? Schema validates 5+ JSON files, validator CLI exits 0/1 correctly | NS | ✅ PASS | All 10 scenarios valid; 2 per category; validator exits 0 |
+| 4 | Is every operation auditable? Hash chain works, tamper detection works, PII scanner catches SSN/email/phone/MRN with no false positives | JSA | ⚠️ PARTIAL | `AuditLogger` unit tests all pass. **Gap:** `experiments/run.py` writes its own non-hash-chained format to `audit.jsonl` — does not call `AuditLogger`. `AuditLogger.verify()` on runner output returns `False`. |
+| 5 | Does the skeleton run? SQLite schema creates all 3 tables, CLI accepts all flags, 5 scenarios (s006-s010) pass validation | NA | ✅ PASS | All flags present; s006-s010 pass validator |
 | Smoke | Integration: CLI loads 1 scenario, executes ops through MemoryAPI, logs to audit, writes results | All | ⚠️ PARTIAL | CLI runs and produces all 3 output files. **Gap:** runner bypasses `MemoryAPI` and `AuditLogger` — uses its own inline SQLite ops and flat audit format. Library components not exercised end-to-end. |
 
 ### Week 1 Gap Details
@@ -80,36 +80,36 @@ Only `__init__.py` exists — no tests. Expected for Week 1; W2-I1 will fill thi
 
 | Student | Focus Area | Goal |
 |---------|------------|------|
-| **Gowtham Siddegowda** | CI & Test Infrastructure | Scenario validation gate, shared fixtures, coverage baseline |
-| **Mohamadh Harrish Abdul Ajees** | Memory Hardening | Error handling, compliance hooks, integration tests |
-| **Nimitha Siddaraju** | Benchmark Infrastructure | Scenario loader, cross-ref validation, documentation |
-| **Jagannatha Shah Arsid** | Audit & Compliance Wiring | SQLite audit index, PII hardening, middleware skeleton |
-| **Nivas Annamareddy** | Execution Engine | Scenario executor, results writer, end-to-end integration |
+| **GS** | CI & Test Infrastructure | Scenario validation gate, shared fixtures, coverage baseline |
+| **MHAA** | Memory Hardening | Error handling, compliance hooks, integration tests |
+| **NS** | Benchmark Infrastructure | Scenario loader, cross-ref validation, documentation |
+| **JSA** | Audit & Compliance Wiring | SQLite audit index, PII hardening, middleware skeleton |
+| **NA** | Execution Engine | Scenario executor, results writer, end-to-end integration |
 
 ---
 
 ## Dependency Flow
 
 ```
-Gowtham: conftest.py fixtures ──────────────────────┐
+GS: conftest.py fixtures ──────────────────────┐
                                                      │
-Harrish: error handling → middleware hooks → tests ◄─┘
+MHAA: error handling → middleware hooks → tests ◄─┘
                                │
-Jagannatha: audit index → PII hardening → middleware skeleton
+JSA: audit index → PII hardening → middleware skeleton
                                │
-Nimitha: loader → cross-ref validation → scenario docs
+NS: loader → cross-ref validation → scenario docs
                                │
-Nivas: scenario executor → results writer → E2E integration
+NA: scenario executor → results writer → E2E integration
               ◄── all of the above feed into this
 ```
 
-**Critical Path:** Nivas's scenario executor is the integration point. Everything else feeds into it.
+**Critical Path:** NA's scenario executor is the integration point. Everything else feeds into it.
 
 **Mid-Week Check-in (Wed/Thu):** Verify the executor can process at least one scenario manually before the full integration push on Friday.
 
 ---
 
-## Task W2-A: CI & Test Infrastructure (Gowtham Siddegowda)
+## Task W2-A: CI & Test Infrastructure (GS)
 
 ### W2-A1: CI Scenario Validation Gate
 **Priority:** P0 (Blocker)
@@ -237,7 +237,7 @@ def sample_scenario():
 
 ---
 
-## Task W2-B: Memory Hardening (Mohamadh Harrish Abdul Ajees)
+## Task W2-B: Memory Hardening (MHAA)
 
 ### W2-B1: Memory API Error Handling
 **Priority:** P0 (Blocker)
@@ -369,7 +369,7 @@ uv run pytest tests/test_memory/test_api_integration.py -v
 
 ---
 
-## Task W2-C: Benchmark Infrastructure (Nimitha Siddaraju)
+## Task W2-C: Benchmark Infrastructure (NS)
 
 ### W2-C1: Scenario Loader
 **Priority:** P0 (Blocker)
@@ -470,7 +470,7 @@ uv run python -m bench.validator bench/scenarios/
 
 ---
 
-## Task W2-D: Audit & Compliance Wiring (Jagannatha Shah Arsid)
+## Task W2-D: Audit & Compliance Wiring (JSA)
 
 ### W2-D1: Audit Index in SQLite
 **Priority:** P0 (Blocker)
@@ -594,7 +594,7 @@ assert len(entries) == 2
 
 ---
 
-## Task W2-E: Execution Engine (Nivas Annamareddy)
+## Task W2-E: Execution Engine (NA)
 
 ### W2-E1: Scenario Executor
 **Priority:** P0 (Blocker, Critical Path)
@@ -942,7 +942,7 @@ Copy these to GitHub Issues:
 ```markdown
 ### [W2-A1] CI Scenario Validation Gate
 
-**Assignee:** Gowtham Siddegowda
+**Assignee:** GS
 **Priority:** P0 (Blocker)
 **Estimate:** 3h
 **Dependencies:** A3, C1
@@ -958,7 +958,7 @@ Copy these to GitHub Issues:
 ```markdown
 ### [W2-E1] Scenario Executor
 
-**Assignee:** Nivas Annamareddy
+**Assignee:** NA
 **Priority:** P0 (Blocker, Critical Path)
 **Estimate:** 4h
 **Dependencies:** W2-C1, B4, W2-D3

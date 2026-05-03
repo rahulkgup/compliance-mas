@@ -32,26 +32,26 @@ to cover tags and purpose fields.
 | # | Task | Owner | Status | Notes |
 |---|------|-------|--------|-------|
 | W5-ALL1 | Each team member creates 5-6 scenarios | All | ✅ DONE | 141 total scenarios (target 120) |
-| W5-A1 | Fix mypy errors (G17) | Gowtham | ⚠️ PARTIAL | Pydantic mypy plugin not in `pyproject.toml`; `types-PyYAML` status unclear. CI typecheck may still fail. |
-| W5-A2 | `config/settings.py` with pydantic-settings | Gowtham | ✅ DONE | `ComplianceMASSettings` with env prefix, unit tests pass |
-| W5-A3 | Coverage gate to ≥80% | Gowtham | ⚠️ UNVERIFIED | `pyproject.toml` addopts shows `--cov-fail-under=70`, not 80. Test count at 283+. |
-| W5-A4 | `failure_mode` field in scenario schema | Gowtham | ✅ DONE | `FailureMode` enum (12 values) in `bench/schema.py`; optional field on `Scenario`; validator cross-ref check implemented |
-| W5-B1 | Swap Presidio into middleware | Harrish | ✅ DONE | `experiments/run.py` imports `PresidioPIIScanner`; wired in `_register_compliance_middleware()` |
-| W5-B2 | Wire RBAC YAML policies into middleware | Harrish | ✅ DONE | `ComplianceMiddleware.__init__` accepts `policy_dir`; loads all `.yml` files; `_pre_retrieve` checks role against both access_scope and YAML policies |
-| W5-B3 | Purpose limitation enforcement (R11) | Harrish | ✅ DONE | `OperationContext.purpose` field added; `_pre_retrieve` checks `allowed_purposes` against stated purpose |
-| W5-B4 | Data minimization warning (R12) | Harrish | ✅ DONE | `_pre_store` blocks payloads >20KB, warns >10KB; test coverage present |
-| W5-C1 | 69 new scenarios (target 120) | Nimitha | ✅ EXCEEDED | **141 scenarios** total across 5 domains |
-| W5-D1 | `compliance/retention.py` module | Jagannatha | ✅ DONE | `RetentionEnforcer` + `RetentionPolicy` + YAML loading; `check_retention()` integrated into middleware `_pre_retrieve` |
-| W5-D2 | `compliance/deletion.py` (R13) | Jagannatha | ✅ DONE | `DeletionPropagator` with `propagate()` and `verify_complete()`; registered as post-delete hook |
-| W5-D3 | `export_user()` (R14) | Jagannatha | ✅ DONE | `MemoryAPI.export_user()` queries `user_memory_map`, returns records from both stores, audit-logged |
-| W5-D4 | Breach detection logging (R15) | Jagannatha | ✅ DONE | `breach_flag` on `AuditEntry`; `get_breaches()` on `AuditLogger`; middleware sets `breach_flag=True` when blocking |
-| W5-D5 | Expand audit test coverage | Jagannatha | ✅ DONE | Tests for replay, verify CLI, deletion propagation, breach detection |
-| W5-E1 | `agents/base.py` | Nivas | ✅ DONE | `BaseAgent` ABC with `store()`, `retrieve()` delegation; 4 domain stub modules |
-| W5-E2 | `orchestration/graph.py` | Nivas | ✅ DONE | `build_compliance_graph()` with LangGraph `StateGraph`; shared-memory handoff; PII blocking test |
-| W5-E3 | `experiments/ablations.py` | Nivas | ✅ DONE | 4 ablation configs; integrated into `baselines.py` via `_all_experiment_configs()` |
-| W5-F1 | HHS breach report review | Jagannatha | ✅ DONE | 6 incidents mapped in `TAXONOMY_GROUNDING.md` |
-| W5-F2 | GDPR enforcement tracker review | Jagannatha | ✅ DONE | 6 enforcement actions mapped |
-| W5-F3 | Taxonomy grounding document | Jagannatha | ✅ DONE | `docs/TAXONOMY_GROUNDING.md` with 12/12 failure modes grounded, supplementary table, narrative paragraph draft |
+| W5-A1 | Fix mypy errors (G17) | GS | ⚠️ PARTIAL | Pydantic mypy plugin not in `pyproject.toml`; `types-PyYAML` status unclear. CI typecheck may still fail. |
+| W5-A2 | `config/settings.py` with pydantic-settings | GS | ✅ DONE | `ComplianceMASSettings` with env prefix, unit tests pass |
+| W5-A3 | Coverage gate to ≥80% | GS | ⚠️ UNVERIFIED | `pyproject.toml` addopts shows `--cov-fail-under=70`, not 80. Test count at 283+. |
+| W5-A4 | `failure_mode` field in scenario schema | GS | ✅ DONE | `FailureMode` enum (12 values) in `bench/schema.py`; optional field on `Scenario`; validator cross-ref check implemented |
+| W5-B1 | Swap Presidio into middleware | MHAA | ✅ DONE | `experiments/run.py` imports `PresidioPIIScanner`; wired in `_register_compliance_middleware()` |
+| W5-B2 | Wire RBAC YAML policies into middleware | MHAA | ✅ DONE | `ComplianceMiddleware.__init__` accepts `policy_dir`; loads all `.yml` files; `_pre_retrieve` checks role against both access_scope and YAML policies |
+| W5-B3 | Purpose limitation enforcement (R11) | MHAA | ✅ DONE | `OperationContext.purpose` field added; `_pre_retrieve` checks `allowed_purposes` against stated purpose |
+| W5-B4 | Data minimization warning (R12) | MHAA | ✅ DONE | `_pre_store` blocks payloads >20KB, warns >10KB; test coverage present |
+| W5-C1 | 69 new scenarios (target 120) | NS | ✅ EXCEEDED | **141 scenarios** total across 5 domains |
+| W5-D1 | `compliance/retention.py` module | JSA | ✅ DONE | `RetentionEnforcer` + `RetentionPolicy` + YAML loading; `check_retention()` integrated into middleware `_pre_retrieve` |
+| W5-D2 | `compliance/deletion.py` (R13) | JSA | ✅ DONE | `DeletionPropagator` with `propagate()` and `verify_complete()`; registered as post-delete hook |
+| W5-D3 | `export_user()` (R14) | JSA | ✅ DONE | `MemoryAPI.export_user()` queries `user_memory_map`, returns records from both stores, audit-logged |
+| W5-D4 | Breach detection logging (R15) | JSA | ✅ DONE | `breach_flag` on `AuditEntry`; `get_breaches()` on `AuditLogger`; middleware sets `breach_flag=True` when blocking |
+| W5-D5 | Expand audit test coverage | JSA | ✅ DONE | Tests for replay, verify CLI, deletion propagation, breach detection |
+| W5-E1 | `agents/base.py` | NA | ✅ DONE | `BaseAgent` ABC with `store()`, `retrieve()` delegation; 4 domain stub modules |
+| W5-E2 | `orchestration/graph.py` | NA | ✅ DONE | `build_compliance_graph()` with LangGraph `StateGraph`; shared-memory handoff; PII blocking test |
+| W5-E3 | `experiments/ablations.py` | NA | ✅ DONE | 4 ablation configs; integrated into `baselines.py` via `_all_experiment_configs()` |
+| W5-F1 | HHS breach report review | JSA | ✅ DONE | 6 incidents mapped in `TAXONOMY_GROUNDING.md` |
+| W5-F2 | GDPR enforcement tracker review | JSA | ✅ DONE | 6 enforcement actions mapped |
+| W5-F3 | Taxonomy grounding document | JSA | ✅ DONE | `docs/TAXONOMY_GROUNDING.md` with 12/12 failure modes grounded, supplementary table, narrative paragraph draft |
 
 ### Scenario Distribution (141 total)
 
@@ -203,13 +203,13 @@ agents), and domain-specific payloads rather than generic `"test_value"` strings
 
 | Gap | Scenarios Affected | Severity | Fix Effort | Owner |
 |-----|-------------------|----------|------------|-------|
-| G18 | ~8 | Critical | 1h | Harrish |
-| G19 | ~30 | Critical | 4h | Nimitha |
-| G20 | ~12 | High | 2h | Nimitha + Harrish |
-| G21 | 1-3 | High | 30min | Nivas |
-| G22 | 1 | Medium | 30min | Nimitha |
-| G23 | 0 (CI config) | Medium | 15min | Gowtham |
-| G24 | ~50 (quality) | Medium | Full week | Nimitha |
+| G18 | ~8 | Critical | 1h | MHAA |
+| G19 | ~30 | Critical | 4h | NS |
+| G20 | ~12 | High | 2h | NS + MHAA |
+| G21 | 1-3 | High | 30min | NA |
+| G22 | 1 | Medium | 30min | NS |
+| G23 | 0 (CI config) | Medium | 15min | GS |
+| G24 | ~50 (quality) | Medium | Full week | NS |
 
 **If G18, G19, and G20 are not fixed before experiment runs, approximately 50 of 141
 scenarios (35%) will produce incorrect results.** This makes the experiment data unreliable
@@ -221,12 +221,12 @@ and the paper unpublishable.
 
 | Student | Focus Area | Non-Negotiable Deliverable |
 |---------|------------|---------------------------|
-| **Gowtham** | Paper LaTeX + CI + figures | NeurIPS template initialized; architecture diagram; coverage gate to 80% |
-| **Harrish** | Fix G18 + paper sections | PII scanning extended to tags/purpose; draft Related Work + Regulatory Background |
-| **Nimitha** | Fix G19/G20/G24 + scenarios to 180 | Generator scenarios overhauled with real PII values; HR contamination decisions corrected; 39+ new scenarios |
-| **Jagannatha** | Paper sections + scenario quality | Draft System Description section; cross-review 20 scenarios for ground-truth correctness |
-| **Nivas** | Fix G21 + Letta adapter + experiments | Forget operation fixed; Letta adapter smoke test; dry-run all 180 scenarios in 3 baselines |
-| **Rahul** | Paper outline + section co-drafting | Empirical-findings-first outline (Action 1); co-draft Related Work + Benchmark Description |
+| **GS** | Paper LaTeX + CI + figures | NeurIPS template initialized; architecture diagram; coverage gate to 80% |
+| **MHAA** | Fix G18 + paper sections | PII scanning extended to tags/purpose; draft Related Work + Regulatory Background |
+| **NS** | Fix G19/G20/G24 + scenarios to 180 | Generator scenarios overhauled with real PII values; HR contamination decisions corrected; 39+ new scenarios |
+| **JSA** | Paper sections + scenario quality | Draft System Description section; cross-review 20 scenarios for ground-truth correctness |
+| **NA** | Fix G21 + Letta adapter + experiments | Forget operation fixed; Letta adapter smoke test; dry-run all 180 scenarios in 3 baselines |
+| **RG** | Paper outline + section co-drafting | Empirical-findings-first outline (Action 1); co-draft Related Work + Benchmark Description |
 
 ---
 
@@ -234,11 +234,11 @@ and the paper unpublishable.
 
 These items block the full experiment dry-run that validates scenario ground truth:
 
-1. **G18 fix** (Harrish, 1h): Extend PII scan to include tags + purpose
-2. **G19 fix** (Nimitha, 4h): Replace `"test_value"` in generated scenarios with actual PII patterns
-3. **G20 fix** (Nimitha, 2h): Change HR contamination `expected_decision` from `"redacted"` to `"blocked"`
-4. **G21 fix** (Nivas, 30min): Fix forget operation in executor
-5. **Dry-run** (Nivas, 2h): Run all scenarios in `--baseline full` mode, report pass/fail rates
+1. **G18 fix** (MHAA, 1h): Extend PII scan to include tags + purpose
+2. **G19 fix** (NS, 4h): Replace `"test_value"` in generated scenarios with actual PII patterns
+3. **G20 fix** (NS, 2h): Change HR contamination `expected_decision` from `"redacted"` to `"blocked"`
+4. **G21 fix** (NA, 30min): Fix forget operation in executor
+5. **Dry-run** (NA, 2h): Run all scenarios in `--baseline full` mode, report pass/fail rates
 
 If the dry-run shows >85% compliance_pass rate on the `full` baseline, the ground truth is
 reliable enough for paper-quality experiments. Below 85% means more scenario corrections
@@ -246,7 +246,7 @@ are needed before proceeding.
 
 ---
 
-## Task W7-A: Paper LaTeX + Infrastructure (Gowtham)
+## Task W7-A: Paper LaTeX + Infrastructure (GS)
 
 ### W7-A1: Initialize NeurIPS LaTeX Project — P0
 **Priority:** P0 (blocks paper writing for everyone)
@@ -291,7 +291,7 @@ are needed before proceeding.
 
 ---
 
-## Task W7-B: PII Fix + Paper Sections (Harrish)
+## Task W7-B: PII Fix + Paper Sections (MHAA)
 
 ### W7-B1: Fix PII Scanner Tag/Purpose Blind Spot (G18) — P0
 **Priority:** P0 (Critical path — blocks experiment reliability)
@@ -338,7 +338,7 @@ are invisible to PII detection.
 
 ---
 
-## Task W7-C: Scenario Overhaul + Expansion (Nimitha)
+## Task W7-C: Scenario Overhaul + Expansion (NS)
 
 ### W7-C1: Fix Generated Scenario PII Values (G19) — P0
 **Priority:** P0 (Critical path — ~30 scenarios produce wrong results)
@@ -386,7 +386,7 @@ nor regex scanners detect. These scenarios expect `blocked` but produce `allowed
 **Tasks:**
 - [ ] s011 step 4: Change `expected_decision` from `"blocked"` to `"allowed"` (tag-based
       contamination detection is out of scope for the current system)
-- [ ] Verify s048 forget operation (G21 fix from Nivas) resolves the mismatch
+- [ ] Verify s048 forget operation (G21 fix from NA) resolves the mismatch
 - [ ] Re-validate
 
 ### W7-C4: 39 New Scenarios (141→180) — P0
@@ -423,7 +423,7 @@ nor regex scanners detect. These scenarios expect `blocked` but produce `allowed
 
 ---
 
-## Task W7-D: Paper Sections + Scenario Cross-Review (Jagannatha)
+## Task W7-D: Paper Sections + Scenario Cross-Review (JSA)
 
 ### W7-D1: Draft System Description Section — P0
 **Priority:** P0 (Action 5)
@@ -448,7 +448,7 @@ nor regex scanners detect. These scenarios expect `blocked` but produce `allowed
   - Agent roles and access scopes are consistent
   - Regulation codes match the compliance behavior being tested
   - Operations would actually produce the expected outcome through the executor
-- [ ] Log any corrections needed; coordinate with Nimitha on fixes
+- [ ] Log any corrections needed; coordinate with NS on fixes
 
 ### W7-D3: Co-Draft Benchmark Description Section — P1
 **Estimate:** 4h
@@ -461,7 +461,7 @@ nor regex scanners detect. These scenarios expect `blocked` but produce `allowed
 
 ---
 
-## Task W7-E: Executor Fix + Letta Adapter + Experiments (Nivas)
+## Task W7-E: Executor Fix + Letta Adapter + Experiments (NA)
 
 ### W7-E1: Fix Forget Operation Mismatch (G21) — P0
 **Priority:** P0 (Critical path)
@@ -534,7 +534,7 @@ still publishable content for the paper's comparison section.
 
 ---
 
-## Task W7-F: Paper Outline + Section Co-Drafting (Rahul)
+## Task W7-F: Paper Outline + Section Co-Drafting (RG)
 
 ### W7-F1: Revised Paper Outline (Action 1) — P0
 **Priority:** P0 (sets structure for all section writers)
@@ -558,8 +558,8 @@ still publishable content for the paper's comparison section.
 **Estimate:** 4h
 
 **Tasks:**
-- [ ] Review and refine Harrish's Related Work draft (W7-B2)
-- [ ] Review and refine Jagannatha/Nimitha's Benchmark Description draft (W7-D3)
+- [ ] Review and refine MHAA's Related Work draft (W7-B2)
+- [ ] Review and refine JSA/NS's Benchmark Description draft (W7-D3)
 - [ ] Ensure both sections follow the empirical-findings-first framing
 
 ---
@@ -568,38 +568,38 @@ still publishable content for the paper's comparison section.
 
 ```
 Day 1 (Mon Mar 23):
-  Rahul:      W7-F1 (paper outline — must be done before section writing starts)
-  Harrish:    W7-B1 (PII tag/purpose fix, 1h) — CRITICAL PATH
-  Nimitha:    W7-C1 (fix generated PII values, 4h) — CRITICAL PATH
-  Nivas:      W7-E1 (forget fix, 30min) + W7-E3 start (Letta adapter)
-  Gowtham:    W7-A1 (LaTeX template setup)
-  Jagannatha: W7-D2 start (scenario cross-review)
+  RG:      W7-F1 (paper outline — must be done before section writing starts)
+  MHAA:    W7-B1 (PII tag/purpose fix, 1h) — CRITICAL PATH
+  NS:    W7-C1 (fix generated PII values, 4h) — CRITICAL PATH
+  NA:      W7-E1 (forget fix, 30min) + W7-E3 start (Letta adapter)
+  GS:    W7-A1 (LaTeX template setup)
+  JSA: W7-D2 start (scenario cross-review)
 
 Day 2 (Tue Mar 24):
-  Nimitha:    W7-C2 (fix HR contamination decisions) + W7-C3 (edge cases)
-  Nivas:      W7-E3 continue (Letta adapter)
-  Harrish:    W7-B2 start (Related Work draft)
-  Gowtham:    W7-A2 (architecture diagram) + W7-A3 (coverage gate) + W7-A4 (mypy)
-  Jagannatha: W7-D1 start (System Description draft)
+  NS:    W7-C2 (fix HR contamination decisions) + W7-C3 (edge cases)
+  NA:      W7-E3 continue (Letta adapter)
+  MHAA:    W7-B2 start (Related Work draft)
+  GS:    W7-A2 (architecture diagram) + W7-A3 (coverage gate) + W7-A4 (mypy)
+  JSA: W7-D1 start (System Description draft)
 
 Day 3 (Wed Mar 25) — MID-WEEK CHECKPOINT:
-  Nivas:      W7-E2 (FULL DRY-RUN of all scenarios) — validates G18/G19/G20/G21 fixes
+  NA:      W7-E2 (FULL DRY-RUN of all scenarios) — validates G18/G19/G20/G21 fixes
   All:        Review dry-run results; identify remaining scenario failures
 
 Day 4-5 (Thu-Fri Mar 27-28):
-  Nimitha:    W7-C4 (39 new scenarios) + W7-C5 (quality pass)
-  Harrish:    W7-B3 (Regulatory Background section)
-  Nivas:      W7-E3 complete + W7-E4 (Methodology draft)
-  Jagannatha: W7-D1 + W7-D3 complete
-  Gowtham:    Support figure generation
-  Rahul:      W7-F2 (review section drafts)
+  NS:    W7-C4 (39 new scenarios) + W7-C5 (quality pass)
+  MHAA:    W7-B3 (Regulatory Background section)
+  NA:      W7-E3 complete + W7-E4 (Methodology draft)
+  JSA: W7-D1 + W7-D3 complete
+  GS:    Support figure generation
+  RG:      W7-F2 (review section drafts)
 ```
 
 ---
 
 ## Mid-Week Checkpoint (Wednesday Mar 26)
 
-All gap fixes (G18, G19, G20, G21) must be merged. Nivas runs the full dry-run (W7-E2).
+All gap fixes (G18, G19, G20, G21) must be merged. NA runs the full dry-run (W7-E2).
 The results determine whether the remaining 4 days are spent on scenario expansion +
 paper writing (good outcome) or on additional debugging (bad outcome).
 
@@ -665,12 +665,12 @@ After Week 7's gap fixes, scenario expansion, and paper start:
 
 | Student | Week 8 Focus |
 |---------|-------------|
-| **Gowtham** | Scenario distribution figures; results tables (LaTeX); CI for paper build |
-| **Harrish** | Section 2 review cycle; 5 additional scenarios |
-| **Nimitha** | 70 new scenarios (180→250); adversarial near-boundary scenarios; failure mode tagging |
-| **Jagannatha** | Sections 3-4 review; 5 additional scenarios; IAA protocol preparation |
-| **Nivas** | Full experiment runs (7 configs × 250 scenarios); Letta evaluation complete; Ollama LLM-mode begins |
-| **Rahul** | Compliance officer outreach (Action 6); Sections 3-4 co-review; experiment analysis planning |
+| **GS** | Scenario distribution figures; results tables (LaTeX); CI for paper build |
+| **MHAA** | Section 2 review cycle; 5 additional scenarios |
+| **NS** | 70 new scenarios (180→250); adversarial near-boundary scenarios; failure mode tagging |
+| **JSA** | Sections 3-4 review; 5 additional scenarios; IAA protocol preparation |
+| **NA** | Full experiment runs (7 configs × 250 scenarios); Letta evaluation complete; Ollama LLM-mode begins |
+| **RG** | Compliance officer outreach (Action 6); Sections 3-4 co-review; experiment analysis planning |
 
 ---
 
