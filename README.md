@@ -2,6 +2,8 @@
 
 **Compliance-Aware Memory for Multi-Agent LLM Systems**
 
+[![codecov](https://codecov.io/gh/rahulkgup/compliance-mas/branch/main/graph/badge.svg)](https://codecov.io/gh/rahulkgup/compliance-mas)
+[![CI](https://github.com/rahulkgup/compliance-mas/actions/workflows/ci.yml/badge.svg)](https://github.com/rahulkgup/compliance-mas/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ## Overview
@@ -15,7 +17,7 @@ ComplianceMAS is the first compliance-aware memory system and benchmark for mult
 
 ```bash
 # Clone repository
-git clone https://anonymous.4open.science/r/compliancemas-anon/
+git clone https://github.com/[org]/compliancemas.git
 cd compliancemas
 
 # Install uv (if needed)
@@ -69,7 +71,10 @@ compliancemas/
 
 ## Documentation
 
+- [Project Charter](docs/PROJECT_CHARTER.md)
+- [Team Roles & Ownership](docs/TEAM_ROLES.md)
 - [Tech Stack](docs/TECH_STACK.md)
+- [Week 1 Tasks](docs/WEEK1_TASKS.md)
 
 ## License
 

@@ -1,0 +1,59 @@
+\documentclass{article}
+
+% NeurIPS 2026 style -- place neurips_2026.sty in paper\ then uncomment:
+% \usepackage[preprint]{neurips_2026}
+
+% Fallback (remove once neurips_2026.sty is present)
+\usepackage[preprint]{neurips_2025}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, shapes.geometric}
+\usepackage{natbib}
+
+\title{ComplianceMAS: A Systematic Benchmark for Evaluating
+       Compliance Behaviour in Multi-Agent Memory Systems}
+
+\author{%
+  Rahul \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Multi-agent systems increasingly rely on shared memory to coordinate
+long-horizon tasks, yet no systematic benchmark evaluates whether these
+systems honour real-world compliance obligations such as HIPAA minimum
+necessity and GDPR right-to-erasure.
+We introduce \textbf{ComplianceMAS-Bench}, the first benchmark targeting
+compliance behaviour in multi-agent memory systems, comprising 180
+scenarios spanning five failure-mode categories across four regulated domains.
+We evaluate three baselines (no compliance, RBAC-only, full middleware)
+and an external Letta adapter, demonstrating that full middleware raises
+compliance pass rate from \textbf{TBD}\% to \textbf{TBD}\%.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_benchmark}
+\input{sections/04_system}
+\input{sections/05_experiments}
+\input{sections/06_analysis}
+\input{sections/07_ablation}
+\input{sections/08_discussion}
+\input{sections/09_appendix}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

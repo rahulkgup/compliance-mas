@@ -64,7 +64,7 @@ with gr.Blocks(title="ComplianceMAS Leaderboard", theme=gr.themes.Soft()) as dem
     First systematic benchmark for compliance in multi-agent memory systems.
     269 scenarios · 5 categories · HIPAA + GDPR
 
-    [Dataset](https://huggingface.co/datasets/compliancemas/ComplianceMAS-Bench) · [Code](https://github.com/anon/compliance-mas)
+    [Dataset](https://huggingface.co/datasets/compliancemas/ComplianceMAS-Bench) · [Code](https://github.com/rahulkgup/compliance-mas)
     """)
 
     gr.Markdown("## Overall Results")

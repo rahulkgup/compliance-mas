@@ -49,22 +49,22 @@ uv run python -m experiments.run \
 
 | # | Checkpoint | Owner | Status | Notes |
 |---|-----------|-------|--------|-------|
-| W2-A1 | CI Scenario Validation Gate | GS | ✅ PASS | `validate-scenarios` job in CI, exits 1 on broken scenario |
-| W2-A2 | Shared Test Fixtures | GS | ✅ PASS | All 5 fixtures present in `conftest.py` with docstrings |
-| W2-A3 | Coverage Baseline | GS | ⚠️ PARTIAL | Coverage measured in CI and uploaded to Codecov. **Gap:** `--cov-report=term-missing` missing from pytest defaults; no coverage badge in README; no documented baseline percentage |
-| W2-B1 | Memory API Error Handling | MHAA | ✅ PASS | `DuplicateRecordError`, `RecordNotFoundError` implemented; all edge cases tested |
-| W2-B2 | Compliance Middleware Hooks | MHAA | ✅ PASS | Full hook infrastructure in `MemoryAPI`; pre/post hooks for all operations; audit logger auto-wired |
-| W2-B3 | Memory Integration Tests | MHAA | ✅ PASS | 10 integration tests in `test_api.py` covering isolation, hooks, audit wiring |
-| W2-C1 | Scenario Loader | NS | ✅ PASS | `bench/loader.py` implemented with edge-case handling; sorted by `scenario_id` |
-| W2-C2 | Cross-Reference Validation | NS | ✅ PASS | `cross_ref_checks()` in `bench/validator.py`; checks agent_id refs, sequential steps, regulation codes, operation types |
-| W2-C3 | Complete Remaining Scenarios | NS | ✅ PASS | 11 scenarios (s001-s011), 2+ per category, all validator-clean |
-| W2-C4 | Scenario Documentation | NS | ✅ PASS | `docs/SCENARIOS.md` exists with full metadata table |
-| W2-D1 | Audit Index in SQLite | JSA | ✅ PASS | `AuditLogger` writes to JSONL + SQLite; query helpers `get_by_actor`, `get_by_decision`, `get_by_action`, `count_by_decision` all implemented |
-| W2-D2 | PII Scanner Hardening | JSA | ✅ PASS | Expanded regex for SSN-with-spaces, parenthesised phone, country-code phone, subdomain email, MRN variations; 10+ negative tests |
-| W2-D3 | Compliance Middleware Skeleton | JSA | ✅ PASS | `ComplianceMiddleware` has `_pre_store`, `_pre_retrieve`, `_pre_share`; PII blocks shared stores; TTL and RBAC enforcement in `_pre_retrieve`; test coverage in `test_middleware.py` |
-| W2-E1 | Scenario Executor | NA | ✅ PASS | `ScenarioExecutor` maps all 5 operation types; handles `initial_memory`; returns `ScenarioResult` |
-| W2-E2 | Results Writer | NA | ✅ PASS | `experiments/writer.py` writes `results.json` and `summary.csv` with correct formats |
-| W2-E3 | End-to-End Integration | NA | ⚠️ PARTIAL | CLI `run()` now uses `ScenarioExecutor` and `AuditLogger` (G1 + G2 fixed). **Gaps:** double-logging (G5), dead code (G6), shared-state-across-scenarios bug (G7) |
+| W2-A1 | CI Scenario Validation Gate | Gowtham | ✅ PASS | `validate-scenarios` job in CI, exits 1 on broken scenario |
+| W2-A2 | Shared Test Fixtures | Gowtham | ✅ PASS | All 5 fixtures present in `conftest.py` with docstrings |
+| W2-A3 | Coverage Baseline | Gowtham | ⚠️ PARTIAL | Coverage measured in CI and uploaded to Codecov. **Gap:** `--cov-report=term-missing` missing from pytest defaults; no coverage badge in README; no documented baseline percentage |
+| W2-B1 | Memory API Error Handling | Harrish | ✅ PASS | `DuplicateRecordError`, `RecordNotFoundError` implemented; all edge cases tested |
+| W2-B2 | Compliance Middleware Hooks | Harrish | ✅ PASS | Full hook infrastructure in `MemoryAPI`; pre/post hooks for all operations; audit logger auto-wired |
+| W2-B3 | Memory Integration Tests | Harrish | ✅ PASS | 10 integration tests in `test_api.py` covering isolation, hooks, audit wiring |
+| W2-C1 | Scenario Loader | Nimitha | ✅ PASS | `bench/loader.py` implemented with edge-case handling; sorted by `scenario_id` |
+| W2-C2 | Cross-Reference Validation | Nimitha | ✅ PASS | `cross_ref_checks()` in `bench/validator.py`; checks agent_id refs, sequential steps, regulation codes, operation types |
+| W2-C3 | Complete Remaining Scenarios | Nimitha | ✅ PASS | 11 scenarios (s001-s011), 2+ per category, all validator-clean |
+| W2-C4 | Scenario Documentation | Nimitha | ✅ PASS | `docs/SCENARIOS.md` exists with full metadata table |
+| W2-D1 | Audit Index in SQLite | Jagannatha | ✅ PASS | `AuditLogger` writes to JSONL + SQLite; query helpers `get_by_actor`, `get_by_decision`, `get_by_action`, `count_by_decision` all implemented |
+| W2-D2 | PII Scanner Hardening | Jagannatha | ✅ PASS | Expanded regex for SSN-with-spaces, parenthesised phone, country-code phone, subdomain email, MRN variations; 10+ negative tests |
+| W2-D3 | Compliance Middleware Skeleton | Jagannatha | ✅ PASS | `ComplianceMiddleware` has `_pre_store`, `_pre_retrieve`, `_pre_share`; PII blocks shared stores; TTL and RBAC enforcement in `_pre_retrieve`; test coverage in `test_middleware.py` |
+| W2-E1 | Scenario Executor | Nivas | ✅ PASS | `ScenarioExecutor` maps all 5 operation types; handles `initial_memory`; returns `ScenarioResult` |
+| W2-E2 | Results Writer | Nivas | ✅ PASS | `experiments/writer.py` writes `results.json` and `summary.csv` with correct formats |
+| W2-E3 | End-to-End Integration | Nivas | ⚠️ PARTIAL | CLI `run()` now uses `ScenarioExecutor` and `AuditLogger` (G1 + G2 fixed). **Gaps:** double-logging (G5), dead code (G6), shared-state-across-scenarios bug (G7) |
 | W2-I1 | End-to-End Regression Test | All | ✅ PASS | `test_integration/test_end_to_end.py` — all 4 acceptance criteria covered |
 
 ### Week 2 Gap Details
@@ -121,34 +121,34 @@ f"not defined in agents list (operations.step={step}.agent_id)"
 
 | Student | Focus Area | Week 3 Goal |
 |---------|------------|-------------|
-| **GS** | CI & Test Infrastructure | Fix G8, add coverage gate >70%, pre-commit hooks |
-| **MHAA** | Memory Hardening | TTL enforcement module, share/delete propagation, forget_user() |
-| **NS** | Benchmark Expansion | 20+ new scenarios (target 31 total), scenario generator helper |
-| **JSA** | Audit Hardening | Audit replay module, verify CLI tool, fix validator bug G9 |
-| **NA** | Execution Engine | Fix G5/G6/G7, baselines framework, experiment runner improvements |
+| **Gowtham Siddegowda** | CI & Test Infrastructure | Fix G8, add coverage gate >70%, pre-commit hooks |
+| **Mohamadh Harrish Abdul Ajees** | Memory Hardening | TTL enforcement module, share/delete propagation, forget_user() |
+| **Nimitha Siddaraju** | Benchmark Expansion | 20+ new scenarios (target 31 total), scenario generator helper |
+| **Jagannatha Shah Arsid** | Audit Hardening | Audit replay module, verify CLI tool, fix validator bug G9 |
+| **Nivas Annamareddy** | Execution Engine | Fix G5/G6/G7, baselines framework, experiment runner improvements |
 
 ---
 
 ## Dependency Flow
 
 ```
-GS: coverage gate + pre-commit ─────────────────┐
+Gowtham: coverage gate + pre-commit ─────────────────┐
                                                       │
-MHAA: TTL module → forget_user → propagation ─────┤
+Harrish: TTL module → forget_user → propagation ─────┤
                 │                                     │
-JSA: audit replay → verify CLI (fix G9)        │
+Jagannatha: audit replay → verify CLI (fix G9)        │
                 │                                     │
-NS: 20+ new scenarios (uses TTL + RBAC fixes)    │
+Nimitha: 20+ new scenarios (uses TTL + RBAC fixes)    │
                                                       │
-NA: fix G5/G6/G7 → baselines.py → runner polish ◄─┘
+Nivas: fix G5/G6/G7 → baselines.py → runner polish ◄─┘
 ```
 
-**Critical Path:** NA's scenario-isolation fix (G7) must land before the new scenarios
-from NS can be reliably benchmarked. Aim to have G7 fixed by Wednesday.
+**Critical Path:** Nivas's scenario-isolation fix (G7) must land before the new scenarios
+from Nimitha can be reliably benchmarked. Aim to have G7 fixed by Wednesday.
 
 ---
 
-## Task W3-A: CI & Test Infrastructure (GS)
+## Task W3-A: CI & Test Infrastructure (Gowtham Siddegowda)
 
 ### W3-A1: Coverage Gate in CI
 **Priority:** P0 (Blocker)
@@ -226,7 +226,7 @@ uv run pytest --co -q
 
 ---
 
-## Task W3-B: Memory Hardening (MHAA)
+## Task W3-B: Memory Hardening (Mohamadh Harrish Abdul Ajees)
 
 ### W3-B1: Dedicated TTL Enforcement Module
 **Priority:** P0 (Blocker)
@@ -322,7 +322,7 @@ uv run pytest tests/test_memory/ -v
 
 ---
 
-## Task W3-C: Benchmark Expansion (NS)
+## Task W3-C: Benchmark Expansion (Nimitha Siddaraju)
 
 ### W3-C1: 20 New Scenarios
 **Priority:** P0 (Blocker)
@@ -393,7 +393,7 @@ assert s.category.value == "pii_in_shared_memory"
 
 ---
 
-## Task W3-D: Audit Hardening (JSA)
+## Task W3-D: Audit Hardening (Jagannatha Shah Arsid)
 
 ### W3-D1: Audit Replay Module
 **Priority:** P0 (Blocker)
@@ -486,7 +486,7 @@ uv run python -m bench.validator bench/scenarios/
 
 ---
 
-## Task W3-E: Execution Engine (NA)
+## Task W3-E: Execution Engine (Nivas Annamareddy)
 
 ### W3-E1: Fix Double Audit Logging (G5)
 **Priority:** P0 (Blocker)
@@ -707,7 +707,7 @@ W3-C1 (20 new scenarios) ◄─── needs W3-E3 for reliable benchmarking
 ```
 
 **Critical Path:** W3-E1 → W3-E2 → W3-E3 (scenario isolation fix). This unblocks reliable
-benchmark results for all new scenarios from W3-C1. NA should complete G7 fix by Wednesday.
+benchmark results for all new scenarios from W3-C1. Nivas should complete G7 fix by Wednesday.
 
 ---
 
@@ -787,11 +787,11 @@ After Week 3's gap fixes and foundation work, Week 4 will address:
 
 | Student | Week 4 Focus |
 |---------|-------------|
-| **GS** | Coverage gate raised to >80%, mypy strict enforcement for new modules |
-| **MHAA** | RBAC policy files (`config/policies/*.yml`), `compliance/rbac.py` YAML-driven policy engine |
-| **NS** | Reach 50 scenarios; cover all 15 regulation codes (R01-R15) across the scenario set |
-| **JSA** | Presidio integration (upgrade `compliance/pii.py` to use `presidio-analyzer`), audit query CLI improvements |
-| **NA** | `experiments/ablations.py` (4 ablation variants), experiment batch runner script, per-scenario timing output |
+| **Gowtham** | Coverage gate raised to >80%, mypy strict enforcement for new modules |
+| **Harrish** | RBAC policy files (`config/policies/*.yml`), `compliance/rbac.py` YAML-driven policy engine |
+| **Nimitha** | Reach 50 scenarios; cover all 15 regulation codes (R01-R15) across the scenario set |
+| **Jagannatha** | Presidio integration (upgrade `compliance/pii.py` to use `presidio-analyzer`), audit query CLI improvements |
+| **Nivas** | `experiments/ablations.py` (4 ablation variants), experiment batch runner script, per-scenario timing output |
 
 ---
 
