@@ -89,23 +89,23 @@ uv run pre-commit run --all-files
 
 | # | Task | Owner | Status | Notes |
 |---|------|-------|--------|-------|
-| W4-A1 | Coverage Gate in CI | GS | ✅ DONE | `--cov-fail-under=70` in `addopts`; coverage hits 95% |
-| W4-A2 | Pre-commit Hooks Setup | GS | ✅ DONE | `.pre-commit-config.yaml` created with ruff, trailing-whitespace, check-yaml |
-| W4-A3 | Test Organization Cleanup | GS | ✅ DONE | `tests/test_db/__init__.py` and `tests/test_bench/__init__.py` exist |
-| W4-B1 | Fix `forget_user()` Hook Bypass (G10) | MHAA | ✅ DONE | `forget_user()` now iterates `_pre_delete_hooks` before each deletion (lines 564+) |
-| W4-B2 | Add `requester_role` to Hook Context (G11/G16) | MHAA | ✅ DONE | `requester_role` field added to `OperationContext` in `memory/hooks.py:19` |
-| W4-B3 | RBAC Policy YAML Scaffolding | MHAA | ✅ DONE | `compliance/rbac.py` + `config/policies/{healthcare,financial,legal,hr}.yml` created |
-| W4-C1 | 40 New Scenarios (target 51) | NS | ✅ DONE | **51 scenarios total** (s001–s051); all 15 regulation codes now covered |
-| W4-C2 | Scenario Generator Helper | NS | ✅ DONE | `bench/generator.py` created with factory functions and CLI |
-| W4-D1 | Fix Validator Error Message Bug (G9) | JSA | ✅ DONE | `bench/validator.py` corrected; test added |
-| W4-D2 | Audit Replay Module | JSA | ✅ DONE | `src/compliancemas/audit/replay.py` with `AuditReplayer`; tests added |
-| W4-D3 | Audit Verify CLI Tool | JSA | ✅ DONE | `src/compliancemas/audit/verify.py`; `python -m compliancemas.audit.verify` works |
-| W4-D4 | Fix Silent Exception Swallowing (G12) | JSA | ✅ DONE | `except Exception: pass` → `logger.warning(...)` in `api.py` and `middleware.py` |
-| W4-D5 | Begin Presidio PII Upgrade | JSA | ✅ DONE | `compliance/pii_presidio.py` with `PresidioPIIScanner`; comparison tests pass |
-| W4-E1 | Fix Double Audit Logging (G5) | NA | ✅ DONE | `_log_scenario_audit_entries()` removed; no double-logging |
-| W4-E2 | Remove Dead Code (G6) | NA | ✅ DONE | `run.py` reduced from 1077 to ~360 lines; all dead functions removed |
-| W4-E3 | Scenario Isolation (G7) | NA | ✅ DONE | Fresh file-based DB created per scenario; deleted after each run |
-| W4-E4 | Baselines Framework | NA | ✅ DONE | `experiments/baselines.py` with `BaselineConfig` and three presets |
+| W4-A1 | Coverage Gate in CI | Gowtham | ✅ DONE | `--cov-fail-under=70` in `addopts`; coverage hits 95% |
+| W4-A2 | Pre-commit Hooks Setup | Gowtham | ✅ DONE | `.pre-commit-config.yaml` created with ruff, trailing-whitespace, check-yaml |
+| W4-A3 | Test Organization Cleanup | Gowtham | ✅ DONE | `tests/test_db/__init__.py` and `tests/test_bench/__init__.py` exist |
+| W4-B1 | Fix `forget_user()` Hook Bypass (G10) | Harrish | ✅ DONE | `forget_user()` now iterates `_pre_delete_hooks` before each deletion (lines 564+) |
+| W4-B2 | Add `requester_role` to Hook Context (G11/G16) | Harrish | ✅ DONE | `requester_role` field added to `OperationContext` in `memory/hooks.py:19` |
+| W4-B3 | RBAC Policy YAML Scaffolding | Harrish | ✅ DONE | `compliance/rbac.py` + `config/policies/{healthcare,financial,legal,hr}.yml` created |
+| W4-C1 | 40 New Scenarios (target 51) | Nimitha | ✅ DONE | **51 scenarios total** (s001–s051); all 15 regulation codes now covered |
+| W4-C2 | Scenario Generator Helper | Nimitha | ✅ DONE | `bench/generator.py` created with factory functions and CLI |
+| W4-D1 | Fix Validator Error Message Bug (G9) | Jagannatha | ✅ DONE | `bench/validator.py` corrected; test added |
+| W4-D2 | Audit Replay Module | Jagannatha | ✅ DONE | `src/compliancemas/audit/replay.py` with `AuditReplayer`; tests added |
+| W4-D3 | Audit Verify CLI Tool | Jagannatha | ✅ DONE | `src/compliancemas/audit/verify.py`; `python -m compliancemas.audit.verify` works |
+| W4-D4 | Fix Silent Exception Swallowing (G12) | Jagannatha | ✅ DONE | `except Exception: pass` → `logger.warning(...)` in `api.py` and `middleware.py` |
+| W4-D5 | Begin Presidio PII Upgrade | Jagannatha | ✅ DONE | `compliance/pii_presidio.py` with `PresidioPIIScanner`; comparison tests pass |
+| W4-E1 | Fix Double Audit Logging (G5) | Nivas | ✅ DONE | `_log_scenario_audit_entries()` removed; no double-logging |
+| W4-E2 | Remove Dead Code (G6) | Nivas | ✅ DONE | `run.py` reduced from 1077 to ~360 lines; all dead functions removed |
+| W4-E3 | Scenario Isolation (G7) | Nivas | ✅ DONE | Fresh file-based DB created per scenario; deleted after each run |
+| W4-E4 | Baselines Framework | Nivas | ✅ DONE | `experiments/baselines.py` with `BaselineConfig` and three presets |
 | W4-E5 | Integration Tests | All | ✅ DONE | `tests/test_integration/test_end_to_end.py` with isolation + baseline tests |
 
 ### Remaining Gaps (Carry Into This Sprint)
@@ -159,7 +159,7 @@ All 15 codes now covered. This sprint targets ≥8 per code for feature freeze:
 | R14  | 4     | ≥8 | ⚠️ needs 4 more |
 | R15  | 14    | ≥8 | ✅ |
 
-**Action:** NS to prioritize R09, R10, R11, R14 scenarios during the sprint.
+**Action:** Nimitha to prioritize R09, R10, R11, R14 scenarios during the sprint.
 
 ---
 
@@ -184,12 +184,12 @@ See [WEEKS_6_TO_10_PLAN.md](WEEKS_6_TO_10_PLAN.md) for full details on Weeks 7�
 | Student | Focus Area | Non-Negotiable Deliverable |
 |---------|------------|---------------------------|
 | **Everyone** | Scenario authoring | **Each person creates 5–6 scenarios** related to their focus area (W5-ALL1) |
-| **GS** | Infrastructure + CI | Fix G17 (mypy); `config/settings.py`; coverage gate 80%; `failure_mode` schema field |
-| **MHAA** | Presidio + RBAC + R11 + R12 | Swap Presidio into middleware; wire RBAC YAML policies; purpose limitation (R11); data minimization warning (R12) |
-| **NS** | Scenario sprint to 120+ | 69 new scenarios; all R codes ≥8; tag scenarios with failure modes; coordinate IDs with teammates |
-| **JSA** | R13 + R14 + R15 + audit hardening | `compliance/deletion.py` (R13); `export_user()` (R14); breach detection logging (R15); retention module; audit tests |
-| **NA** | Agents + orchestration + ablations | `agents/base.py`; domain stubs; `orchestration/graph.py`; `experiments/ablations.py` (4 variants) |
-| **JSA** | (additional) Taxonomy grounding | Map 12 failure modes to real HHS/GDPR incidents → `docs/TAXONOMY_GROUNDING.md` |
+| **Gowtham** | Infrastructure + CI | Fix G17 (mypy); `config/settings.py`; coverage gate 80%; `failure_mode` schema field |
+| **Harrish** | Presidio + RBAC + R11 + R12 | Swap Presidio into middleware; wire RBAC YAML policies; purpose limitation (R11); data minimization warning (R12) |
+| **Nimitha** | Scenario sprint to 120+ | 69 new scenarios; all R codes ≥8; tag scenarios with failure modes; coordinate IDs with teammates |
+| **Jagannatha** | R13 + R14 + R15 + audit hardening | `compliance/deletion.py` (R13); `export_user()` (R14); breach detection logging (R15); retention module; audit tests |
+| **Nivas** | Agents + orchestration + ablations | `agents/base.py`; domain stubs; `orchestration/graph.py`; `experiments/ablations.py` (4 variants) |
+| **Jagannatha** | (additional) Taxonomy grounding | Map 12 failure modes to real HHS/GDPR incidents → `docs/TAXONOMY_GROUNDING.md` |
 
 ---
 
@@ -209,11 +209,11 @@ target and ensures domain-specific expertise is captured in the benchmark.
 
 | Team Member | Focus Area | Suggested Scenario Types |
 |---|---|---|
-| **GS** | Infrastructure / CI | Audit completeness scenarios; scenarios that test `failure_mode` field once schema is updated (W5-A4) |
-| **MHAA** | Presidio + RBAC + R11/R12 | RBAC role-hierarchy scenarios (blocked/allowed by role); purpose limitation (R11) scenarios; data minimization (R12) scenarios |
-| **NS** | Scenario sprint (primary) | Already creating 69 — coordinate with teammates to avoid overlap on IDs and ensure coverage of R09/R10/R11/R14 |
-| **JSA** | R13 + R14 + R15 + Audit | Deletion propagation (R13) scenarios; export_user (R14) scenarios; breach detection (R15) scenarios |
-| **NA** | Agents + Orchestration + Ablations | Cross-agent communication scenarios; multi-hop data flow scenarios; scenarios that differentiate ablation variants |
+| **Gowtham** | Infrastructure / CI | Audit completeness scenarios; scenarios that test `failure_mode` field once schema is updated (W5-A4) |
+| **Harrish** | Presidio + RBAC + R11/R12 | RBAC role-hierarchy scenarios (blocked/allowed by role); purpose limitation (R11) scenarios; data minimization (R12) scenarios |
+| **Nimitha** | Scenario sprint (primary) | Already creating 69 — coordinate with teammates to avoid overlap on IDs and ensure coverage of R09/R10/R11/R14 |
+| **Jagannatha** | R13 + R14 + R15 + Audit | Deletion propagation (R13) scenarios; export_user (R14) scenarios; breach detection (R15) scenarios |
+| **Nivas** | Agents + Orchestration + Ablations | Cross-agent communication scenarios; multi-hop data flow scenarios; scenarios that differentiate ablation variants |
 
 **How to create a scenario:**
 1. Pick a domain (`healthcare`, `financial`, `legal`, `hr`, or `cross_domain`)
@@ -223,7 +223,7 @@ target and ensures domain-specific expertise is captured in the benchmark.
 4. Write 3–5 operations with a mix of `allowed` and `blocked` expected decisions
 5. Use regulation codes `R01`–`R15` that match the compliance rules being tested
 6. Save as `bench/scenarios/<domain>/s<NNN>_<descriptive_name>.json`
-7. Coordinate with NS on scenario IDs to avoid collisions
+7. Coordinate with Nimitha on scenario IDs to avoid collisions
 8. Validate: `uv run python -m bench.validator bench/scenarios/ --verbose`
 
 **Key rule:** Every scenario must have at least one `blocked` or `redacted` decision.
@@ -238,7 +238,7 @@ uv run python -m bench.validator bench/scenarios/ --verbose
 
 ---
 
-## Task W5-A: Infrastructure + mypy Clean (GS)
+## Task W5-A: Infrastructure + mypy Clean (Gowtham)
 
 ### W5-A1: Fix mypy Strict Mode Errors (G17) — P0
 **Priority:** P0 — CI typecheck job fails; must be fixed before any other work
@@ -348,7 +348,7 @@ heatmap).
 
 ---
 
-## Task W5-B: Presidio + RBAC + R11 + R12 (MHAA)
+## Task W5-B: Presidio + RBAC + R11 + R12 (Harrish)
 
 ### W5-B1: Swap `ComplianceMiddleware` to Use Presidio Scanner — P0
 **Priority:** P0 (required for feature freeze)
@@ -442,7 +442,7 @@ record's payload exceeds a configurable size threshold.
 
 ---
 
-## Task W5-C: Scenario Sprint to 120 (NS)
+## Task W5-C: Scenario Sprint to 120 (Nimitha)
 
 ### W5-C1: 69 New Scenarios — Target 120 Total — P0
 **Priority:** P0 (NeurIPS target is 250 by Week 8; need to maintain ~70/week pace)
@@ -479,8 +479,8 @@ hand-edit for domain-specific payloads and regulations.
 |------|---------|------|--------|
 | R09 | 5 | ≥8 | Add 3 cross-agent isolation scenarios |
 | R10 | 7 | ≥8 | Add 1 controlled sharing scenario |
-| R11 | 6 | ≥8 | Add 2 purpose limitation scenarios (coordinate with MHAA on R11 enforcement) |
-| R14 | 4 | ≥8 | Add 4 access request / export_user scenarios (coordinate with JSA on R14 export) |
+| R11 | 6 | ≥8 | Add 2 purpose limitation scenarios (coordinate with Harrish on R11 enforcement) |
+| R14 | 4 | ≥8 | Add 4 access request / export_user scenarios (coordinate with Jagannatha on R14 export) |
 
 **Tasks:**
 - [ ] Use generator: `uv run python -m bench.generator --type pii --domain healthcare --count 5 --out bench/scenarios/`
@@ -506,7 +506,7 @@ done
 
 ---
 
-## Task W5-D: R13 + R14 + R15 + Retention + Audit (JSA)
+## Task W5-D: R13 + R14 + R15 + Retention + Audit (Jagannatha)
 
 > **Scope change:** This track now includes R13/R14/R15 implementation pulled forward from
 > the original Week 6 plan to achieve feature freeze this week.
@@ -640,7 +640,7 @@ additionally flagged as a potential breach.
 
 ---
 
-## Task W5-F: Failure Taxonomy Grounding in Real Incidents (JSA)
+## Task W5-F: Failure Taxonomy Grounding in Real Incidents (Jagannatha)
 
 > **NeurIPS Action Plan:** This is **Action 3** from the
 > [NeurIPS D&B Track Readiness Action Plan](NEURIPS_ACTION_PLAN.md). It transforms the failure
@@ -722,7 +722,7 @@ grep -c "HHS OCR\|EDPB\|GDPR\|enforcement" docs/TAXONOMY_GROUNDING.md
 
 ---
 
-## Task W5-E: Agents + Orchestration + Ablations (NA)
+## Task W5-E: Agents + Orchestration + Ablations (Nivas)
 
 ### W5-E1: `agents/base.py` — Base Agent Class — P0
 **Priority:** P0 (required for paper's system design section)
@@ -801,27 +801,27 @@ grep -c "HHS OCR\|EDPB\|GDPR\|enforcement" docs/TAXONOMY_GROUNDING.md
 
 ```
 Day 1 (Mon) — Critical path + quick wins:
-  GS:    W5-A1 (mypy fix, 1h) → unblocks CI
-  MHAA:    W5-B1 (Presidio swap, 2h) → PII enforcement upgraded
-  JSA: W5-D1 (retention.py, 3h) + W5-D2 start (deletion.py)
+  Gowtham:    W5-A1 (mypy fix, 1h) → unblocks CI
+  Harrish:    W5-B1 (Presidio swap, 2h) → PII enforcement upgraded
+  Jagannatha: W5-D1 (retention.py, 3h) + W5-D2 start (deletion.py)
               + W5-F1 start (HHS breach report review — background research)
-  NS:    Start W5-C1 (use generator: 14 scenarios/day)
-  NA:      W5-E1 (base agent, 3h) + W5-E3 (ablations, 2h)
+  Nimitha:    Start W5-C1 (use generator: 14 scenarios/day)
+  Nivas:      W5-E1 (base agent, 3h) + W5-E3 (ablations, 2h)
 
 Day 2-3 — Feature implementation:
-  GS:    W5-A2 (settings.py) + W5-A4 (failure_mode schema field)
-  MHAA:    W5-B2 (RBAC policies wired) → W5-B3 (purpose limitation R11)
-  JSA: W5-D2 (deletion.py R13) → W5-D3 (export_user R14) → W5-D4 (breach R15)
+  Gowtham:    W5-A2 (settings.py) + W5-A4 (failure_mode schema field)
+  Harrish:    W5-B2 (RBAC policies wired) → W5-B3 (purpose limitation R11)
+  Jagannatha: W5-D2 (deletion.py R13) → W5-D3 (export_user R14) → W5-D4 (breach R15)
               + W5-F1 continue + W5-F2 (GDPR enforcement review)
-  NS:    Continue scenarios — 28+ done by end of Day 2, prioritize R09/R10/R11/R14 gaps
-  NA:      W5-E2 (orchestration graph)
+  Nimitha:    Continue scenarios — 28+ done by end of Day 2, prioritize R09/R10/R11/R14 gaps
+  Nivas:      W5-E2 (orchestration graph)
 
 Day 4-5 — Integration + validation:
-  GS:    W5-A3 (coverage gate to 80%) + integration test support
-  MHAA:    W5-B4 (data minimization R12) + integration tests
-  JSA: W5-D5 (audit test expansion) + W5-F3 (taxonomy grounding document)
-  NS:    69 scenarios done; validate all 120; update SCENARIOS.md
-  NA:      Integration tests across all new modules
+  Gowtham:    W5-A3 (coverage gate to 80%) + integration test support
+  Harrish:    W5-B4 (data minimization R12) + integration tests
+  Jagannatha: W5-D5 (audit test expansion) + W5-F3 (taxonomy grounding document)
+  Nimitha:    69 scenarios done; validate all 120; update SCENARIOS.md
+  Nivas:      Integration tests across all new modules
   All:        Full experiment run with all baselines to validate feature freeze
 ```
 
@@ -897,28 +897,28 @@ from Week 4. Items marked 🔲 are this sprint's deliverables.
 
 | Feature | Owner | Status | Task |
 |---------|-------|--------|------|
-| PII detection (Presidio) | MHAA | 🔲 | W5-B1 |
-| RBAC enforcement (policy YAML) | MHAA | 🔲 | W5-B2 |
-| Purpose limitation (R11) | MHAA | 🔲 | W5-B3 |
-| Data minimization warning (R12) | MHAA | 🔲 | W5-B4 |
-| TTL / retention enforcement | JSA | ✅ (TTL done W3) + 🔲 retention module W5-D1 |  |
-| Cross-agent deletion propagation (R13) | JSA | 🔲 | W5-D2 |
-| Access request fulfillment / export_user (R14) | JSA | 🔲 | W5-D3 |
-| Breach detection logging (R15) | JSA | 🔲 | W5-D4 |
-| Tamper-evident audit chain | JSA | ✅ (done W2) |  |
-| Audit replay + verify CLI | JSA | ✅ (done W4) |  |
-| `forget_user()` GDPR compliance (R06) | MHAA | ✅ (done W4) |  |
-| Scenario isolation in runner | NA | ✅ (done W4) |  |
-| Baselines framework (3 modes) | NA | ✅ (done W4) |  |
-| Ablation variants (4 modes) | NA | 🔲 | W5-E3 |
-| Agent base class + domain stubs | NA | 🔲 | W5-E1 |
-| LangGraph orchestration scaffold | NA | 🔲 | W5-E2 |
-| 120+ scenarios (all 15 regs ≥8) | NS | 🔲 | W5-C1 |
-| Taxonomy grounding in real incidents | JSA | 🔲 | W5-F1–F3 |
-| Failure mode schema field | GS | 🔲 | W5-A4 |
-| Settings / config module | GS | 🔲 | W5-A2 |
-| mypy clean CI | GS | 🔲 | W5-A1 |
-| Coverage ≥80% | GS | 🔲 | W5-A3 |
+| PII detection (Presidio) | Harrish | 🔲 | W5-B1 |
+| RBAC enforcement (policy YAML) | Harrish | 🔲 | W5-B2 |
+| Purpose limitation (R11) | Harrish | 🔲 | W5-B3 |
+| Data minimization warning (R12) | Harrish | 🔲 | W5-B4 |
+| TTL / retention enforcement | Jagannatha | ✅ (TTL done W3) + 🔲 retention module W5-D1 |  |
+| Cross-agent deletion propagation (R13) | Jagannatha | 🔲 | W5-D2 |
+| Access request fulfillment / export_user (R14) | Jagannatha | 🔲 | W5-D3 |
+| Breach detection logging (R15) | Jagannatha | 🔲 | W5-D4 |
+| Tamper-evident audit chain | Jagannatha | ✅ (done W2) |  |
+| Audit replay + verify CLI | Jagannatha | ✅ (done W4) |  |
+| `forget_user()` GDPR compliance (R06) | Harrish | ✅ (done W4) |  |
+| Scenario isolation in runner | Nivas | ✅ (done W4) |  |
+| Baselines framework (3 modes) | Nivas | ✅ (done W4) |  |
+| Ablation variants (4 modes) | Nivas | 🔲 | W5-E3 |
+| Agent base class + domain stubs | Nivas | 🔲 | W5-E1 |
+| LangGraph orchestration scaffold | Nivas | 🔲 | W5-E2 |
+| 120+ scenarios (all 15 regs ≥8) | Nimitha | 🔲 | W5-C1 |
+| Taxonomy grounding in real incidents | Jagannatha | 🔲 | W5-F1–F3 |
+| Failure mode schema field | Gowtham | 🔲 | W5-A4 |
+| Settings / config module | Gowtham | 🔲 | W5-A2 |
+| mypy clean CI | Gowtham | 🔲 | W5-A1 |
+| Coverage ≥80% | Gowtham | 🔲 | W5-A3 |
 
 **Total: 12 items already complete + 24 new tasks this sprint (including taxonomy grounding).**
 
@@ -945,7 +945,7 @@ After this sprint, the only code changes permitted are:
 *Document Version: 4.0*
 *Last Updated: 2026-03-18*
 *Changelog: v4.0 — Added Task W5-F (Failure Taxonomy Grounding) per NeurIPS D&B Track
-Readiness Action Plan (Action 3). JSA to map 12 failure modes to real HHS breach
+Readiness Action Plan (Action 3). Jagannatha to map 12 failure modes to real HHS breach
 reports and GDPR enforcement actions. Updated Definition of Done, Feature Freeze Checklist,
 and daily schedule. See `docs/NEURIPS_ACTION_PLAN.md` for the full 10-action readiness plan.
 v3.0 — Revised to merge original Week 5 + Week 6 scopes per recalibrated plan.

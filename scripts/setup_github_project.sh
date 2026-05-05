@@ -10,7 +10,7 @@
 #   ./scripts/setup_github_project.sh [OWNER/REPO]
 #
 # Example:
-#   ./scripts/setup_github_project.sh anon/compliance-mas
+#   ./scripts/setup_github_project.sh rahulkgup/compliance-mas
 
 set -euo pipefail
 

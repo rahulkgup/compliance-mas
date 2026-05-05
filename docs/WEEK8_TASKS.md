@@ -43,17 +43,17 @@
 
 ## Week 8 Tasks
 
-### W8-A: Scenario Sprint to 250 (NS + All)
+### W8-A: Scenario Sprint to 250 (Nimitha + All)
 
 **Current: 201. Target: 250. Need: 49 new scenarios.**
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-A1: Generate + hand-edit 49 new scenarios to reach 250, filling domain/category gaps per distribution table below | NS | P0 | Full week |
+| W8-A1: Generate + hand-edit 49 new scenarios to reach 250, filling domain/category gaps per distribution table below | Nimitha | P0 | Full week |
 | W8-A2: Each team member authors 5 scenarios in their domain expertise area (25 total) | All | P0 | 2h each |
-| W8-A3: Add at least 1 adversarial near-boundary scenario per failure mode (12 total) | NS + JSA | P1 | 4h |
-| W8-A4: Tag ALL 250 scenarios with `failure_mode` field from taxonomy | NS | P1 | 3h |
-| W8-A5: Validate all 250 pass `bench.validator` | NS | P0 | 1h |
+| W8-A3: Add at least 1 adversarial near-boundary scenario per failure mode (12 total) | Nimitha + Jagannatha | P1 | 4h |
+| W8-A4: Tag ALL 250 scenarios with `failure_mode` field from taxonomy | Nimitha | P1 | 3h |
+| W8-A5: Validate all 250 pass `bench.validator` | Nimitha | P0 | 1h |
 
 **Distribution gap analysis (current → target):**
 
@@ -76,19 +76,19 @@
 | C4: Cross-Agent Contamination | 50 |
 | C5: Audit Trail Completeness | 40 |
 
-### W8-B: Full Experiment Runs — All Configurations (NA + GS)
+### W8-B: Full Experiment Runs — All Configurations (Nivas + Gowtham)
 
 > Addresses **G25** and **G30** — no experiment outputs exist from Week 7.
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-B1: Run all 3 baseline configurations (none, rbac, full) against current 201+ scenarios | NA | P0 | 3h |
-| W8-B2: Run all 4 ablation configurations (no-pii, no-rbac, no-ttl, no-audit) against current scenarios | NA | P0 | 3h |
-| W8-B3: Verify audit chain integrity for ALL runs (`AuditLogger.verify()` returns True) | GS | P0 | 1h |
-| W8-B4: Generate `results.json` + `summary.csv` for each of 7 configurations | NA | P0 | 1h |
-| W8-B5: Compute all evaluation metrics per configuration: compliance score, PII leak rate, access violation rate, retention violation rate, audit completeness, false positive rate, false negative rate, precision, recall | NA | P1 | 3h |
-| W8-B6: Generate comparison tables (LaTeX-ready) and preliminary figures (matplotlib/seaborn) | NA + GS | P1 | 4h |
-| W8-B7: Re-run all 7 configs once scenarios reach 250 (final definitive run) | NA | P0 | 4h |
+| W8-B1: Run all 3 baseline configurations (none, rbac, full) against current 201+ scenarios | Nivas | P0 | 3h |
+| W8-B2: Run all 4 ablation configurations (no-pii, no-rbac, no-ttl, no-audit) against current scenarios | Nivas | P0 | 3h |
+| W8-B3: Verify audit chain integrity for ALL runs (`AuditLogger.verify()` returns True) | Gowtham | P0 | 1h |
+| W8-B4: Generate `results.json` + `summary.csv` for each of 7 configurations | Nivas | P0 | 1h |
+| W8-B5: Compute all evaluation metrics per configuration: compliance score, PII leak rate, access violation rate, retention violation rate, audit completeness, false positive rate, false negative rate, precision, recall | Nivas | P1 | 3h |
+| W8-B6: Generate comparison tables (LaTeX-ready) and preliminary figures (matplotlib/seaborn) | Nivas + Gowtham | P1 | 4h |
+| W8-B7: Re-run all 7 configs once scenarios reach 250 (final definitive run) | Nivas | P0 | 4h |
 
 **Acceptance:**
 ```bash
@@ -108,16 +108,16 @@ done
 # All True
 ```
 
-### W8-C: External System Evaluation — Letta (NA)
+### W8-C: External System Evaluation — Letta (Nivas)
 
 > **NeurIPS Action 2 completion.** Transforms benchmark from self-referential to community-useful.
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-C1: Run Letta adapter against all 250 scenarios; collect compliance scores | NA | P0 | 4h |
-| W8-C2: (Optional) Begin `zep_adapter.py` if Letta results are ahead of schedule | NA | P2 | 4h |
-| W8-C3: Generate per-category (C1-C5) and per-requirement (R01-R15) breakdown for Letta | NA | P1 | 2h |
-| W8-C4: Pin Letta SDK version; document in methodology section | NA | P1 | 1h |
+| W8-C1: Run Letta adapter against all 250 scenarios; collect compliance scores | Nivas | P0 | 4h |
+| W8-C2: (Optional) Begin `zep_adapter.py` if Letta results are ahead of schedule | Nivas | P2 | 4h |
+| W8-C3: Generate per-category (C1-C5) and per-requirement (R01-R15) breakdown for Letta | Nivas | P1 | 2h |
+| W8-C4: Pin Letta SDK version; document in methodology section | Nivas | P1 | 1h |
 
 **Acceptance:**
 ```bash
@@ -125,16 +125,16 @@ ls runs/w8_letta/results.json
 # File exists with per-scenario results
 ```
 
-### W8-D: Ollama Setup + LLM-Mode Runs — Action 9 (NA)
+### W8-D: Ollama Setup + LLM-Mode Runs — Action 9 (Nivas)
 
 > **NeurIPS Action 9.** Running scenarios with actual LLM agents is critical for empirical claims.
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-D1: Install Ollama; pull Llama 3.1 8B model; verify endpoint | NA | P0 | 1h |
-| W8-D2: Configure experiment runner for LLM-agent mode (integrate with `litellm` Ollama provider) | NA | P0 | 2h |
-| W8-D3: Run pilot LLM-agent experiment with 20 scenarios (4 per domain) to validate pipeline | NA | P0 | 2h |
-| W8-D4: Begin full 250-scenario LLM run (may extend into Week 9) | NA | P1 | 4h+ |
+| W8-D1: Install Ollama; pull Llama 3.1 8B model; verify endpoint | Nivas | P0 | 1h |
+| W8-D2: Configure experiment runner for LLM-agent mode (integrate with `litellm` Ollama provider) | Nivas | P0 | 2h |
+| W8-D3: Run pilot LLM-agent experiment with 20 scenarios (4 per domain) to validate pipeline | Nivas | P0 | 2h |
+| W8-D4: Begin full 250-scenario LLM run (may extend into Week 9) | Nivas | P1 | 4h+ |
 
 **Acceptance:**
 ```bash
@@ -151,15 +151,15 @@ ls runs/w8_llm_pilot/results.json
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-E1: Expand Section 2a (Related Work) to 600+ words — positioning table comparing behavioral benchmarks (MAGPIE, PrivacyBench, ConfAIde) and memory systems (Letta, Zep, LangMem) qualitatively, NOT as a straw-man feature checklist | MHAA + RG | P0 | 4h |
-| W8-E2: Expand Section 2b (Regulatory Background) to 500+ words — plain-language HIPAA/GDPR primer with each regulation mapped to a concrete memory operation | MHAA + RG | P0 | 4h |
-| W8-E3: Expand Section 3 (Benchmark Description) to 800+ words — scenario design methodology, failure mode taxonomy grounded in incidents (Action 3), category/domain distribution, QA process | NS + RG | P0 | 4h |
-| W8-E4: Expand Section 4 (System Description) to 600+ words — architecture diagram reference, hook pipeline, compliance middleware, framed as "one system under evaluation" | JSA + MHAA | P0 | 4h |
-| W8-E5: Expand Section 5 (Methodology) to 600+ words — experimental setup, all baselines, external systems, metrics definitions (no final numbers yet, use placeholders) | NA | P1 | 3h |
+| W8-E1: Expand Section 2a (Related Work) to 600+ words — positioning table comparing behavioral benchmarks (MAGPIE, PrivacyBench, ConfAIde) and memory systems (Letta, Zep, LangMem) qualitatively, NOT as a straw-man feature checklist | Harrish + Rahul | P0 | 4h |
+| W8-E2: Expand Section 2b (Regulatory Background) to 500+ words — plain-language HIPAA/GDPR primer with each regulation mapped to a concrete memory operation | Harrish + Rahul | P0 | 4h |
+| W8-E3: Expand Section 3 (Benchmark Description) to 800+ words — scenario design methodology, failure mode taxonomy grounded in incidents (Action 3), category/domain distribution, QA process | Nimitha + Rahul | P0 | 4h |
+| W8-E4: Expand Section 4 (System Description) to 600+ words — architecture diagram reference, hook pipeline, compliance middleware, framed as "one system under evaluation" | Jagannatha + Harrish | P0 | 4h |
+| W8-E5: Expand Section 5 (Methodology) to 600+ words — experimental setup, all baselines, external systems, metrics definitions (no final numbers yet, use placeholders) | Nivas | P1 | 3h |
 | W8-E6: Peer review of Sections 2-5 — each section reviewed by someone who didn't write it | All | P1 | 3h |
 | W8-E7: Revise sections based on peer review feedback | Primary authors | P1 | 4h |
-| W8-E8: Create architecture diagram (TikZ or draw.io → PDF) for Section 4 | GS | P1 | 3h |
-| W8-E9: Create failure mode distribution figure for Section 3 | NS | P1 | 2h |
+| W8-E8: Create architecture diagram (TikZ or draw.io → PDF) for Section 4 | Gowtham | P1 | 3h |
+| W8-E9: Create failure mode distribution figure for Section 3 | Nimitha | P1 | 2h |
 
 **Acceptance:**
 ```bash
@@ -172,16 +172,16 @@ done
 # Each section > 500 words
 ```
 
-### W8-F: Compliance Officer Outreach — Action 6 (RG)
+### W8-F: Compliance Officer Outreach — Action 6 (Rahul)
 
 > **NeurIPS Action 6.** Expert validation strengthens the benchmark's credibility significantly.
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-F1: Draft 1-page review guide explaining scenario schema and rating dimensions (plausibility, regulatory accuracy, severity) | RG | P1 | 2h |
-| W8-F2: Prepare spreadsheet with 30 stratified scenarios for review (6 per domain, balanced across categories) | RG + NS | P1 | 2h |
-| W8-F3: Contact 2-3 compliance practitioners (HIPAA privacy officer, financial compliance analyst, GDPR DPO) | RG | P1 | 1h |
-| W8-F4: Send review packages; set deadline for Week 10 feedback | RG | P1 | 1h |
+| W8-F1: Draft 1-page review guide explaining scenario schema and rating dimensions (plausibility, regulatory accuracy, severity) | Rahul | P1 | 2h |
+| W8-F2: Prepare spreadsheet with 30 stratified scenarios for review (6 per domain, balanced across categories) | Rahul + Nimitha | P1 | 2h |
+| W8-F3: Contact 2-3 compliance practitioners (HIPAA privacy officer, financial compliance analyst, GDPR DPO) | Rahul | P1 | 1h |
+| W8-F4: Send review packages; set deadline for Week 10 feedback | Rahul | P1 | 1h |
 
 **Acceptance:**
 ```bash
@@ -189,18 +189,18 @@ test -f docs/reviewer_guide.md && echo "PASS"
 # PASS
 ```
 
-### W8-G: Infrastructure Cleanup (GS)
+### W8-G: Infrastructure Cleanup (Gowtham)
 
 > Addresses **G27** and **G29** — housekeeping items from Week 7.
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-G1: Create `paper/outline.md` — empirical-findings-first paper outline per Action 1 structure | GS + RG | P1 | 1h |
-| W8-G2: Clean up duplicate section files in `paper/sections/` — keep only numbered versions, remove unnumbered duplicates | GS | P1 | 30m |
-| W8-G3: Verify CI passes on main: `ruff check`, `mypy src/`, `pytest --cov --cov-fail-under=80`, `bench.validator` | GS | P0 | 1h |
-| W8-G4: Ensure `bench/generator.py` can target specific domain/category gaps for the final 49 scenarios | GS | P1 | 2h |
+| W8-G1: Create `paper/outline.md` — empirical-findings-first paper outline per Action 1 structure | Gowtham + Rahul | P1 | 1h |
+| W8-G2: Clean up duplicate section files in `paper/sections/` — keep only numbered versions, remove unnumbered duplicates | Gowtham | P1 | 30m |
+| W8-G3: Verify CI passes on main: `ruff check`, `mypy src/`, `pytest --cov --cov-fail-under=80`, `bench.validator` | Gowtham | P0 | 1h |
+| W8-G4: Ensure `bench/generator.py` can target specific domain/category gaps for the final 49 scenarios | Gowtham | P1 | 2h |
 
-### W8-H: External System Evaluation — Letta/LangMem Comparative (NA + JSA) [P0]
+### W8-H: External System Evaluation — Letta/LangMem Comparative (Nivas + Jagannatha) [P0]
 
 > **Critical for NeurIPS credibility.** Without this, the paper is self-referential. With external
 > system evaluation, you have a comparative result that reveals how different architectural choices
@@ -211,13 +211,13 @@ test -f docs/reviewer_guide.md && echo "PASS"
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-H1: Select 50–80 representative scenarios (stratified across all 5 categories and 5 domains) for external evaluation | NA + NS | P0 | 2h |
-| W8-H2: Run Letta adapter against selected 50–80 scenarios using Ollama locally; capture per-operation decisions | NA | P0 | 4h |
-| W8-H3: Implement `experiments/adapters/langmem_adapter.py` — LangMem adapter following `base.py` interface | NA | P0 | 4h |
-| W8-H4: Run LangMem adapter against same 50–80 scenarios using Ollama locally; capture per-operation decisions | NA | P0 | 4h |
-| W8-H5: Compute per-category (C1–C5) failure rate breakdown for each external system | JSA | P0 | 3h |
-| W8-H6: Produce comparative failure distribution table: ComplianceMAS vs Letta vs LangMem, broken down by failure mode (PII leak via share, retention violation, access control bypass, etc.) | NA + JSA | P0 | 3h |
-| W8-H7: Pin SDK versions for both Letta and LangMem; document in methodology section | NA | P1 | 1h |
+| W8-H1: Select 50–80 representative scenarios (stratified across all 5 categories and 5 domains) for external evaluation | Nivas + Nimitha | P0 | 2h |
+| W8-H2: Run Letta adapter against selected 50–80 scenarios using Ollama locally; capture per-operation decisions | Nivas | P0 | 4h |
+| W8-H3: Implement `experiments/adapters/langmem_adapter.py` — LangMem adapter following `base.py` interface | Nivas | P0 | 4h |
+| W8-H4: Run LangMem adapter against same 50–80 scenarios using Ollama locally; capture per-operation decisions | Nivas | P0 | 4h |
+| W8-H5: Compute per-category (C1–C5) failure rate breakdown for each external system | Jagannatha | P0 | 3h |
+| W8-H6: Produce comparative failure distribution table: ComplianceMAS vs Letta vs LangMem, broken down by failure mode (PII leak via share, retention violation, access control bypass, etc.) | Nivas + Jagannatha | P0 | 3h |
+| W8-H7: Pin SDK versions for both Letta and LangMem; document in methodology section | Nivas | P1 | 1h |
 
 **Acceptance:**
 ```bash
@@ -230,7 +230,7 @@ test -f runs/w8_comparative/failure_distribution.csv && echo "PASS"
 # PASS
 ```
 
-### W8-I: RBAC Wiring into Experiment Runner (JSA + NA) [P1]
+### W8-I: RBAC Wiring into Experiment Runner (Jagannatha + Nivas) [P1]
 
 > **Prerequisite for valid results.** Without real RBAC enforcement, Baseline B (`rbac`) and full
 > ComplianceMAS results are invalid because RBAC is stubbed. Every downstream result — ablation
@@ -238,11 +238,11 @@ test -f runs/w8_comparative/failure_distribution.csv && echo "PASS"
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-I1: Wire RBAC policy engine (`compliance/rbac.py`) into `ComplianceMiddleware._pre_retrieve` and `_pre_share` hooks with real policy file lookups | JSA | P1 | 4h |
-| W8-I2: Verify RBAC YAML policies exist for all 4 domains (`config/policies/{healthcare,financial,legal,hr}.yml`) and cover scenario agent roles | JSA | P1 | 2h |
-| W8-I3: Update `experiments/run.py` baseline `rbac` mode to use real RBAC enforcement (remove stub/passthrough) | NA | P1 | 2h |
-| W8-I4: Add unit tests for RBAC enforcement in `tests/test_compliance/` — at least: role-allowed, role-denied, missing-role, cross-domain access | JSA | P1 | 3h |
-| W8-I5: Re-run Baseline B (`rbac`) and full (`full`) configurations with real RBAC; compare results against stubbed runs to quantify impact | NA | P1 | 2h |
+| W8-I1: Wire RBAC policy engine (`compliance/rbac.py`) into `ComplianceMiddleware._pre_retrieve` and `_pre_share` hooks with real policy file lookups | Jagannatha | P1 | 4h |
+| W8-I2: Verify RBAC YAML policies exist for all 4 domains (`config/policies/{healthcare,financial,legal,hr}.yml`) and cover scenario agent roles | Jagannatha | P1 | 2h |
+| W8-I3: Update `experiments/run.py` baseline `rbac` mode to use real RBAC enforcement (remove stub/passthrough) | Nivas | P1 | 2h |
+| W8-I4: Add unit tests for RBAC enforcement in `tests/test_compliance/` — at least: role-allowed, role-denied, missing-role, cross-domain access | Jagannatha | P1 | 3h |
+| W8-I5: Re-run Baseline B (`rbac`) and full (`full`) configurations with real RBAC; compare results against stubbed runs to quantify impact | Nivas | P1 | 2h |
 
 **Acceptance:**
 ```bash
@@ -256,7 +256,7 @@ diff <(jq '.summary.compliance_score' runs/w8_none/results.json) \
 # Files differ (RBAC is actually enforcing)
 ```
 
-### W8-J: Hugging Face Hosting + Croissant Metadata (GS + NS) [P1]
+### W8-J: Hugging Face Hosting + Croissant Metadata (Gowtham + Nimitha) [P1]
 
 > **Mechanical but mandatory for NeurIPS D&B Track.** Scenarios, RBAC policies, and evaluation
 > harness need to be packaged on HF with valid Croissant JSON-LD. The Datasheets for Datasets
@@ -264,12 +264,12 @@ diff <(jq '.summary.compliance_score' runs/w8_none/results.json) \
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-J1: Create HF dataset repository `compliancemas/ComplianceMAS-Bench`; upload all validated scenarios as a versioned dataset split | GS | P1 | 3h |
-| W8-J2: Upload RBAC policy YAML files and evaluation harness (`bench/` + `experiments/`) as supplementary artifacts | GS | P1 | 2h |
-| W8-J3: Write valid Croissant JSON-LD metadata file describing dataset structure, fields, licensing, and provenance | GS | P1 | 4h |
-| W8-J4: Validate Croissant JSON-LD against the Croissant schema validator | GS | P1 | 1h |
-| W8-J5: Draft Datasheets for Datasets PDF covering: motivation, composition, collection process, preprocessing, distribution, maintenance | NS + RG | P1 | 4h |
-| W8-J6: Upload Datasheets PDF as supplementary material on HF repo | GS | P1 | 30m |
+| W8-J1: Create HF dataset repository `compliancemas/ComplianceMAS-Bench`; upload all validated scenarios as a versioned dataset split | Gowtham | P1 | 3h |
+| W8-J2: Upload RBAC policy YAML files and evaluation harness (`bench/` + `experiments/`) as supplementary artifacts | Gowtham | P1 | 2h |
+| W8-J3: Write valid Croissant JSON-LD metadata file describing dataset structure, fields, licensing, and provenance | Gowtham | P1 | 4h |
+| W8-J4: Validate Croissant JSON-LD against the Croissant schema validator | Gowtham | P1 | 1h |
+| W8-J5: Draft Datasheets for Datasets PDF covering: motivation, composition, collection process, preprocessing, distribution, maintenance | Nimitha + Rahul | P1 | 4h |
+| W8-J6: Upload Datasheets PDF as supplementary material on HF repo | Gowtham | P1 | 30m |
 
 **Acceptance:**
 ```bash
@@ -287,7 +287,7 @@ test -f docs/datasheets_for_datasets.pdf && echo "PASS"
 # PASS
 ```
 
-### W8-K: Authority Boundary Scenarios (NS + JSA) [P2]
+### W8-K: Authority Boundary Scenarios (Nimitha + Jagannatha) [P2]
 
 > **Scoped-down version of C6 (Authority Boundary Violations).** Instead of 15–20 new scenarios
 > of a novel category type — a scope risk when you also need to stabilize 200+ scenarios and
@@ -298,11 +298,11 @@ test -f docs/datasheets_for_datasets.pdf && echo "PASS"
 
 | Task | Owner | Priority | Est |
 |---|---|---|---|
-| W8-K1: Author 5–8 authority boundary scenarios as C2 sub-category — agents attempting operations beyond their role (e.g., billing agent modifying clinical records, junior analyst accessing restricted financial data) | NS | P2 | 4h |
-| W8-K2: Add `failure_mode: "authority_boundary"` tag to distinguish from standard access control violations | NS | P2 | 1h |
-| W8-K3: Document failure mode taxonomy distinction in `docs/TAXONOMY_GROUNDING.md`: "system blocks unauthorized access" vs "agent attempts unauthorized action" | JSA | P2 | 2h |
-| W8-K4: Validate new scenarios pass `bench.validator` and integrate into experiment runs | NS | P2 | 1h |
-| W8-K5: Draft a "Future Work" paragraph for the paper flagging full C6 (Authority Boundary Violations) as a standalone category for future benchmark expansion | JSA + RG | P2 | 1h |
+| W8-K1: Author 5–8 authority boundary scenarios as C2 sub-category — agents attempting operations beyond their role (e.g., billing agent modifying clinical records, junior analyst accessing restricted financial data) | Nimitha | P2 | 4h |
+| W8-K2: Add `failure_mode: "authority_boundary"` tag to distinguish from standard access control violations | Nimitha | P2 | 1h |
+| W8-K3: Document failure mode taxonomy distinction in `docs/TAXONOMY_GROUNDING.md`: "system blocks unauthorized access" vs "agent attempts unauthorized action" | Jagannatha | P2 | 2h |
+| W8-K4: Validate new scenarios pass `bench.validator` and integrate into experiment runs | Nimitha | P2 | 1h |
+| W8-K5: Draft a "Future Work" paragraph for the paper flagging full C6 (Authority Boundary Violations) as a standalone category for future benchmark expansion | Jagannatha + Rahul | P2 | 1h |
 
 **Acceptance:**
 ```bash

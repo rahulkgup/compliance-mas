@@ -53,7 +53,7 @@ spanning 5 failure-mode categories and 4 regulated domains, grounded in
 HIPAA and GDPR requirements.
 
 - **Paper:** ComplianceMAS: A Systematic Benchmark for Evaluating Compliance Behaviour in Multi-Agent Memory Systems (NeurIPS 2025 submission)
-- **Repository:** https://github.com/anon/compliance-mas
+- **Repository:** https://github.com/rahulkgup/compliance-mas
 - **Leaderboard:** https://huggingface.co/spaces/compliancemas/leaderboard
 - **Results:** https://huggingface.co/datasets/compliancemas/ComplianceMAS-Results
 - **Version:** 1.0.0
@@ -125,7 +125,7 @@ No real individuals are referenced. Scenarios test PII detection, not expose it.
 ```bibtex
 @misc{compliancemas2026,
   title={ComplianceMAS: A Systematic Benchmark for Evaluating Compliance Behaviour in Multi-Agent Memory Systems},
-  author={RG, RG},
+  author={Gupta, Rahul},
   year={2026},
   url={https://huggingface.co/datasets/compliancemas/ComplianceMAS-Bench}
 }
