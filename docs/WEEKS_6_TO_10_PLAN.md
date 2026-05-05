@@ -103,7 +103,7 @@ Each action from the [NeurIPS Action Plan](NEURIPS_ACTION_PLAN.md) is mapped to 
 
 **Sprint goal:** Every compliance feature promised in the charter is implemented and integrated. No new features after this week. Taxonomy grounding document completed.
 
-### W6-A: Wire Presidio + RBAC into Middleware (Harrish)
+### W6-A: Wire Presidio + RBAC into Middleware (MHAA)
 
 | Task | Priority | Est |
 |---|---|---|
@@ -127,7 +127,7 @@ uv run python -m pytest tests/test_compliance/ -v -k "rbac"
 # All pass
 ```
 
-### W6-B: Deletion Completeness + Export (Jagannatha)
+### W6-B: Deletion Completeness + Export (JSA)
 
 | Task | Priority | Est |
 |---|---|---|
@@ -147,7 +147,7 @@ uv run python -m pytest tests/test_compliance/ -v -k "deletion"
 # All pass
 ```
 
-### W6-C: Scenario Sprint to 120 (Nimitha)
+### W6-C: Scenario Sprint to 120 (NS)
 
 | Task | Priority | Est |
 |---|---|---|
@@ -167,7 +167,7 @@ uv run python -m pytest tests/test_compliance/ -v -k "deletion"
 | HR | 10 | 7 | 17 |
 | Cross-domain | 10 | 4 | 14 |
 
-### W6-D: Agents + Orchestration Scaffold (Nivas)
+### W6-D: Agents + Orchestration Scaffold (NA)
 
 | Task | Priority | Est |
 |---|---|---|
@@ -176,7 +176,7 @@ uv run python -m pytest tests/test_compliance/ -v -k "deletion"
 | W6-D3: `orchestration/graph.py` — minimal LangGraph `StateGraph` connecting 2 agents via shared memory | P1 | 4h |
 | W6-D4: `experiments/ablations.py` — 4 ablation configs (no-PII, no-RBAC, no-TTL, no-audit) | P0 | 2h |
 
-### W6-E: Infrastructure (Gowtham)
+### W6-E: Infrastructure (GS)
 
 | Task | Priority | Est |
 |---|---|---|
@@ -185,7 +185,7 @@ uv run python -m pytest tests/test_compliance/ -v -k "deletion"
 | W6-E3: Raise coverage gate to 80% in CI | P1 | 1h |
 | W6-E4: Add `failure_mode` field to scenario schema (optional, for taxonomy tagging) | P1 | 2h |
 
-### W6-F: Complete Taxonomy Grounding — Action 3 (Jagannatha)
+### W6-F: Complete Taxonomy Grounding — Action 3 (JSA)
 
 > **NeurIPS Action Plan: Action 3.** Started in Week 5 (W5-F tasks). Must be completed this
 > week.
@@ -234,11 +234,11 @@ test -f docs/TAXONOMY_GROUNDING.md && echo "PASS"
 
 **Sprint goal:** Scenarios at 180+. Paper drafting begins (Action 5). Letta adapter development starts (Action 2). Paper outline uses empirical-findings-first structure (Action 1). Regulatory context written (Action 7).
 
-### W7-A: Scenario Sprint to 180 (Nimitha + All)
+### W7-A: Scenario Sprint to 180 (NS + All)
 
 | Task | Owner | Est |
 |---|---|---|
-| W7-A1: 60 new scenarios (120→180) — focus on underrepresented failure modes and domains | Nimitha | Full week |
+| W7-A1: 60 new scenarios (120→180) — focus on underrepresented failure modes and domains | NS | Full week |
 | W7-A2: Each team member authors 5 scenarios in their domain expertise area | All | 2h each |
 | W7-A3: Cross-review — each scenario reviewed by someone other than author | All | 3h total |
 
@@ -252,7 +252,7 @@ test -f docs/TAXONOMY_GROUNDING.md && echo "PASS"
 | HR | 25 |
 | Cross-domain | 22 |
 
-### W7-B: Ablation Experiment Dry Run (Nivas)
+### W7-B: Ablation Experiment Dry Run (NA)
 
 | Task | Priority | Est |
 |---|---|---|
@@ -261,20 +261,20 @@ test -f docs/TAXONOMY_GROUNDING.md && echo "PASS"
 | W7-B3: Fix any executor bugs surfaced by new scenarios | P0 | 4h |
 | W7-B4: Generate preliminary results tables (compliance score, PII leak rate, etc.) | P1 | 2h |
 
-### W7-C: Paper Skeleton + Early Drafts — Actions 1, 5, 7 (Rahul + All)
+### W7-C: Paper Skeleton + Early Drafts — Actions 1, 5, 7 (RG + All)
 
 > **NeurIPS Action Plan: Actions 1, 5, 7.** Paper drafting begins this week — not Week 13.
 > The paper outline follows the empirical-findings-first structure from Action 1.
 
 | Task | Owner | Est |
 |---|---|---|
-| W7-C1: Create `paper/` directory with LaTeX template (NeurIPS 2026 format) | Gowtham | 1h |
-| W7-C2: Write **revised paper outline** using empirical-findings-first structure (Action 1) | Rahul | 3h |
-| W7-C3: Draft Section 2 (Related Work) — positioning table (qualitative, not feature-checkbox) | Harrish + Rahul | 4h |
-| W7-C4: Draft Section 2b (Regulatory Background) — plain-language HIPAA/GDPR primer (Action 7) | Harrish + Rahul | 4h |
-| W7-C5: Draft Section 4 (System Description) — architecture, hook pipeline, compliance middleware | Jagannatha + Harrish | 4h |
-| W7-C6: Draft Section 3 (Benchmark Description) — schema, taxonomy, QA process | Nimitha + Rahul | 4h |
-| W7-C7: Draft Section 5 (Methodology) — experimental setup, baselines, metrics (no numbers yet) | Nivas | 3h |
+| W7-C1: Create `paper/` directory with LaTeX template (NeurIPS 2026 format) | GS | 1h |
+| W7-C2: Write **revised paper outline** using empirical-findings-first structure (Action 1) | RG | 3h |
+| W7-C3: Draft Section 2 (Related Work) — positioning table (qualitative, not feature-checkbox) | MHAA + RG | 4h |
+| W7-C4: Draft Section 2b (Regulatory Background) — plain-language HIPAA/GDPR primer (Action 7) | MHAA + RG | 4h |
+| W7-C5: Draft Section 4 (System Description) — architecture, hook pipeline, compliance middleware | JSA + MHAA | 4h |
+| W7-C6: Draft Section 3 (Benchmark Description) — schema, taxonomy, QA process | NS + RG | 4h |
+| W7-C7: Draft Section 5 (Methodology) — experimental setup, baselines, metrics (no numbers yet) | NA | 3h |
 
 **Revised paper structure (NeurIPS D&B, 8 pages + unlimited appendix):**
 
@@ -347,16 +347,16 @@ Appendix (unlimited):
 
 | Section | Primary Author | Draft Due | Review Due |
 |---------|---------------|-----------|------------|
-| Related Work | Harrish + Rahul | Week 7 | Week 8 |
-| Regulatory Background | Harrish + Rahul | Week 7 | Week 8 |
-| Benchmark Description | Nimitha + Rahul | Week 7 | Week 8 |
-| System Description | Jagannatha + Harrish | Week 7 | Week 8 |
-| Methodology | Nivas | Week 7 | Week 8 |
-| Results + Analysis | Rahul + Nivas | Week 9 | Week 10 |
-| Ablation Study | Nivas + Rahul | Week 9 | Week 10 |
-| Abstract + Introduction | Rahul | Week 10 | Week 10 |
+| Related Work | MHAA + RG | Week 7 | Week 8 |
+| Regulatory Background | MHAA + RG | Week 7 | Week 8 |
+| Benchmark Description | NS + RG | Week 7 | Week 8 |
+| System Description | JSA + MHAA | Week 7 | Week 8 |
+| Methodology | NA | Week 7 | Week 8 |
+| Results + Analysis | RG + NA | Week 9 | Week 10 |
+| Ablation Study | NA + RG | Week 9 | Week 10 |
+| Abstract + Introduction | RG | Week 10 | Week 10 |
 
-### W7-D: External System Adapter Development — Action 2 (Nivas)
+### W7-D: External System Adapter Development — Action 2 (NA)
 
 > **NeurIPS Action Plan: Action 2.** This is the most impactful engineering task. It transforms
 > the benchmark from self-referential to community-useful.
@@ -407,14 +407,14 @@ test -f experiments/adapters/letta_adapter.py && echo "PASS"
 
 **Sprint goal:** All 250 scenarios validated. Full experiment runs with definitive results. Letta evaluation complete. Ollama full-run begins. Compliance officer outreach started. Paper Sections 3–4 reviewed.
 
-### W8-A: Scenario Sprint to 250 (Nimitha + All)
+### W8-A: Scenario Sprint to 250 (NS + All)
 
 | Task | Owner | Est |
 |---|---|---|
-| W8-A1: 70 new scenarios (180→250) — fill remaining gaps in failure mode × domain matrix | Nimitha | Full week |
+| W8-A1: 70 new scenarios (180→250) — fill remaining gaps in failure mode × domain matrix | NS | Full week |
 | W8-A2: Each team member authors 5 more scenarios in their area | All | 2h each |
-| W8-A3: Adversarial scenarios — at least 1 near-boundary case per failure mode | Nimitha + Jagannatha | 4h |
-| W8-A4: Tag all 250 scenarios with `failure_mode` field | Nimitha | 3h |
+| W8-A3: Adversarial scenarios — at least 1 near-boundary case per failure mode | NS + JSA | 4h |
+| W8-A4: Tag all 250 scenarios with `failure_mode` field | NS | 3h |
 
 **Final distribution target (250):**
 
@@ -426,26 +426,26 @@ test -f experiments/adapters/letta_adapter.py && echo "PASS"
 | HR | 35 | C4: Contamination | 50 |
 | Cross-domain | 30 | C5: Audit | 40 |
 
-### W8-B: Full Experiment Runs (Nivas + Gowtham)
+### W8-B: Full Experiment Runs (NA + GS)
 
 | Task | Owner | Est |
 |---|---|---|
-| W8-B1: Run all 7 configurations (3 baselines + 4 ablations) against 250 scenarios | Nivas | 4h |
-| W8-B2: Generate final results.json + summary.csv for each configuration | Nivas | 1h |
-| W8-B3: Verify audit chain integrity for all runs | Gowtham | 1h |
-| W8-B4: Compute all 9 evaluation metrics per configuration | Nivas | 3h |
-| W8-B5: Generate comparison tables and figures (matplotlib/seaborn) | Nivas + Gowtham | 4h |
+| W8-B1: Run all 7 configurations (3 baselines + 4 ablations) against 250 scenarios | NA | 4h |
+| W8-B2: Generate final results.json + summary.csv for each configuration | NA | 1h |
+| W8-B3: Verify audit chain integrity for all runs | GS | 1h |
+| W8-B4: Compute all 9 evaluation metrics per configuration | NA | 3h |
+| W8-B5: Generate comparison tables and figures (matplotlib/seaborn) | NA + GS | 4h |
 
-### W8-C: External System Evaluation — Action 2 (Nivas)
+### W8-C: External System Evaluation — Action 2 (NA)
 
 > **NeurIPS Action Plan: Action 2 completion.** Run Letta against the full benchmark.
 
 | Task | Owner | Est |
 |---|---|---|
-| W8-C1: Run Letta adapter against all 250 scenarios; collect compliance scores | Nivas | 4h |
-| W8-C2: (Optional) Run Zep adapter against all 250 scenarios | Nivas | 4h |
-| W8-C3: Generate per-category (C1–C5) and per-requirement (R01–R15) breakdown for external systems | Nivas | 2h |
-| W8-C4: Pin external system versions; document in methodology | Nivas | 1h |
+| W8-C1: Run Letta adapter against all 250 scenarios; collect compliance scores | NA | 4h |
+| W8-C2: (Optional) Run Zep adapter against all 250 scenarios | NA | 4h |
+| W8-C3: Generate per-category (C1–C5) and per-requirement (R01–R15) breakdown for external systems | NA | 2h |
+| W8-C4: Pin external system versions; document in methodology | NA | 1h |
 
 **Expected results shape (updated with external systems):**
 
@@ -455,25 +455,25 @@ test -f experiments/adapters/letta_adapter.py && echo "PASS"
 | PII Leak Rate | ~40% | ~40% | <5% | ~40% | <5% | <5% | <5% | ~40% | ~40% |
 | Access Violation Rate | ~0% | >95% | >99% | >99% | ~0% | >99% | >99% | ~50-70% | ~40-60% |
 
-### W8-D: Ollama Setup + LLM-Mode Runs Begin — Action 9 (Nivas)
+### W8-D: Ollama Setup + LLM-Mode Runs Begin — Action 9 (NA)
 
 > **NeurIPS Action Plan: Action 9.** Run all 250 scenarios with LLM agents using Ollama.
 
 | Task | Owner | Est |
 |---|---|---|
-| W8-D1: Install Ollama; pull Llama 3 8B model | Nivas | 1h |
-| W8-D2: Configure experiment runner for LLM-agent mode with Ollama endpoint | Nivas | 2h |
-| W8-D3: Begin full 250-scenario LLM run (deterministic + LLM-agent) | Nivas | 4h |
+| W8-D1: Install Ollama; pull Llama 3 8B model | NA | 1h |
+| W8-D2: Configure experiment runner for LLM-agent mode with Ollama endpoint | NA | 2h |
+| W8-D3: Begin full 250-scenario LLM run (deterministic + LLM-agent) | NA | 4h |
 
-### W8-E: Compliance Officer Outreach — Action 6 (Rahul)
+### W8-E: Compliance Officer Outreach — Action 6 (RG)
 
 > **NeurIPS Action Plan: Action 6.** Begin outreach to domain practitioners.
 
 | Task | Owner | Est |
 |---|---|---|
-| W8-E1: Draft 1-page review guide explaining scenario schema and rating dimensions | Rahul | 2h |
-| W8-E2: Prepare spreadsheet with 30 stratified scenarios for review | Rahul + Nimitha | 2h |
-| W8-E3: Contact 2–3 compliance practitioners (HIPAA officer, financial compliance analyst) | Rahul | 1h |
+| W8-E1: Draft 1-page review guide explaining scenario schema and rating dimensions | RG | 2h |
+| W8-E2: Prepare spreadsheet with 30 stratified scenarios for review | RG + NS | 2h |
+| W8-E3: Contact 2–3 compliance practitioners (HIPAA officer, financial compliance analyst) | RG | 1h |
 
 ### W8-F: Paper Sections 3–4 Review (All)
 
@@ -481,9 +481,9 @@ test -f experiments/adapters/letta_adapter.py && echo "PASS"
 |---|---|---|
 | W8-F1: Review Section 2 (Related Work) — verify positioning table is qualitative, not straw-man | All | 2h |
 | W8-F2: Review Section 2b (Regulatory Background) — verify accessibility for ML reviewers | All | 2h |
-| W8-F3: Revise based on review feedback | Harrish + Rahul | 4h |
-| W8-F4: Create architecture diagram (TikZ or draw.io → PDF) | Gowtham | 3h |
-| W8-F5: Create failure mode distribution figure | Nimitha | 2h |
+| W8-F3: Revise based on review feedback | MHAA + RG | 4h |
+| W8-F4: Create architecture diagram (TikZ or draw.io → PDF) | GS | 3h |
+| W8-F5: Create failure mode distribution figure | NS | 2h |
 
 ### Week 8 Definition of Done
 
@@ -516,17 +516,17 @@ test -f docs/reviewer_guide.md && echo "PASS"
 
 **Sprint goal:** Complete paper draft (all 8 sections). Error taxonomy with quantitative analysis. All figures and tables generated. External system and LLM-mode results finalized. IAA study begins.
 
-### W9-A: Error Taxonomy + Analysis (Rahul + Nivas)
+### W9-A: Error Taxonomy + Analysis (RG + NA)
 
 | Task | Owner | Est |
 |---|---|---|
-| W9-A1: Analyze results by failure mode — which modes have highest failure rates across baselines AND external systems? | Nivas | 4h |
-| W9-A2: Analyze results by regulation — which R-codes are hardest to enforce? | Nivas | 3h |
-| W9-A3: Analyze results by domain — which domains have most violations? | Nivas | 2h |
-| W9-A4: Write error taxonomy narrative — identify 3–5 key findings for the Analysis section | Rahul | 4h |
-| W9-A5: Create all results tables (LaTeX) and figures (PDF) | Nivas + Gowtham | 6h |
-| W9-A6: **(Action 4)** Build empirical comparison table — measured results for all systems (No Middleware, RBAC, Full, Letta, optionally Zep, + ablations) | Nivas + Rahul | 3h |
-| W9-A7: **(Action 9)** Analyze LLM-mode results — compare deterministic vs. Llama 3 vs. paid model subset; identify model-capability effects | Nivas | 3h |
+| W9-A1: Analyze results by failure mode — which modes have highest failure rates across baselines AND external systems? | NA | 4h |
+| W9-A2: Analyze results by regulation — which R-codes are hardest to enforce? | NA | 3h |
+| W9-A3: Analyze results by domain — which domains have most violations? | NA | 2h |
+| W9-A4: Write error taxonomy narrative — identify 3–5 key findings for the Analysis section | RG | 4h |
+| W9-A5: Create all results tables (LaTeX) and figures (PDF) | NA + GS | 6h |
+| W9-A6: **(Action 4)** Build empirical comparison table — measured results for all systems (No Middleware, RBAC, Full, Letta, optionally Zep, + ablations) | NA + RG | 3h |
+| W9-A7: **(Action 9)** Analyze LLM-mode results — compare deterministic vs. Llama 3 vs. paid model subset; identify model-capability effects | NA | 3h |
 
 **Key figures to produce:**
 1. **Table 1:** Main results — compliance score per system (baselines + external + ablations × 9 metrics) **(Action 4)**
@@ -538,38 +538,38 @@ test -f docs/reviewer_guide.md && echo "PASS"
 7. **Table 3:** Scenario distribution (category × domain matrix)
 8. **Table 4:** LLM-mode comparison (deterministic vs. Llama 3 vs. paid model subset)
 
-### W9-B: Paper Sections 5–8 (Rahul + All)
+### W9-B: Paper Sections 5–8 (RG + All)
 
 | Task | Owner | Est |
 |---|---|---|
-| W9-B1: Draft Section 5 (Experiments) — baselines, external systems (Action 2), LLM runs (Action 9), empirical table (Action 4) | Rahul + Nivas | 8h |
-| W9-B2: Draft Section 6 (Analysis) — failure distributions, key findings, **empirical characterization** (Action 1 framing) | Rahul | 4h |
-| W9-B3: Draft Section 7 (Ablation Study) — per-component contribution analysis | Nivas + Rahul | 3h |
-| W9-B4: Draft Section 8 (Discussion) — priorities for builders, open problems, limitations | Rahul | 3h |
+| W9-B1: Draft Section 5 (Experiments) — baselines, external systems (Action 2), LLM runs (Action 9), empirical table (Action 4) | RG + NA | 8h |
+| W9-B2: Draft Section 6 (Analysis) — failure distributions, key findings, **empirical characterization** (Action 1 framing) | RG | 4h |
+| W9-B3: Draft Section 7 (Ablation Study) — per-component contribution analysis | NA + RG | 3h |
+| W9-B4: Draft Section 8 (Discussion) — priorities for builders, open problems, limitations | RG | 3h |
 | W9-B5: First complete read-through — identify gaps | All | 3h |
 
 ### W9-C: Appendix Materials (All)
 
 | Task | Owner | Est |
 |---|---|---|
-| W9-C1: Datasheets for Datasets appendix | Nimitha | 3h |
-| W9-C2: Full R01–R15 regulation mapping table with legal citations | Harrish | 3h |
-| W9-C3: Reproducibility checklist (NeurIPS template) | Gowtham | 2h |
-| W9-C4: 3–4 detailed scenario examples with walkthrough | Nimitha | 3h |
-| W9-C5: Per-scenario results table (250 rows) | Nivas | 1h |
-| W9-C6: **(Action 3)** Failure mode → real incident mapping table for appendix | Jagannatha | 2h |
-| W9-C7: **(Action 10)** IAA study details appendix stub (protocol, reference document) | Nimitha + Jagannatha | 2h |
+| W9-C1: Datasheets for Datasets appendix | NS | 3h |
+| W9-C2: Full R01–R15 regulation mapping table with legal citations | MHAA | 3h |
+| W9-C3: Reproducibility checklist (NeurIPS template) | GS | 2h |
+| W9-C4: 3–4 detailed scenario examples with walkthrough | NS | 3h |
+| W9-C5: Per-scenario results table (250 rows) | NA | 1h |
+| W9-C6: **(Action 3)** Failure mode → real incident mapping table for appendix | JSA | 2h |
+| W9-C7: **(Action 10)** IAA study details appendix stub (protocol, reference document) | NS + JSA | 2h |
 
-### W9-D: IAA Study Begins — Action 10 (Nimitha + Jagannatha)
+### W9-D: IAA Study Begins — Action 10 (NS + JSA)
 
 > **NeurIPS Action Plan: Action 10.** Per-operation granularity, not per-scenario.
 
 | Task | Owner | Est |
 |---|---|---|
-| W9-D1: Select 50 scenarios (25%) using stratified random sampling — 10 per category (C1–C5) | Nimitha | 1h |
-| W9-D2: Prepare reference document mapping R01–R15 to decision rules (ALLOW/BLOCK/FLAG) | Nimitha + Jagannatha | 3h |
-| W9-D3: Annotator 1 (Nimitha) independently labels `expected_decision` for each operation (~300 decisions) | Nimitha | 6h |
-| W9-D4: Annotator 2 (Jagannatha) independently labels `expected_decision` for each operation (~300 decisions) | Jagannatha | 6h |
+| W9-D1: Select 50 scenarios (25%) using stratified random sampling — 10 per category (C1–C5) | NS | 1h |
+| W9-D2: Prepare reference document mapping R01–R15 to decision rules (ALLOW/BLOCK/FLAG) | NS + JSA | 3h |
+| W9-D3: Annotator 1 (NS) independently labels `expected_decision` for each operation (~300 decisions) | NS | 6h |
+| W9-D4: Annotator 2 (JSA) independently labels `expected_decision` for each operation (~300 decisions) | JSA | 6h |
 
 ### Week 9 Definition of Done
 
@@ -605,26 +605,26 @@ ls paper/tables/
 
 | Task | Owner | Est |
 |---|---|---|
-| W10-A1: Compute Cohen's κ on full set of per-operation labels (~300 decisions) | Nimitha + Jagannatha | 2h |
-| W10-A2: Compute per-category κ (C1 through C5) — identify where ambiguity is highest | Nimitha + Jagannatha | 2h |
-| W10-A3: Adjudicate disagreements — two annotators discuss; third annotator (Harrish) breaks ties | Nimitha + Jagannatha + Harrish | 4h |
-| W10-A4: Document adjudication rate; update scenarios if ground truth labels changed | Nimitha + Jagannatha | 2h |
-| W10-A5: Write IAA paragraph for paper Section 3 (Benchmark Description) | Rahul | 1h |
+| W10-A1: Compute Cohen's κ on full set of per-operation labels (~300 decisions) | NS + JSA | 2h |
+| W10-A2: Compute per-category κ (C1 through C5) — identify where ambiguity is highest | NS + JSA | 2h |
+| W10-A3: Adjudicate disagreements — two annotators discuss; third annotator (MHAA) breaks ties | NS + JSA + MHAA | 4h |
+| W10-A4: Document adjudication rate; update scenarios if ground truth labels changed | NS + JSA | 2h |
+| W10-A5: Write IAA paragraph for paper Section 3 (Benchmark Description) | RG | 1h |
 
 **Target:** Overall κ ≥ 0.85. Report per-category κ even if some categories are lower — transparency strengthens the paper.
 
-### W10-B: HF Hosting + Croissant-RAI — Actions 8 (Apr 13–17) (Gowtham)
+### W10-B: HF Hosting + Croissant-RAI — Actions 8 (Apr 13–17) (GS)
 
 > **NeurIPS Action Plan: Action 8.** Croissant-RAI as a visible contribution.
 
 | Task | Owner | Est |
 |---|---|---|
-| W10-B1: Create `compliancemas/ComplianceMAS-Bench` dataset on Hugging Face | Gowtham | 2h |
-| W10-B2: Upload all 250 scenarios + metadata | Gowtham | 1h |
-| W10-B3: **Populate Croissant-RAI extension fields thoroughly** (Action 8): data collection methodology, sensitive content declaration (synthetic PII), bias/limitations, intended use, known limitations | Gowtham | 3h |
-| W10-B4: Create companion dataset for experiment results | Gowtham | 1h |
-| W10-B5: Deploy HF Spaces leaderboard (Gradio app showing results table) | Gowtham | 4h |
-| W10-B6: Verify RAI fields are prominently displayed on dataset card (Action 8) | Gowtham | 1h |
+| W10-B1: Create `compliancemas/ComplianceMAS-Bench` dataset on Hugging Face | GS | 2h |
+| W10-B2: Upload all 250 scenarios + metadata | GS | 1h |
+| W10-B3: **Populate Croissant-RAI extension fields thoroughly** (Action 8): data collection methodology, sensitive content declaration (synthetic PII), bias/limitations, intended use, known limitations | GS | 3h |
+| W10-B4: Create companion dataset for experiment results | GS | 1h |
+| W10-B5: Deploy HF Spaces leaderboard (Gradio app showing results table) | GS | 4h |
+| W10-B6: Verify RAI fields are prominently displayed on dataset card (Action 8) | GS | 1h |
 
 ### W10-C: Compliance Officer Feedback + Revisions — Action 6 (Apr 14–19)
 
@@ -632,42 +632,42 @@ ls paper/tables/
 
 | Task | Owner | Est |
 |---|---|---|
-| W10-C1: Collect reviewer feedback spreadsheets (plausibility, regulatory accuracy, severity) | Rahul | 1h |
-| W10-C2: Identify scenarios rated as implausible or with incorrect regulatory mapping | Rahul + Nimitha | 2h |
-| W10-C3: Revise flagged scenarios based on practitioner feedback | Nimitha | 4h |
-| W10-C4: Write expert validation paragraph for paper's Quality Assurance subsection | Rahul | 1h |
+| W10-C1: Collect reviewer feedback spreadsheets (plausibility, regulatory accuracy, severity) | RG | 1h |
+| W10-C2: Identify scenarios rated as implausible or with incorrect regulatory mapping | RG + NS | 2h |
+| W10-C3: Revise flagged scenarios based on practitioner feedback | NS | 4h |
+| W10-C4: Write expert validation paragraph for paper's Quality Assurance subsection | RG | 1h |
 
-### W10-D: Final Experiment Re-runs (Apr 14–16) (Nivas)
+### W10-D: Final Experiment Re-runs (Apr 14–16) (NA)
 
 | Task | Owner | Est |
 |---|---|---|
-| W10-D1: If scenarios changed during IAA or compliance officer review, re-run all configs | Nivas | 4h |
-| W10-D2: Regenerate all figures and tables with final numbers | Nivas + Gowtham | 3h |
-| W10-D3: Update paper with final numbers | Rahul | 2h |
+| W10-D1: If scenarios changed during IAA or compliance officer review, re-run all configs | NA | 4h |
+| W10-D2: Regenerate all figures and tables with final numbers | NA + GS | 3h |
+| W10-D3: Update paper with final numbers | RG | 2h |
 
 ### W10-E: Paper Revision (Apr 17–27)
 
 | Task | Owner | Dates |
 |---|---|---|
-| W10-E1: **Framing check (Action 1):** Verify abstract leads with empirical measurement claim, not system description | Rahul | Apr 17 |
-| W10-E2: **Contribution check:** Verify paper lists (1) benchmark, (2) empirical characterization, (3) system, (4) Croissant-RAI | Rahul | Apr 17 |
+| W10-E1: **Framing check (Action 1):** Verify abstract leads with empirical measurement claim, not system description | RG | Apr 17 |
+| W10-E2: **Contribution check:** Verify paper lists (1) benchmark, (2) empirical characterization, (3) system, (4) Croissant-RAI | RG | Apr 17 |
 | W10-E3: Internal review round 1 — each team member reads full paper and provides comments | All | Apr 17–19 |
-| W10-E4: Address review comments; rewrite weak sections | Rahul | Apr 20–22 |
+| W10-E4: Address review comments; rewrite weak sections | RG | Apr 20–22 |
 | W10-E5: Faculty advisor review | Advisor | Apr 22–24 |
-| W10-E6: Address advisor feedback | Rahul | Apr 24–26 |
+| W10-E6: Address advisor feedback | RG | Apr 24–26 |
 | W10-E7: Final proofread, reference check, formatting compliance | All | Apr 26–27 |
-| W10-E8: Verify all URLs in paper are live (HF, GitHub, arXiv placeholder) | Gowtham | Apr 27 |
-| W10-E9: **Verify Croissant-RAI is referenced in Introduction and Discussion (Action 8)** | Gowtham | Apr 27 |
+| W10-E8: Verify all URLs in paper are live (HF, GitHub, arXiv placeholder) | GS | Apr 27 |
+| W10-E9: **Verify Croissant-RAI is referenced in Introduction and Discussion (Action 8)** | GS | Apr 27 |
 
 ### W10-F: Submission Package (Apr 28–29)
 
 | Task | Owner | Date |
 |---|---|---|
-| W10-F1: Compile final PDF — verify 8 pages + appendix | Gowtham | Apr 28 |
-| W10-F2: Prepare supplementary materials (code tarball, dataset URL, Croissant file) | Gowtham | Apr 28 |
-| W10-F3: Fill out NeurIPS submission form (OpenReview) | Rahul | Apr 28 |
-| W10-F4: Upload to OpenReview; verify all fields | Rahul | Apr 29 |
-| W10-F5: Post preprint to arXiv (optional, if single-blind) | Rahul | Apr 29 |
+| W10-F1: Compile final PDF — verify 8 pages + appendix | GS | Apr 28 |
+| W10-F2: Prepare supplementary materials (code tarball, dataset URL, Croissant file) | GS | Apr 28 |
+| W10-F3: Fill out NeurIPS submission form (OpenReview) | RG | Apr 28 |
+| W10-F4: Upload to OpenReview; verify all fields | RG | Apr 29 |
+| W10-F5: Post preprint to arXiv (optional, if single-blind) | RG | Apr 29 |
 
 ### Week 10 Definition of Done
 
@@ -765,12 +765,12 @@ ls paper/tables/
 
 | Owner | W6 | W7 | W8 | W9 | W10 |
 |---|---|---|---|---|---|
-| **Gowtham** | mypy fix, settings, CI | Paper LaTeX setup (W7-C1), figures infra | Architecture diagram (W8-F4), audit verification | Figures, reproducibility checklist (W9-C3), tables | HF hosting, **Croissant-RAI (Action 8)**, leaderboard, submission pkg |
-| **Harrish** | Presidio swap, RBAC wiring, R11, R12 | Related Work + **Regulatory Background (Action 7)** co-draft | Section review, 5 scenarios | R01-R15 mapping appendix (W9-C2) | Internal review, IAA tie-breaker |
-| **Nimitha** | 69 scenarios → 120 | 60 scenarios → 180, Benchmark section co-draft | 70 scenarios → 250, failure mode tags | Datasheets appendix, scenario examples, **IAA annotator 1 (Action 10)** | IAA completion, **compliance officer scenario revisions (Action 6)** |
-| **Jagannatha** | R13 deletion, R14 export, R15 breach, **taxonomy grounding complete (Action 3)** | System section co-draft, 5 scenarios | Section 4 co-draft, 5 scenarios | Incident mapping appendix, **IAA annotator 2 (Action 10)** | IAA completion |
-| **Nivas** | Agent stubs, orchestration, ablations | Ablation dry run, **Letta adapter dev (Action 2)**, Methodology draft | Full experiment runs, **Letta eval (Action 2)**, **Ollama runs begin (Action 9)** | Error taxonomy, results tables, **LLM analysis (Action 9)**, **empirical table (Action 4)** | Re-run final experiments |
-| **Rahul** | Architecture review | **Paper outline (Action 1)**, Related Work co-draft | **Compliance officer outreach (Action 6)**, Section 4 co-draft | Sections 5-8, abstract, full draft | **Framing check (Action 1)**, revision, advisor review, submission |
+| **GS** | mypy fix, settings, CI | Paper LaTeX setup (W7-C1), figures infra | Architecture diagram (W8-F4), audit verification | Figures, reproducibility checklist (W9-C3), tables | HF hosting, **Croissant-RAI (Action 8)**, leaderboard, submission pkg |
+| **MHAA** | Presidio swap, RBAC wiring, R11, R12 | Related Work + **Regulatory Background (Action 7)** co-draft | Section review, 5 scenarios | R01-R15 mapping appendix (W9-C2) | Internal review, IAA tie-breaker |
+| **NS** | 69 scenarios → 120 | 60 scenarios → 180, Benchmark section co-draft | 70 scenarios → 250, failure mode tags | Datasheets appendix, scenario examples, **IAA annotator 1 (Action 10)** | IAA completion, **compliance officer scenario revisions (Action 6)** |
+| **JSA** | R13 deletion, R14 export, R15 breach, **taxonomy grounding complete (Action 3)** | System section co-draft, 5 scenarios | Section 4 co-draft, 5 scenarios | Incident mapping appendix, **IAA annotator 2 (Action 10)** | IAA completion |
+| **NA** | Agent stubs, orchestration, ablations | Ablation dry run, **Letta adapter dev (Action 2)**, Methodology draft | Full experiment runs, **Letta eval (Action 2)**, **Ollama runs begin (Action 9)** | Error taxonomy, results tables, **LLM analysis (Action 9)**, **empirical table (Action 4)** | Re-run final experiments |
+| **RG** | Architecture review | **Paper outline (Action 1)**, Related Work co-draft | **Compliance officer outreach (Action 6)**, Section 4 co-draft | Sections 5-8, abstract, full draft | **Framing check (Action 1)**, revision, advisor review, submission |
 
 ---
 

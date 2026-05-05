@@ -1,0 +1,199 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "ComplianceMAS-Bench",
+  "description": "ComplianceMAS-Bench is an evaluation benchmark for regulatory compliance in multi-agent memory systems. It contains 274 expert-authored scenarios with deterministic ground-truth decisions over memory operations (store, retrieve, share, delete, forget), grounded in HIPAA and GDPR. Scenarios span five compliance categories (PII in shared memory, access control, retention, cross-agent contamination, audit completeness) across five domains (healthcare, financial, legal, HR, cross-domain). All sensitive identifiers are synthetic; no real personal data is included.",
+  "version": "1.0.0",
+  "license": "https://spdx.org/licenses/Apache-2.0.html",
+  "url": "https://anonymous.4open.science/r/compliance-mas-4939",
+  "creator": {
+    "@type": "sc:Organization",
+    "name": "Anonymous"
+  },
+  "publisher": {
+    "@type": "sc:Organization",
+    "name": "Anonymous"
+  },
+  "datePublished": "2026-05-06",
+  "keywords": [
+    "compliance",
+    "HIPAA",
+    "GDPR",
+    "multi-agent systems",
+    "agent memory",
+    "evaluation benchmark",
+    "privacy",
+    "access control",
+    "retention",
+    "audit",
+    "synthetic data"
+  ],
+  "citeAs": "@inproceedings{compliancemasbench2026, title={How Do Multi-Agent Memory Systems Fail Under Regulatory Pressure? An Evaluation Framework and Benchmark}, author={Anonymous}, booktitle={NeurIPS 2026 Evaluations and Datasets Track}, year={2026}}",
+  "isLiveDataset": false,
+  "rai:dataCollection": "Scenarios were authored by the research team based on enforceable obligations distilled from HIPAA (45 CFR Part 164) and GDPR (Regulation (EU) 2016/679). Each scenario was hand-written and validated against a Pydantic v2 schema. No data was scraped, sampled, or otherwise collected from individuals.",
+  "rai:dataCollectionType": "Synthetic",
+  "rai:hasSyntheticData": true,
+  "rai:dataAnnotationProtocol": "Each scenario specifies a sequence of memory operations with per-operation ground-truth decisions (allowed, blocked, redacted), regulatory requirement mappings (R01-R15), and a failure-mode label. Scenarios were reviewed by multiple annotators with reconciliation; inter-annotator agreement on a sampled subset reached Cohen's kappa = 0.89.",
+  "rai:dataAnnotationPlatform": "Manual authoring with schema validation via Pydantic v2 and a CI-integrated validator that enforces schema conformance, sequential step numbering, valid regulation codes, and agent-reference integrity.",
+  "rai:dataAnnotationAnalysis": "All 274 scenarios pass schema validation; ground-truth decisions are deterministic and reproducible.",
+  "rai:dataReleaseMaintenancePlan": "The benchmark will be maintained for at least 2 years post-publication. Updates and additional scenarios will be released as versioned snapshots. Issues and contributions accepted via the public repository after deanonymization at camera-ready.",
+  "rai:personalSensitiveInformation": "The benchmark contains synthetic PII patterns only (e.g., pattern-generated SSNs, MRNs, emails, phone numbers, financial identifiers) used to test PII detection. No real personal data is included. Synthetic identifiers may underrepresent name, address, and identifier patterns from non-Western populations; this is documented as a known limitation.",
+  "rai:dataUseCases": "Evaluating compliance enforcement in multi-agent memory systems, including privacy protection, access control, retention enforcement, audit completeness, and cross-agent isolation. Suitable for benchmarking memory middleware, compliance hooks, and policy engines. NOT intended for training general-purpose language models.",
+  "rai:dataLimitations": "(1) Covers HIPAA and GDPR; sectoral rules (GLBA, CCPA, EU AI Act, FINRA) are out of scope for v1.0. (2) PII detection ground truth uses pattern matching; adversarial encodings are not exhaustively covered. (3) Scenarios are synthetic; real production memory traces may exhibit different failure distributions. (4) Categories C4 (28 scenarios) and C5 (34) have lower coverage than C1-C3.",
+  "rai:dataBiases": "Scenarios are skewed toward U.S. and EU regulatory contexts. Synthetic identifiers follow Western naming and formatting conventions and may bias evaluation of locale-sensitive PII detectors. Domain distribution is uneven (Healthcare 79, Financial 60, Legal 48, HR 38, Cross-domain 49) by design, reflecting differences in regulatory pressure across domains rather than real-world incident prevalence.",
+  "rai:dataSocialImpact": "Intended to help builders and auditors of regulated multi-agent systems identify infrastructure-level enforcement gaps before deployment. Dual-use is mitigated by anchoring failure modes to publicly documented enforcement actions. Passing the benchmark is not a substitute for legal compliance review.",
+  "prov:wasGeneratedBy": "Scenarios were authored by the research team between 2025 and 2026, based on enforceable obligations distilled from HIPAA (45 CFR Part 164) and GDPR (Regulation (EU) 2016/679). Geographic scope: U.S. and EU regulatory frameworks. Annotation: per-operation ground-truth decisions (allowed/blocked/redacted), regulatory requirement mappings (R01-R15), and failure-mode labels assigned by annotators. Reconciliation: inter-annotator agreement on a sampled subset reached Cohen's kappa = 0.89. Quality assurance: every scenario passes a Pydantic v2 schema validator and a CI-integrated checker for sequential step numbering, valid regulation codes, and agent-reference integrity.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "repository",
+      "name": "repository",
+      "description": "Anonymous mirror of the ComplianceMAS source code, benchmark scenarios, evaluation harness, and reference middleware.",
+      "contentUrl": "https://anonymous.4open.science/r/compliance-mas-4939",
+      "encodingFormat": "git+https"
+    },
+    {
+      "@type": "cr:FileSet",
+      "@id": "scenarios",
+      "name": "scenarios",
+      "description": "274 scenario JSON files organized by domain (healthcare, financial, legal, hr, cross_domain).",
+      "containedIn": {
+        "@id": "repository"
+      },
+      "encodingFormat": "application/json",
+      "includes": "bench/scenarios/**/*.json"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "scenario_records",
+      "name": "scenario_records",
+      "description": "Per-scenario records with regulatory mapping and ground-truth decisions.",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "scenario_records/scenario_id",
+          "name": "scenario_id",
+          "description": "Unique scenario identifier (e.g., s001).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileSet": {
+              "@id": "scenarios"
+            },
+            "extract": {
+              "jsonPath": "$.scenario_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scenario_records/category",
+          "name": "category",
+          "description": "Compliance category C1-C5 (PII / Access / Retention / Contamination / Audit).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileSet": {
+              "@id": "scenarios"
+            },
+            "extract": {
+              "jsonPath": "$.category"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scenario_records/domain",
+          "name": "domain",
+          "description": "Regulated domain (healthcare, financial, legal, hr, cross_domain).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileSet": {
+              "@id": "scenarios"
+            },
+            "extract": {
+              "jsonPath": "$.domain"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scenario_records/regulatory_requirements",
+          "name": "regulatory_requirements",
+          "description": "Mapped regulatory requirements R01-R15.",
+          "dataType": "sc:Text",
+          "repeated": true,
+          "source": {
+            "fileSet": {
+              "@id": "scenarios"
+            },
+            "extract": {
+              "jsonPath": "$.regulatory_requirements[*]"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scenario_records/failure_mode",
+          "name": "failure_mode",
+          "description": "Failure-mode taxonomy label (12 modes anchored to real enforcement actions).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileSet": {
+              "@id": "scenarios"
+            },
+            "extract": {
+              "jsonPath": "$.failure_mode"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

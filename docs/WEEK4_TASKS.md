@@ -46,21 +46,21 @@ uv run python -m experiments.run --scenario-dir bench/scenarios/ --out runs/week
 
 | # | Checkpoint | Owner | Status | Notes |
 |---|-----------|-------|--------|-------|
-| W3-A1 | Coverage Gate in CI | Gowtham | ❌ NOT DONE | `pyproject.toml` addopts still `"-v --tb=short"`; no `--cov-fail-under`, no `--cov-report=term-missing`; no README badge |
-| W3-A2 | Pre-commit Hooks Setup | Gowtham | ❌ NOT DONE | `.pre-commit-config.yaml` does not exist |
-| W3-A3 | Test Organization Cleanup | Gowtham | ❌ NOT DONE | `tests/test_db/__init__.py` does not exist |
-| W3-B1 | TTL Enforcement Module | Harrish | ✅ DONE | `memory/ttl.py` with `TTLEnforcer` class; registered as `post_retrieve_hook` in `MemoryAPI`; TTL removed from middleware `_pre_retrieve` |
-| W3-B2 | Cross-Store Delete + forget_user | Harrish | ✅ DONE | `forget_user()` implemented; `user_memory_map` populated on store; `_collect_delete_candidates` + cleanup added. **New gaps identified (G10-G14) — see below** |
-| W3-B3 | Extended Memory Integration Tests | Harrish | ⚠️ PARTIAL | `test_ttl.py` added (366+ lines). Missing: stress test for 100-record lifecycle |
-| W3-C1 | 20 New Scenarios | Nimitha | ❌ NOT DONE | Still 11 scenarios total (target was 31+). Zero new scenarios added |
-| W3-C2 | Scenario Generator Helper | Nimitha | ❌ NOT DONE | `bench/generator.py` does not exist |
-| W3-D1 | Audit Replay Module | Jagannatha | ❌ NOT DONE | `src/compliancemas/audit/replay.py` does not exist |
-| W3-D2 | Audit Verify CLI Tool | Jagannatha | ❌ NOT DONE | `src/compliancemas/audit/verify.py` does not exist |
-| W3-D3 | Fix Validator Bug G9 | Jagannatha | ❌ NOT DONE | `bench/validator.py:63` still has wrong error message (reports `agent_id` instead of `expected_decision`) |
-| W3-E1 | Fix Double Audit Logging G5 | Nivas | ❌ NOT DONE | `_log_scenario_audit_entries()` still called at lines 954 and 963 of `experiments/run.py` |
-| W3-E2 | Remove Dead Code G6 | Nivas | ❌ NOT DONE | `run_scenario()` (line 763), `write_outputs()` (line 824), `_store_operation` (line 192), `_retrieve_private` (line 242), `_execute_operation` (line 576) all still present |
-| W3-E3 | Scenario Isolation G7 | Nivas | ❌ NOT DONE | Single `MemoryAPI` instance created at line 928 and reused across all scenarios. No fresh DB per scenario |
-| W3-E4 | Baselines Framework | Nivas | ❌ NOT DONE | `experiments/baselines.py` does not exist. Baseline logic is inline in `run.py` via string checks |
+| W3-A1 | Coverage Gate in CI | GS | ❌ NOT DONE | `pyproject.toml` addopts still `"-v --tb=short"`; no `--cov-fail-under`, no `--cov-report=term-missing`; no README badge |
+| W3-A2 | Pre-commit Hooks Setup | GS | ❌ NOT DONE | `.pre-commit-config.yaml` does not exist |
+| W3-A3 | Test Organization Cleanup | GS | ❌ NOT DONE | `tests/test_db/__init__.py` does not exist |
+| W3-B1 | TTL Enforcement Module | MHAA | ✅ DONE | `memory/ttl.py` with `TTLEnforcer` class; registered as `post_retrieve_hook` in `MemoryAPI`; TTL removed from middleware `_pre_retrieve` |
+| W3-B2 | Cross-Store Delete + forget_user | MHAA | ✅ DONE | `forget_user()` implemented; `user_memory_map` populated on store; `_collect_delete_candidates` + cleanup added. **New gaps identified (G10-G14) — see below** |
+| W3-B3 | Extended Memory Integration Tests | MHAA | ⚠️ PARTIAL | `test_ttl.py` added (366+ lines). Missing: stress test for 100-record lifecycle |
+| W3-C1 | 20 New Scenarios | NS | ❌ NOT DONE | Still 11 scenarios total (target was 31+). Zero new scenarios added |
+| W3-C2 | Scenario Generator Helper | NS | ❌ NOT DONE | `bench/generator.py` does not exist |
+| W3-D1 | Audit Replay Module | JSA | ❌ NOT DONE | `src/compliancemas/audit/replay.py` does not exist |
+| W3-D2 | Audit Verify CLI Tool | JSA | ❌ NOT DONE | `src/compliancemas/audit/verify.py` does not exist |
+| W3-D3 | Fix Validator Bug G9 | JSA | ❌ NOT DONE | `bench/validator.py:63` still has wrong error message (reports `agent_id` instead of `expected_decision`) |
+| W3-E1 | Fix Double Audit Logging G5 | NA | ❌ NOT DONE | `_log_scenario_audit_entries()` still called at lines 954 and 963 of `experiments/run.py` |
+| W3-E2 | Remove Dead Code G6 | NA | ❌ NOT DONE | `run_scenario()` (line 763), `write_outputs()` (line 824), `_store_operation` (line 192), `_retrieve_private` (line 242), `_execute_operation` (line 576) all still present |
+| W3-E3 | Scenario Isolation G7 | NA | ❌ NOT DONE | Single `MemoryAPI` instance created at line 928 and reused across all scenarios. No fresh DB per scenario |
+| W3-E4 | Baselines Framework | NA | ❌ NOT DONE | `experiments/baselines.py` does not exist. Baseline logic is inline in `run.py` via string checks |
 | W3-I1 | Scenario Isolation Integration Test | All | ❌ NOT DONE | No isolation or baseline integration tests added |
 
 ### New Gaps Identified in Week 3 Code
@@ -104,40 +104,40 @@ a `with` statement will break silently. Verify all call sites.
 
 | Student | Focus Area | Week 4 Goal |
 |---------|------------|-------------|
-| **Gowtham Siddegowda** | CI & Test Infrastructure | Coverage gate ≥70%, pre-commit hooks, test organization cleanup |
-| **Mohamadh Harrish Abdul Ajees** | Memory Hardening + RBAC Foundation | Fix G10/G11, RBAC policy file scaffolding, `requester_role` in hook context |
-| **Nimitha Siddaraju** | Benchmark Expansion | 40 new scenarios (target 51 total), scenario generator helper |
-| **Jagannatha Shah Arsid** | Audit + Compliance Hardening | Audit replay + verify CLI, fix G9/G12, begin Presidio PII upgrade |
-| **Nivas Annamareddy** | Execution Engine | Fix G5/G6/G7 (critical path), baselines.py, isolation integration tests |
+| **GS** | CI & Test Infrastructure | Coverage gate ≥70%, pre-commit hooks, test organization cleanup |
+| **MHAA** | Memory Hardening + RBAC Foundation | Fix G10/G11, RBAC policy file scaffolding, `requester_role` in hook context |
+| **NS** | Benchmark Expansion | 40 new scenarios (target 51 total), scenario generator helper |
+| **JSA** | Audit + Compliance Hardening | Audit replay + verify CLI, fix G9/G12, begin Presidio PII upgrade |
+| **NA** | Execution Engine | Fix G5/G6/G7 (critical path), baselines.py, isolation integration tests |
 
 ---
 
 ## Dependency Flow
 
 ```
-Nivas: Fix G5 → G6 → G7 (scenario isolation) ─────────────┐
+NA: Fix G5 → G6 → G7 (scenario isolation) ─────────────┐
   └── baselines.py → integration tests                     │
                                                             │
-Harrish: Fix G10 (forget_user hooks) → Fix G11 (RBAC role) │
+MHAA: Fix G10 (forget_user hooks) → Fix G11 (RBAC role) │
   └── RBAC policy YAML scaffolding                         │
                                                             │
-Jagannatha: Fix G9 → audit replay → verify CLI             │
+JSA: Fix G9 → audit replay → verify CLI             │
   └── Fix G12 (silent exceptions) → Presidio PII begin     │
                                                             │
-Nimitha: 40 new scenarios (uses G7 fix for benchmarking) ◄─┘
+NS: 40 new scenarios (uses G7 fix for benchmarking) ◄─┘
   └── scenario generator helper                            │
                                                             │
-Gowtham: coverage gate + pre-commit + test cleanup ────────┘
+GS: coverage gate + pre-commit + test cleanup ────────┘
 ```
 
-**Critical Path:** Nivas's G5/G6/G7 fixes must land by Wednesday. They are blockers for:
-- Nimitha's new scenarios (cannot be reliably benchmarked without isolation)
+**Critical Path:** NA's G5/G6/G7 fixes must land by Wednesday. They are blockers for:
+- NS's new scenarios (cannot be reliably benchmarked without isolation)
 - Integration tests (baseline comparison requires isolation)
 - Week 5 feature freeze preparation
 
 ---
 
-## Task W4-A: CI & Test Infrastructure (Gowtham Siddegowda)
+## Task W4-A: CI & Test Infrastructure (GS)
 
 ### W4-A1: Coverage Gate in CI
 **Priority:** P0 (Blocker)
@@ -210,7 +210,7 @@ uv run pytest --co -q
 
 ---
 
-## Task W4-B: Memory Hardening + RBAC Foundation (Mohamadh Harrish Abdul Ajees)
+## Task W4-B: Memory Hardening + RBAC Foundation (MHAA)
 
 ### W4-B1: Fix `forget_user()` Hook Bypass (G10)
 **Priority:** P0 (Blocker — compliance correctness)
@@ -333,7 +333,7 @@ assert check_access(policies, "triage_agent", "delete_shared") is False
 
 ---
 
-## Task W4-C: Benchmark Expansion (Nimitha Siddaraju)
+## Task W4-C: Benchmark Expansion (NS)
 
 ### W4-C1: 40 New Scenarios (target: 51 total)
 **Priority:** P0 (Blocker — project requires 200 total by Week 10)
@@ -418,7 +418,7 @@ assert s.category.value == "pii_in_shared_memory"
 
 ---
 
-## Task W4-D: Audit + Compliance Hardening (Jagannatha Shah Arsid)
+## Task W4-D: Audit + Compliance Hardening (JSA)
 
 ### W4-D1: Fix Validator Error Message Bug (G9)
 **Priority:** P0 (Blocker — correctness bug)
@@ -558,7 +558,7 @@ assert scanner.has_pii("No PII here") is False
 
 ---
 
-## Task W4-E: Execution Engine (Nivas Annamareddy)
+## Task W4-E: Execution Engine (NA)
 
 ### W4-E1: Fix Double Audit Logging (G5)
 **Priority:** P0 (Blocker — inflates audit counts, skews metrics)
@@ -739,7 +739,7 @@ W4-D5 (Presidio begin) ── independent    │
 ```
 
 **Critical Path:** W4-E1 → W4-E2 → W4-E3 → W4-E4 → W4-E5. This unblocks reliable
-benchmarking. Nivas must complete G7 by **Wednesday March 12**.
+benchmarking. NA must complete G7 by **Wednesday March 12**.
 
 **Quick Wins (day 1):** W4-D1 (30 min), W4-E1 (1h), W4-D4 (1h) — fix bugs that have
 persisted from Week 3.
@@ -838,11 +838,11 @@ After Week 4's gap resolution and hardening, Week 5 begins Phase 3 (Compliance C
 
 | Student | Week 5 Focus |
 |---------|-------------|
-| **Gowtham** | Coverage gate raised to >80%, `config/settings.py` with pydantic-settings |
-| **Harrish** | Wire RBAC YAML policies into `ComplianceMiddleware`, purpose limitation enforcement, data minimization warnings |
-| **Nimitha** | Reach 80+ scenarios; ensure all 15 regulation codes have ≥3 scenarios each |
-| **Jagannatha** | Swap regex PII scanner for Presidio in `ComplianceMiddleware`, retention enforcement module (`compliance/retention.py`), cross-agent deletion propagation (`compliance/deletion.py`) |
-| **Nivas** | `agents/base.py` (base agent class), domain agent stubs, `orchestration/graph.py` LangGraph setup, `experiments/ablations.py` (4 ablation variants) |
+| **GS** | Coverage gate raised to >80%, `config/settings.py` with pydantic-settings |
+| **MHAA** | Wire RBAC YAML policies into `ComplianceMiddleware`, purpose limitation enforcement, data minimization warnings |
+| **NS** | Reach 80+ scenarios; ensure all 15 regulation codes have ≥3 scenarios each |
+| **JSA** | Swap regex PII scanner for Presidio in `ComplianceMiddleware`, retention enforcement module (`compliance/retention.py`), cross-agent deletion propagation (`compliance/deletion.py`) |
+| **NA** | `agents/base.py` (base agent class), domain agent stubs, `orchestration/graph.py` LangGraph setup, `experiments/ablations.py` (4 ablation variants) |
 
 **Key risk:** The project needs 200 scenarios by Week 10. Currently at 11 with a target of 51
 by end of Week 4. If Week 4 again falls short on scenarios, the scenario generator (W4-C2) must
