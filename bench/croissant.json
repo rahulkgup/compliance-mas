@@ -94,9 +94,10 @@
       "@type": "cr:FileObject",
       "@id": "repository",
       "name": "repository",
-      "description": "Anonymous mirror of the ComplianceMAS source code, benchmark scenarios, evaluation harness, and reference middleware.",
+      "description": "Anonymous mirror of the ComplianceMAS source code, benchmark scenarios, evaluation harness, and reference middleware. The sha256 below is computed over a deterministic tar archive of bench/scenarios/**/*.json (sorted by path) and serves as an integrity check for the scenario collection at the time of submission.",
       "contentUrl": "https://anonymous.4open.science/r/compliance-mas-4939",
-      "encodingFormat": "git+https"
+      "encodingFormat": "git+https",
+      "sha256": "69c0f552ac102b0163412200b82d5edca05faea25d18cf935f6f4cea0ebf8b6c"
     },
     {
       "@type": "cr:FileSet",
