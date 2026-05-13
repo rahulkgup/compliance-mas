@@ -53,6 +53,27 @@ uv run python -m experiments.run \
     --llm-api-base http://localhost:11434
 ```
 
+## Demo Console
+
+An interactive Streamlit app for exploring scenarios, inspecting compliance policies, and watching the audit trail in real time.
+
+```bash
+uv run streamlit run scripts/demo_app.py
+```
+
+The demo opens at `http://localhost:8501` and provides six tabs:
+
+| Tab | What you see |
+|---|---|
+| **Overview** | Verdict (PASS/FAIL), operation counts, blocked count, audit entry count, agent table, operations table |
+| **Scenario** | Metadata, expected outcome, full scenario JSON |
+| **Policy** | Role-permission table for the scenario's domain, raw YAML |
+| **Execution Trace** | Step-by-step cards showing each operation's actual vs. expected decision and the audit entries it produced |
+| **Audit Log** | Full tamper-evident audit chain with breach flags |
+| **Raw** | `ScenarioResult` object and raw audit JSONL |
+
+Use the sidebar to select a **domain**, **scenario**, and **baseline** (`none` / `rbac` / `full`) before clicking **Run Scenario Demo**.
+
 ## Project Structure
 
 ```
