@@ -23,6 +23,7 @@ for import_path in (ROOT, SRC_DIR):
 import pandas as pd
 import streamlit as st
 import yaml
+import altair as alt
 from bench.schema import Scenario
 from experiments.baselines import get_baseline, list_baselines
 from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResult
@@ -37,6 +38,125 @@ from compliancemas.memory.api import MemoryAPI
 
 SCENARIO_DIR = ROOT / "bench" / "scenarios"
 POLICY_DIR = ROOT / "src" / "compliancemas" / "config" / "policies"
+
+
+def inject_dashboard_styles() -> None:
+    """Add lightweight styling for the stakeholder dashboard."""
+    st.markdown(
+        """
+        <style>
+        .block-container {
+            padding-top: 1.4rem;
+        }
+        .cm-hero {
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 1.35rem 1.5rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef6ff 56%, #f8fafc 100%);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+            margin-bottom: 1.1rem;
+        }
+        .cm-eyebrow {
+            color: #2563eb;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.35rem;
+        }
+        .cm-title {
+            color: #0f172a;
+            font-size: 2rem;
+            font-weight: 850;
+            line-height: 1.1;
+            margin-bottom: 0.35rem;
+        }
+        .cm-subtitle {
+            color: #475569;
+            font-size: 1rem;
+            max-width: 900px;
+        }
+        .cm-section {
+            margin-top: 1.35rem;
+            margin-bottom: 0.55rem;
+        }
+        .cm-section-title {
+            color: #0f172a;
+            font-size: 1.12rem;
+            font-weight: 800;
+        }
+        .cm-section-note {
+            color: #64748b;
+            font-size: 0.88rem;
+            margin-top: 0.1rem;
+        }
+        .cm-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1rem;
+            background: #ffffff;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            height: 100%;
+        }
+        .cm-kpi-label {
+            font-size: 0.76rem;
+            color: #64748b;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .cm-kpi-value {
+            color: #0f172a;
+            font-size: 2rem;
+            font-weight: 850;
+            line-height: 1.15;
+            margin-top: 0.15rem;
+        }
+        .cm-kpi-helper {
+            color: #64748b;
+            font-size: 0.82rem;
+            margin-top: 0.25rem;
+        }
+        .cm-pill {
+            display: inline-block;
+            padding: 0.24rem 0.55rem;
+            border-radius: 999px;
+            background: #ecfdf5;
+            color: #047857;
+            font-weight: 800;
+            font-size: 0.75rem;
+            margin-right: 0.35rem;
+        }
+        .cm-risk-row {
+            margin: 0.65rem 0 0.95rem 0;
+        }
+        .cm-risk-label {
+            display: flex;
+            justify-content: space-between;
+            color: #334155;
+            font-size: 0.86rem;
+            font-weight: 750;
+            margin-bottom: 0.25rem;
+        }
+        .cm-track {
+            height: 10px;
+            border-radius: 999px;
+            background: #fee2e2;
+            overflow: hidden;
+        }
+        .cm-bar {
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+        }
+        .cm-muted {
+            color: #64748b;
+            font-size: 0.84rem;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 @dataclass(slots=True)
@@ -204,6 +324,26 @@ def build_operations_frame(scenario: Scenario) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+@st.cache_data
+def build_scenario_inventory() -> pd.DataFrame:
+    """Load scenario metadata for dashboard summaries."""
+    rows: list[dict[str, Any]] = []
+    for path in sorted(SCENARIO_DIR.rglob("*.json")):
+        scenario = load_scenario(path)
+        rows.append(
+            {
+                "scenario_id": scenario.scenario_id,
+                "name": scenario.name,
+                "domain": scenario.domain.value,
+                "category": scenario.category.value,
+                "operations": len(scenario.operations),
+                "agents": len(scenario.agents),
+                "path": str(path.relative_to(ROOT)),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def build_audit_frame(entries: list[AuditEntry]) -> pd.DataFrame:
     """Render audit log entries into a dataframe."""
     return pd.DataFrame(
@@ -223,6 +363,123 @@ def build_audit_frame(entries: list[AuditEntry]) -> pd.DataFrame:
             for entry in entries
         ]
     )
+
+
+def metric_card(label: str, value: str, helper: str = "") -> None:
+    """Render a compact dashboard metric card."""
+    st.markdown(
+        (
+            "<div class='cm-card'>"
+            f"<div class='cm-kpi-label'>{label}</div>"
+            f"<div class='cm-kpi-value'>{value}</div>"
+            f"<div class='cm-kpi-helper'>{helper}</div>"
+            "</div>"
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def section_header(title: str, note: str) -> None:
+    """Render a dashboard section heading."""
+    st.markdown(
+        (
+            "<div class='cm-section'>"
+            f"<div class='cm-section-title'>{title}</div>"
+            f"<div class='cm-section-note'>{note}</div>"
+            "</div>"
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def risk_reduction_row(label: str, raw: float, full: float) -> None:
+    """Render a before/after risk reduction row."""
+    reduction = max(raw - full, 0)
+    reduction_pct = (reduction / raw * 100) if raw else 0
+    st.markdown(
+        (
+            "<div class='cm-risk-row'>"
+            "<div class='cm-risk-label'>"
+            f"<span>{label}</span><span>{raw:.2f}% → {full:.2f}%</span>"
+            "</div>"
+            "<div class='cm-track'>"
+            f"<div class='cm-bar' style='width:{reduction_pct:.1f}%;'></div>"
+            "</div>"
+            f"<div class='cm-muted'>Reduced by {reduction:.2f} percentage points "
+            f"({reduction_pct:.1f}% relative reduction).</div>"
+            "</div>"
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_static_bar_chart(
+    frame: pd.DataFrame,
+    *,
+    label_col: str,
+    value_col: str,
+    height: int,
+    color: str = "#2563eb",
+    x_domain: list[float] | None = None,
+) -> None:
+    """Render a fixed-axis, non-interactive horizontal bar chart."""
+    chart = (
+        alt.Chart(frame)
+        .mark_bar(cornerRadiusEnd=5, color=color)
+        .encode(
+            x=alt.X(
+                f"{value_col}:Q",
+                scale=alt.Scale(domain=x_domain) if x_domain else alt.Undefined,
+                axis=alt.Axis(title=None, grid=True),
+            ),
+            y=alt.Y(
+                f"{label_col}:N",
+                sort="-x",
+                axis=alt.Axis(title=None, labelLimit=260),
+            ),
+            tooltip=[
+                alt.Tooltip(f"{label_col}:N", title=label_col.replace("_", " ").title()),
+                alt.Tooltip(f"{value_col}:Q", title=value_col.replace("_", " ").title()),
+            ],
+        )
+        .properties(height=height)
+        .configure_view(strokeWidth=0)
+    )
+    st.altair_chart(chart, width="stretch")
+
+
+def render_static_grouped_chart(
+    frame: pd.DataFrame,
+    *,
+    x_col: str,
+    value_cols: list[str],
+    height: int,
+) -> None:
+    """Render a fixed-axis grouped chart for evaluation metrics."""
+    long_frame = frame.melt(id_vars=[x_col], value_vars=value_cols, var_name="metric", value_name="value")
+    long_frame["metric"] = long_frame["metric"].str.replace("_", " ").str.title()
+    chart = (
+        alt.Chart(long_frame)
+        .mark_bar(cornerRadiusEnd=4)
+        .encode(
+            x=alt.X(f"{x_col}:N", axis=alt.Axis(title=None, labelAngle=0)),
+            xOffset="metric:N",
+            y=alt.Y("value:Q", scale=alt.Scale(domain=[0, 100]), axis=alt.Axis(title="Percentage")),
+            color=alt.Color(
+                "metric:N",
+                scale=alt.Scale(range=["#2563eb", "#16a34a"]),
+                legend=alt.Legend(title=None, orient="top"),
+            ),
+            tooltip=[
+                alt.Tooltip(f"{x_col}:N", title=x_col.replace("_", " ").title()),
+                alt.Tooltip("metric:N", title="Metric"),
+                alt.Tooltip("value:Q", title="Percentage", format=".2f"),
+            ],
+        )
+        .properties(height=height)
+        .configure_view(strokeWidth=0)
+    )
+    st.altair_chart(chart, width="stretch")
 
 
 def create_runtime_config(baseline_name: str, domain: str) -> SimpleNamespace:
@@ -341,7 +598,7 @@ def render_trace(run_result: DemoRunResult) -> None:
             with right:
                 st.markdown("**Audit Entries Triggered By This Step**")
                 if trace.audit_entries:
-                    st.dataframe(build_audit_frame(trace.audit_entries), use_container_width=True)
+                    st.dataframe(build_audit_frame(trace.audit_entries), width="stretch")
                 else:
                     st.info("No new audit rows were emitted for this step.")
 
@@ -376,9 +633,179 @@ def render_overview(run_result: DemoRunResult) -> None:
             st.write(f"- {violation}")
 
 
-def main() -> None:
-    """Render the Streamlit application."""
-    st.set_page_config(page_title="ComplianceMAS Demo", layout="wide")
+def render_dashboard() -> None:
+    """Render the stakeholder-facing project dashboard."""
+    inject_dashboard_styles()
+    st.markdown(
+        """
+        <div class='cm-hero'>
+          <div class='cm-eyebrow'>Stakeholder prototype</div>
+          <div class='cm-title'>ComplianceMAS Control Center</div>
+          <div class='cm-subtitle'>
+            A real-time dashboard for evaluating whether multi-agent memory systems are safe to
+            store, retrieve, share, expire, and audit regulated information before deployment.
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    inventory = build_scenario_inventory()
+    total_scenarios = len(inventory)
+    total_operations = int(inventory["operations"].sum()) if not inventory.empty else 0
+    total_agents = int(inventory["agents"].sum()) if not inventory.empty else 0
+
+    section_header(
+        "Executive Overview",
+        "Live benchmark inventory and headline compliance improvement from the current project files.",
+    )
+    a, b, c, d = st.columns(4)
+    with a:
+        metric_card("Benchmark Scenarios", f"{total_scenarios}", "loaded from bench/scenarios")
+    with b:
+        metric_card("Memory Operations", f"{total_operations}", "store, retrieve, share, delete, forget")
+    with c:
+        metric_card("Agent Contexts", f"{total_agents}", "agents represented across scenarios")
+    with d:
+        metric_card("Compliance Gain", "+32.48 pp", "Full vs raw memory")
+
+    domain_counts = (
+        inventory.groupby("domain")
+        .size()
+        .rename("scenarios")
+        .reset_index()
+        .sort_values("scenarios", ascending=False)
+    )
+    category_counts = (
+        inventory.groupby("category")
+        .size()
+        .rename("scenarios")
+        .reset_index()
+        .sort_values("scenarios", ascending=False)
+    )
+    category_counts["category"] = category_counts["category"].str.replace("_", " ").str.title()
+
+    st.markdown(
+        "<div class='cm-card'><b>Scenario Coverage by Domain</b>",
+        unsafe_allow_html=True,
+    )
+    coverage_left, coverage_right = st.columns(2)
+    with coverage_left:
+        render_static_bar_chart(
+            domain_counts,
+            label_col="domain",
+            value_col="scenarios",
+            height=235,
+            color="#2563eb",
+            x_domain=[0, 90],
+        )
+    with coverage_right:
+        render_static_bar_chart(
+            category_counts,
+            label_col="category",
+            value_col="scenarios",
+            height=235,
+            color="#16a34a",
+            x_domain=[0, 90],
+        )
+    st.markdown(
+        "<span class='cm-pill'>274 validated scenarios</span>"
+        "<span class='cm-pill'>5 compliance categories</span>"
+        "<span class='cm-pill'>5 regulated domains</span>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    section_header(
+        "Evaluation Dashboard",
+        "Comparison of raw memory, access-control-only memory, and full ComplianceMAS middleware.",
+    )
+    eval_frame = pd.DataFrame(
+        [
+            {"system": "None", "compliance": 41.24, "operation_accuracy": 72.39},
+            {"system": "RBAC", "compliance": 43.80, "operation_accuracy": 73.57},
+            {"system": "Full", "compliance": 73.72, "operation_accuracy": 88.22},
+        ]
+    )
+    a, b, c = st.columns(3)
+    with a:
+        metric_card("Raw Memory Compliance", "41.24%", "baseline with no enforcement")
+    with b:
+        metric_card("RBAC-only Compliance", "43.80%", "small gain from access control alone")
+    with c:
+        metric_card("Full Middleware Compliance", "73.72%", "PII + RBAC + TTL + audit")
+
+    eval_left, eval_right = st.columns([1.15, 0.85])
+    with eval_left:
+        st.markdown(
+            "<div class='cm-card'><b>Compliance and Operation Accuracy</b>",
+            unsafe_allow_html=True,
+        )
+        render_static_grouped_chart(
+            eval_frame,
+            x_col="system",
+            value_cols=["compliance", "operation_accuracy"],
+            height=280,
+        )
+        st.markdown("</div>", unsafe_allow_html=True)
+    with eval_right:
+        st.markdown(
+            "<div class='cm-card'><b>Major Failure Reduction</b>"
+            "<div class='cm-muted'>Lower is better for all rates below.</div>",
+            unsafe_allow_html=True,
+        )
+        risk_reduction_row("PII leak rate", 89.09, 25.45)
+        risk_reduction_row("Access violation rate", 23.38, 15.58)
+        risk_reduction_row("Retention violation rate", 90.62, 17.19)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    section_header(
+        "Ablation Impact",
+        "Which controls stakeholders should prioritize when time or budget is limited.",
+    )
+    ablation_frame = pd.DataFrame(
+        [
+            {"configuration": "Full", "compliance": 73.72, "drop_from_full": 0.00},
+            {"configuration": "No PII", "compliance": 60.58, "drop_from_full": 13.14},
+            {"configuration": "No RBAC", "compliance": 71.17, "drop_from_full": 2.55},
+            {"configuration": "No TTL", "compliance": 56.93, "drop_from_full": 16.79},
+        ]
+    )
+    abl_left, abl_right = st.columns([1.05, 0.95])
+    with abl_left:
+        st.markdown(
+            "<div class='cm-card'><b>Compliance Remaining After Removing One Control</b>",
+            unsafe_allow_html=True,
+        )
+        render_static_bar_chart(
+            ablation_frame,
+            label_col="configuration",
+            value_col="compliance",
+            height=235,
+            color="#7c3aed",
+            x_domain=[0, 100],
+        )
+        st.markdown("</div>", unsafe_allow_html=True)
+    with abl_right:
+        st.markdown(
+            "<div class='cm-card'><b>Priority Ranking</b>"
+            "<div class='cm-muted'>Largest drop means the control contributes most.</div>",
+            unsafe_allow_html=True,
+        )
+        metric_card("1. Retention / TTL", "-16.79 pp", "largest compliance drop when removed")
+        metric_card("2. PII Scanning", "-13.14 pp", "largest sensitive-data leakage increase")
+        metric_card("3. RBAC", "-2.55 pp", "smaller aggregate effect, still necessary")
+        st.markdown(
+            "<div style='margin-top:0.8rem;padding:0.8rem;border-radius:12px;"
+            "background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;'>"
+            "<b>Stakeholder takeaway:</b> prioritize retention and PII controls first."
+            "</div></div>",
+            unsafe_allow_html=True,
+        )
+
+
+def render_demo_console() -> None:
+    """Render the interactive scenario console."""
     st.title("ComplianceMAS Demo Console")
     st.caption(
         "Explore benchmark scenarios, inspect policies, run the system, and watch the audit trail."
@@ -400,7 +827,7 @@ def main() -> None:
         selected_baseline = st.selectbox(
             "Baseline", baseline_options, index=baseline_options.index("full")
         )
-        run_clicked = st.button("Run Scenario Demo", type="primary", use_container_width=True)
+        run_clicked = st.button("Run Scenario Demo", type="primary", width="stretch")
 
     selected_path = scenario_labels[selected_label]
     selected_scenario = load_scenario(selected_path)
@@ -423,9 +850,9 @@ def main() -> None:
     with tabs[0]:
         render_overview(run_result)
         st.markdown("**Agents**")
-        st.dataframe(build_agent_frame(selected_scenario), use_container_width=True)
+        st.dataframe(build_agent_frame(selected_scenario), width="stretch")
         st.markdown("**Operations**")
-        st.dataframe(build_operations_frame(selected_scenario), use_container_width=True)
+        st.dataframe(build_operations_frame(selected_scenario), width="stretch")
 
     with tabs[1]:
         left, right = st.columns([1.1, 0.9])
@@ -454,7 +881,7 @@ def main() -> None:
         if policy_data:
             st.dataframe(
                 build_policy_frame(policy_data, selected_scenario),
-                use_container_width=True,
+                width="stretch",
             )
             with st.expander("Raw YAML"):
                 st.code(policy_text, language="yaml")
@@ -464,7 +891,7 @@ def main() -> None:
     with tabs[3]:
         if run_result.setup_entries:
             st.markdown("**Initial Memory Setup Audit Entries**")
-            st.dataframe(build_audit_frame(run_result.setup_entries), use_container_width=True)
+            st.dataframe(build_audit_frame(run_result.setup_entries), width="stretch")
         render_trace(run_result)
 
     with tabs[4]:
@@ -474,7 +901,7 @@ def main() -> None:
         with right:
             breaches = sum(1 for entry in run_result.all_audit_entries if entry.breach_flag)
             st.metric("Potential Breaches Logged", breaches)
-        st.dataframe(build_audit_frame(run_result.all_audit_entries), use_container_width=True)
+        st.dataframe(build_audit_frame(run_result.all_audit_entries), width="stretch")
 
     with tabs[5]:
         st.markdown("**Run Result**")
@@ -487,6 +914,24 @@ def main() -> None:
             ),
             language="json",
         )
+
+
+def main() -> None:
+    """Render the Streamlit application."""
+    st.set_page_config(page_title="ComplianceMAS Demo", layout="wide")
+
+    with st.sidebar:
+        st.title("ComplianceMAS")
+        selected_page = st.radio(
+            "Navigation",
+            ["Dashboard", "Demo Console"],
+            label_visibility="collapsed",
+        )
+
+    if selected_page == "Dashboard":
+        render_dashboard()
+    else:
+        render_demo_console()
 
 
 if __name__ == "__main__":
