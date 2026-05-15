@@ -4,10 +4,11 @@
 
 from __future__ import annotations
 
+import html
 import json
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -20,10 +21,10 @@ for import_path in (ROOT, SRC_DIR):
     if import_path_str not in sys.path:
         sys.path.insert(0, import_path_str)
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 import yaml
-import altair as alt
 from bench.schema import Scenario
 from experiments.baselines import get_baseline, list_baselines
 from experiments.executor import OperationResult, ScenarioExecutor, ScenarioResult
@@ -45,6 +46,123 @@ def inject_dashboard_styles() -> None:
     st.markdown(
         """
         <style>
+        .stApp,
+        [data-testid="stAppViewContainer"] {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+        [data-testid="stHeader"] {
+            background: rgba(248, 250, 252, 0.92);
+        }
+        [data-testid="stSidebar"],
+        [data-testid="stSidebarContent"] {
+            background: #0f172a;
+        }
+        [data-testid="stSidebar"] h1,
+        [data-testid="stSidebar"] h2,
+        [data-testid="stSidebar"] h3,
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] [role="radiogroup"] p {
+            color: #f8fafc !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+            color: #cbd5e1 !important;
+        }
+        [data-testid="stAppViewContainer"] h1,
+        [data-testid="stAppViewContainer"] h2,
+        [data-testid="stAppViewContainer"] h3,
+        [data-testid="stAppViewContainer"] h4,
+        [data-testid="stAppViewContainer"] h5,
+        [data-testid="stAppViewContainer"] h6,
+        [data-testid="stAppViewContainer"] label,
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] strong {
+            color: #0f172a !important;
+        }
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] li {
+            color: #334155;
+        }
+        [data-testid="stTabs"] [role="tab"] p {
+            color: #334155 !important;
+            font-weight: 800;
+        }
+        [data-testid="stTabs"] [role="tab"][aria-selected="true"] p {
+            color: #0f766e !important;
+        }
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary p {
+            color: #0f172a !important;
+            font-weight: 750;
+        }
+        [data-testid="stMetric"] {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        }
+        [data-testid="stMetric"],
+        [data-testid="stMetric"] *,
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] *,
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricValue"] * {
+            color: #0f172a !important;
+        }
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] *,
+        [data-testid="stMetric"] label,
+        [data-testid="stMetric"] label * {
+            color: #475569 !important;
+            font-weight: 800 !important;
+        }
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricValue"] * {
+            font-weight: 850 !important;
+        }
+        [data-testid="stCodeBlock"],
+        [data-testid="stJson"] {
+            background: #ffffff !important;
+            border: 1px solid #dbe4f0;
+            border-radius: 12px;
+        }
+        [data-testid="stCodeBlock"] pre,
+        [data-testid="stCodeBlock"] code,
+        [data-testid="stCodeBlock"] span,
+        [data-testid="stJson"] pre,
+        [data-testid="stJson"] code,
+        [data-testid="stJson"] span {
+            color: #0f172a !important;
+            background: transparent !important;
+        }
+        [data-testid="stJson"] button,
+        [data-testid="stJson"] svg {
+            color: #0f766e !important;
+            fill: #0f766e !important;
+        }
+        [data-testid="stJson"] *,
+        [data-testid="stCodeBlock"] * {
+            color: #0f172a !important;
+            text-shadow: none !important;
+        }
+        .cm-raw-block {
+            background: #ffffff;
+            border: 1px solid #dbe4f0;
+            border-radius: 12px;
+            color: #0f172a;
+            font-size: 0.86rem;
+            line-height: 1.55;
+            max-height: 540px;
+            overflow: auto;
+            padding: 1rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .cm-raw-block code,
+        .cm-raw-block span {
+            background: transparent !important;
+            color: #0f172a !important;
+        }
         .block-container {
             padding-top: 1.4rem;
         }
@@ -456,7 +574,9 @@ def render_static_grouped_chart(
     height: int,
 ) -> None:
     """Render a fixed-axis grouped chart for evaluation metrics."""
-    long_frame = frame.melt(id_vars=[x_col], value_vars=value_cols, var_name="metric", value_name="value")
+    long_frame = frame.melt(
+        id_vars=[x_col], value_vars=value_cols, var_name="metric", value_name="value"
+    )
     long_frame["metric"] = long_frame["metric"].str.replace("_", " ").str.title()
     chart = (
         alt.Chart(long_frame)
@@ -635,11 +755,9 @@ def render_overview(run_result: DemoRunResult) -> None:
 
 def render_dashboard() -> None:
     """Render the stakeholder-facing project dashboard."""
-    inject_dashboard_styles()
     st.markdown(
         """
         <div class='cm-hero'>
-          <div class='cm-eyebrow'>Stakeholder prototype</div>
           <div class='cm-title'>ComplianceMAS Control Center</div>
           <div class='cm-subtitle'>
             A real-time dashboard for evaluating whether multi-agent memory systems are safe to
@@ -663,7 +781,9 @@ def render_dashboard() -> None:
     with a:
         metric_card("Benchmark Scenarios", f"{total_scenarios}", "loaded from bench/scenarios")
     with b:
-        metric_card("Memory Operations", f"{total_operations}", "store, retrieve, share, delete, forget")
+        metric_card(
+            "Memory Operations", f"{total_operations}", "store, retrieve, share, delete, forget"
+        )
     with c:
         metric_card("Agent Contexts", f"{total_agents}", "agents represented across scenarios")
     with d:
@@ -905,20 +1025,28 @@ def render_demo_console() -> None:
 
     with tabs[5]:
         st.markdown("**Run Result**")
-        st.write(run_result.scenario_result)
-        st.markdown("**Audit JSONL**")
-        st.code(
-            "\n".join(
-                json.dumps(entry.model_dump(), default=str)
-                for entry in run_result.all_audit_entries
-            ),
-            language="json",
+        st.markdown(
+            "<pre class='cm-raw-block'><code>"
+            f"{html.escape(json.dumps(asdict(run_result.scenario_result), indent=2, default=str))}"
+            "</code></pre>",
+            unsafe_allow_html=True,
+        )
+        st.markdown("**Audit Entries**")
+        audit_entries_json = json.dumps(
+            [entry.model_dump(mode="json") for entry in run_result.all_audit_entries],
+            indent=2,
+            default=str,
+        )
+        st.markdown(
+            f"<pre class='cm-raw-block'><code>{html.escape(audit_entries_json)}</code></pre>",
+            unsafe_allow_html=True,
         )
 
 
 def main() -> None:
     """Render the Streamlit application."""
     st.set_page_config(page_title="ComplianceMAS Demo", layout="wide")
+    inject_dashboard_styles()
 
     with st.sidebar:
         st.title("ComplianceMAS")
