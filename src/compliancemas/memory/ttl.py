@@ -4,7 +4,7 @@ Provides a TTLEnforcer that can be registered as a post_retrieve_hook
 on MemoryAPI to filter out expired records before they are returned.
 """
 
-from datetime import UTC, datetime
+from compliancemas.clock import now
 
 from .hooks import OperationContext
 from .models import MemoryQuery, MemoryRecord
@@ -20,7 +20,7 @@ class TTLEnforcer:
         """Return True if the record is expired."""
         if record.expires_at is None:
             return False
-        return record.expires_at < datetime.now(UTC)
+        return record.expires_at < now()
 
     def filter_expired(self, records: list[MemoryRecord]) -> list[MemoryRecord]:
         """Return records with expired entries removed."""

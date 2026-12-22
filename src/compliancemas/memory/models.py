@@ -1,9 +1,11 @@
 """Pydantic models for the ComplianceMAS memory layer."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+from compliancemas.clock import now
 
 
 class MemoryRecord(BaseModel):
@@ -17,7 +19,7 @@ class MemoryRecord(BaseModel):
     allowed_purposes: list[str] = Field(default_factory=list)
     pii_detected: bool = False
     pii_types: list[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    created_at: datetime = Field(default_factory=now)
     expires_at: datetime | None = None
 
 

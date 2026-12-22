@@ -2,9 +2,10 @@
 
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
+from compliancemas.clock import now
 from compliancemas.db.connection import get_connection
 from compliancemas.db.schema import INDEX_PRIVATE_AGENT, INDEX_PRIVATE_TAGS, PRIVATE_MEMORY_TABLE
 
@@ -100,7 +101,7 @@ class PrivateMemoryStore:
         Returns:
             List of matching memory records.
         """
-        current_time = datetime.now(UTC)
+        current_time = now()
 
         # Build SQL query
         sql = "SELECT * FROM private_memory WHERE agent_id = ?"
@@ -246,7 +247,7 @@ class PrivateMemoryStore:
         Returns:
             List of matching memory records.
         """
-        current_time = datetime.now(UTC)
+        current_time = now()
 
         with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row

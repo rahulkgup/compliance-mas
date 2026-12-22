@@ -12,3 +12,7 @@ class RecordNotFoundError(Exception):
     def __init__(self, record_id: str) -> None:
         self.record_id = record_id
         super().__init__(f"Record with id {record_id!r} was not found.")
+
+
+class PolicyDeniedError(PermissionError):
+    """An explicit policy hook denial, distinct from I/O permission failures."""

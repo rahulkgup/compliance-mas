@@ -1,13 +1,15 @@
-from datetime import UTC, datetime
+from datetime import datetime
 
 from pydantic import BaseModel, Field
+
+from compliancemas.clock import now
 
 
 class AuditEntry(BaseModel):
     """Represents a single audit log entry with hash chain fields."""
 
     op_id: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    timestamp: datetime = Field(default_factory=now)
     actor: str  # Agent ID or "system"
     action: str  # store | retrieve | share | delete | forget
     scope: str  # private | shared

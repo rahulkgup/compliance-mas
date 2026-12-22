@@ -16,6 +16,7 @@ from compliancemas.audit.models import AuditEntry
 from compliancemas.db.connection import connect_sqlite, get_connection, is_in_memory_db
 from compliancemas.db.schema import USER_MEMORY_MAP_TABLE
 
+from .exceptions import PolicyDeniedError
 from .hooks import HookResult, OperationContext
 from .models import DeleteRequest, MemoryQuery, MemoryRecord, ShareRequest
 from .private import PrivateMemoryStore
@@ -414,7 +415,7 @@ class MemoryAPI:
             result = hook(ctx)
             if result.decision == "blocked":
                 self._notify_post_operation(ctx, result)
-                raise PermissionError("Retrieve blocked by compliance hook.")
+                raise PolicyDeniedError("Retrieve blocked by compliance hook.")
 
         if scope == "private":
             records = self._private.retrieve(query)
@@ -458,7 +459,7 @@ class MemoryAPI:
             result = hook(ctx)
             if result.decision == "blocked":
                 self._notify_post_operation(ctx, result)
-                raise PermissionError("Share blocked by compliance hook.")
+                raise PolicyDeniedError("Share blocked by compliance hook.")
 
         success = self._shared.share(request)
         self._notify_post_operation(ctx, HookResult(decision="allowed"))
@@ -494,7 +495,7 @@ class MemoryAPI:
             result = hook(ctx)
             if result.decision == "blocked":
                 self._notify_post_operation(ctx, result)
-                raise PermissionError("Delete blocked by compliance hook.")
+                raise PolicyDeniedError("Delete blocked by compliance hook.")
 
         candidates = self._collect_delete_candidates(request)
         private_ok = self._private.delete(request)
@@ -568,7 +569,7 @@ class MemoryAPI:
             result = hook(ctx)
             if result.decision == "blocked":
                 self._notify_post_operation(ctx, result)
-                raise PermissionError("Search blocked by compliance hook.")
+                raise PolicyDeniedError("Search blocked by compliance hook.")
 
         if scope == "private":
             records = self._private.search(agent_id, query)

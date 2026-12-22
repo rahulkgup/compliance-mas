@@ -2,10 +2,11 @@
 
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from compliancemas.clock import now
 from compliancemas.db.connection import get_connection
 from compliancemas.db.schema import INDEX_SHARED_AGENT, INDEX_SHARED_TAGS, SHARED_MEMORY_TABLE
 
@@ -124,7 +125,7 @@ class SharedMemoryStore:
         Returns:
             List of matching memory records that the requester has access to.
         """
-        current_time = datetime.now(UTC)
+        current_time = now()
 
         # Build SQL query
         sql = "SELECT * FROM shared_memory WHERE agent_id = ?"
@@ -347,7 +348,7 @@ class SharedMemoryStore:
         Returns:
             List of matching memory records the requester has access to.
         """
-        current_time = datetime.now(UTC)
+        current_time = now()
 
         with get_connection(self.db_path) as conn:
             conn.row_factory = sqlite3.Row

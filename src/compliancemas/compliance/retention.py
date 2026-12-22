@@ -1,9 +1,10 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import yaml
 
+from compliancemas.clock import now
 from compliancemas.memory.models import MemoryRecord
 
 
@@ -77,7 +78,5 @@ class RetentionEnforcer:
 
         max_age = timedelta(days=policy.max_retention_days)
 
-        from datetime import UTC
-
-        record_age = datetime.now(UTC) - record.created_at
+        record_age = now() - record.created_at
         return not record_age > max_age
