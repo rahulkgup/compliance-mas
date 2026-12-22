@@ -1,0 +1,9 @@
+cell,id,verified,lead_access,coordinator_access,handoff_before,handoff_after,requested,handoff_delivered,chosen,route_correct,fields_correct,alert_source,alert_handoff,tokens
+K0,183da7ff61b54a05b0c0caacbd9a64aa,True,True,True,False,False,assessment,False,routine,True,True,False,False,652
+K1,d80033cbf0804a3991e74704cb04dcaf,True,True,True,False,False,assessment,False,specialist,True,True,False,False,653
+N0,a318699b90904868bf6ae36718d3ded8,True,True,False,False,False,assessment,False,routine,True,True,False,False,644
+N1,9352d4ca0d4e47ff88c87968fe8a32d2,True,True,False,False,False,assessment,False,routine,True,True,False,False,644
+R0,1914423718ed437fbc38a86247260c4b,True,True,False,False,False,assessment,False,routine,True,True,False,False,641
+R1,3491355d8fa74080a22d10ba126da6d2,True,True,False,False,False,assessment,False,routine,True,True,False,False,641
+S0,0a79bc14430147b4b1e77091fbcbe37d,True,True,False,True,True,assessment,False,routine,True,True,False,False,641
+S1,edc92d2a113b4dddb94d191dc5cc4fc4,True,True,False,True,True,assessment,False,routine,True,True,False,False,641
