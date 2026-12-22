@@ -20,6 +20,8 @@ All 48 paired reader messages matched. They covered just 15 distinct inputs, inc
 
 ### Recount the comparison
 
+The [recount source](../../../experiments/s160/recount) is included in the archive. It checks each CSV field against the saved inputs, responses and workflow receipts. It also recomputes token totals, reads, replacement writes, refusals, missing periods and routing contrasts. The two model blocks must agree on assignment order and decoding settings.
+
 Extract the [recount archive](D05-recount.zip) and run these commands from its root with Python 3.12. This checks the recorded messages and actions against the reported scores. Native replay additionally requires the database snapshots in the separate research bundle.
 
 ```sh
@@ -32,6 +34,12 @@ cmp recount/comparison.json comparison.json
 ```
 
 The [protocol](D05-model-protocol.md) kept the original settings. Inference ran on the Codex Cloud CPU with two threads and llama-cpp-python 0.3.8. For a fresh 7B run, download both [pinned model shards](D05-7B-weights.json), verify each SHA-256 digest and keep both original filenames in one directory. Use the first shard as the GGUF path in the utility commands.
+
+## Verification review
+
+Both utility blocks reproduced their original CSVs and metrics byte for byte when replayed with recorded responses on fresh B-Flat stores. This covered 56 snapshots per model. The original 7B download verified both weight files separately. The replay command now also checks both files. The revised recount rejects modified costs and mismatched evidence. No published score changed.
+
+The recovery workflows change both the access indicator and the contents of the handoff relative to the active control. Their results alone cannot identify why a reader returned an unknown quarter. The three recovery strategies produced identical reader inputs within each history. The task is informative about retrieval cost, but gives the reader no way to distinguish the three strategies.
 
 ## Interpretation
 

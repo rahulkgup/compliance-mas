@@ -273,12 +273,21 @@ pytest -o addopts='' -q tests/test_experiments/test_s160_utility.py
 
 Omit both GGUF arguments and the CSV option for a scripted integration test.
 Verification always requires the native artifact. For a real run it also hashes
-the GGUF file without starting inference. The verifier checks the seeded design,
+every GGUF part without starting inference. The verifier checks the seeded design,
 model identity and token counts, timeline and inventory. It rebuilds each store
 from the recorded responses, checks every prompt and action, and compares all
 rows of all 56 original and rebuilt databases. An incomplete block cannot be
 scored. A failure stops the affected branch, or all dependent branches if
 preparation fails. Keep all assigned histories and their partial evidence.
+
+For a split GGUF, supply the first file (for example, `name-00001-of-00002.gguf`)
+and keep all numbered parts in the same directory. New manifests include the
+ordered `shard_sha256` list in the per-call runner fingerprint. The historical
+7B run recorded only the first hash in the manifest. Its download log and
+[model metadata](../../docs/icml-2027/d05/D05-7B-weights.json) identify both
+files. Replay checks both against the pinned pair. Unrecognized historical
+split models without a full hash list cannot be verified from the first part.
+A matching fingerprint establishes file consistency, not model authorship.
 
 ### Experimental unit
 

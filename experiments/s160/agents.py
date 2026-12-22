@@ -1,11 +1,10 @@
 """Stateless JSON actions. No banking service is connected."""
 
-import hashlib
 import json
 import time
 from pathlib import Path
 
-from .provenance import runner_id
+from .provenance import runner_id, weight_identity
 
 QUEUES = ("routine", "specialist")
 FORMATS = ("csv", "pdf", "unknown")
@@ -118,13 +117,11 @@ class LocalModel:
     def __init__(self, path: Path, seed: int):
         import llama_cpp
 
-        with path.open("rb") as f:
-            fingerprint = hashlib.file_digest(f, "sha256").hexdigest()
         self.metadata = {
             "mode": "local",
             "real_agents": True,
             "model": path.name,
-            "sha256": fingerprint,
+            **weight_identity(path),
             "llama_cpp_python": llama_cpp.__version__,
             "temperature": 0,
             "seed": seed,

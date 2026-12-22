@@ -50,3 +50,45 @@ def check_calls(metadata, calls, seed, *, legacy=False):
         elif usage != {}:
             raise ValueError("Unexpected fixture usage")
     return local
+
+
+# The historical 7B manifest recorded only the first file. Both hashes were
+# checked separately at run time and are pinned in D05-7B-weights.json.
+_QWEN7 = (
+    "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+    "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a",
+)
+_SPLIT = re.compile(r"(.+)-(\d{5})-of-(\d{5})(\.gguf)", re.IGNORECASE)
+
+
+def weight_identity(path):
+    """Hash all parts of a llama.cpp split GGUF in the order loaded."""
+    split = _SPLIT.fullmatch(path.name)
+    parts = [path]
+    if split:
+        prefix, index, count, extension = split.groups()
+        if index != "00001" or int(count) < 1:
+            raise ValueError("Supply the first GGUF shard")
+        parts = [
+            path.with_name(f"{prefix}-{i:05d}-of-{count}{extension}")
+            for i in range(1, int(count) + 1)
+        ]
+    hashes = []
+    for part in parts:
+        with part.open("rb") as f:
+            hashes.append(hashlib.file_digest(f, "sha256").hexdigest())
+    if hashes[0] == _QWEN7[0] and tuple(hashes) != _QWEN7:
+        raise ValueError("Missing or mismatched pinned Qwen 7B shard")
+    result = {"sha256": hashes[0]}
+    if len(hashes) > 1:
+        result["shard_sha256"] = hashes
+    return result
+
+
+def verify_weights(path, model):
+    actual = weight_identity(path)
+    shards = model.get("shard_sha256")
+    if shards is None and model["sha256"] == _QWEN7[0]:
+        shards = list(_QWEN7)
+    if model["sha256"] != actual["sha256"] or shards != actual.get("shard_sha256"):
+        raise ValueError("Model fingerprint mismatch")

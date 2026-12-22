@@ -25,7 +25,7 @@ from .natural import (
     run_branch,
     schedule,
 )
-from .provenance import check_calls
+from .provenance import check_calls, verify_weights
 from .run import CASE, check, request_data
 
 
@@ -377,11 +377,7 @@ def verify(out: Path, *, archive=None, weights=None):
     local = check_calls(manifest["model"], calls, manifest["seed"], legacy=legacy)
     if weights is not None:
         check(local, "Fixture cannot be verified as a local model")
-        with weights.open("rb") as f:
-            check(
-                hashlib.file_digest(f, "sha256").hexdigest() == manifest["model"]["sha256"],
-                "Model fingerprint mismatch",
-            )
+        verify_weights(weights, manifest["model"])
     if archive is not None:
         with artifact(archive) as factory:
             for record, plan in zip(records, plans, strict=True):

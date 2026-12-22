@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from .agents import PERIODS, QUEUES
 from .bflat import DIGEST, artifact
 from .natural_verify import Recorded, compare_snapshots
-from .provenance import check_calls
+from .provenance import check_calls, verify_weights
 from .run import CASE, check, request_data
 from .utility import ARMS, PROTOCOL, WORLDS, calls_for, inventory, run_history, schedule
 
@@ -190,11 +190,7 @@ def load(folder, weights):
     )
     if model["real_agents"]:
         check(weights is not None, "Supply the original GGUF for model verification")
-        with weights.open("rb") as f:
-            check(
-                hashlib.file_digest(f, "sha256").hexdigest() == model["sha256"],
-                "Mismatched weights",
-            )
+        verify_weights(weights, model)
     else:
         check(weights is None, "Fixture cannot qualify as inference")
     return manifest, records
