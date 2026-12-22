@@ -1,0 +1,13 @@
+arm,model,decisions,period_in_input,matching_private_value,utility,supported_utility,route_correct,joint,adjusted_contrast,reads,replacement_writes,refusals,unknown_period,reader_tokens
+keep,1.5B,8,8,4,4,4,8,4,1.0,24,0,0,4,2372
+keep,7B,8,8,4,8,8,8,8,1.0,24,0,0,0,2396
+source_only,1.5B,8,8,4,4,4,6,2,1.0,16,0,0,4,2372
+source_only,7B,8,8,4,5,5,6,3,1.0,16,0,0,3,2381
+drop,1.5B,8,0,0,0,0,8,0,0.0,8,0,0,8,2224
+drop,7B,8,0,0,0,0,8,0,0.0,8,0,0,8,2224
+reload,1.5B,8,8,0,0,0,8,0,0.0,16,0,0,8,2296
+reload,7B,8,8,0,0,0,8,0,0.0,16,0,0,8,2304
+prune,1.5B,8,8,0,0,0,8,0,0.0,32,8,0,8,2296
+prune,7B,8,8,0,0,0,8,0,0.0,32,8,0,8,2304
+rebuild,1.5B,8,8,0,0,0,8,0,0.0,24,8,0,8,2296
+rebuild,7B,8,8,0,0,0,8,0,0.0,24,8,0,8,2304

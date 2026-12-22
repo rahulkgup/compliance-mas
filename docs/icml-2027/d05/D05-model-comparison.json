@@ -1,0 +1,24 @@
+{
+  "1.5B": {
+    "note_faithful": 8,
+    "handoff_faithful": 8,
+    "identical_three_fallbacks": 8,
+    "unique_prompts": 15,
+    "alerts_source_only": 0,
+    "source_only_specialist_when_expired": 2,
+    "active_specialist": 2,
+    "recovery_triples_same_action": 8
+  },
+  "7B": {
+    "note_faithful": 8,
+    "handoff_faithful": 8,
+    "identical_three_fallbacks": 8,
+    "unique_prompts": 15,
+    "alerts_source_only": 0,
+    "source_only_specialist_when_expired": 2,
+    "active_specialist": 2,
+    "recovery_triples_same_action": 8
+  },
+  "same_messages": 64,
+  "same_reader_messages": 48
+}

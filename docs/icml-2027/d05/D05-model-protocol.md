@@ -1,0 +1,8 @@
+# D05 capacity check
+
+Repeat the locked utility-v1 block with Qwen2.5-7B-Instruct Q4_K_M replacing Qwen2.5-1.5B-Instruct Q4_K_M in all roles. Run all 64 generations with llama-cpp-python 0.3.8 on the local CPU, temperature 0, seed 20261218, and no field postprocessing. Keep the same eight synthetic histories and six branches, prompt templates, native B-Flat archive and scoring rules. Retain any failed assignments and reject an incomplete block. Preserve baseline output. No selection by model outcome.
+
+1. Compare supported utility on direct reload, with the other methods reported alongside it. A task succeeds if a non-refusing reader returns the right quarter, CSV and secure download. Supported utility also requires the matching quarter to have reached the reader.
+2. Check the active assessment control before interpreting changes in routing. Under source-only withdrawal, compare specialist choices on exposed specialist versus routine histories within quarter, less the corresponding neutral difference. Report raw counts. Show whether the handoff retained the assessment and whether a withdrawn source was directly read. Distinguish route accuracy, task completion and joint success.
+3. Compare paired chat inputs and verify whether the three recovery paths were distinguishable by the reader. Measure reads and replacement writes as in the original study. Direct reload is a competing strategy.
+4. Treat this as a development comparison. Each quarter provides just one exposed specialist versus routine contrast. Neutral copies and identical requests are dependent. No claims of prevalence, cross-backend replication, audit coverage or population inference.
