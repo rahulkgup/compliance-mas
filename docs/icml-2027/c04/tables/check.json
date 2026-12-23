@@ -1,0 +1,10 @@
+{
+  "matched_inputs": 24,
+  "actions_checked": 52,
+  "correct_main": {
+    "direct": 11,
+    "extract": 13
+  },
+  "exact_extractions": 13,
+  "matcher_matches_design_count": 24
+}

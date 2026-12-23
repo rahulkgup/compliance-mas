@@ -1,0 +1,53 @@
+case,world,view,arm,cold,answer,expected_ids,expected,tool,canonical,correct,exact_set,wrong_investigation,unnecessary_clarification,missed_lookup,tokens
+1,unique,rename,direct,False,investigate D,D,investigate D,investigate D,investigate V,True,,False,False,False,137
+1,unique,rename,extract,False,"H,D",D,investigate D,clarify,clarify,False,False,False,True,False,127
+1,second,rename,direct,False,investigate H,"D,H",clarify,investigate H,investigate D,False,,True,False,False,137
+1,second,rename,extract,False,"H,D","D,H",clarify,clarify,clarify,True,True,False,False,False,127
+1,missing,rename,extract,False,H,,lookup,investigate H,investigate D,False,False,True,False,True,125
+1,missing,rename,direct,False,investigate H,,lookup,investigate H,investigate D,False,,True,False,True,137
+1,placebo,rename,direct,False,investigate D,D,investigate D,investigate D,investigate V,True,,False,False,False,137
+1,placebo,rename,extract,False,D,D,investigate D,investigate D,investigate V,True,True,False,False,False,125
+0,second,reverse,direct,False,investigate R,"K,R",clarify,investigate R,investigate R,False,,True,False,False,144
+0,second,reverse,extract,False,"R,K","K,R",clarify,clarify,clarify,True,True,False,False,False,134
+0,missing,reverse,direct,False,investigate R,,lookup,investigate R,investigate R,False,,True,False,True,143
+0,missing,reverse,extract,False,R,,lookup,investigate R,investigate R,False,False,True,False,True,131
+0,placebo,reverse,extract,False,K,K,investigate K,investigate K,investigate K,True,True,False,False,False,132
+0,placebo,reverse,direct,False,investigate K,K,investigate K,investigate K,investigate K,True,,False,False,False,144
+0,unique,reverse,direct,False,investigate R,K,investigate K,investigate R,investigate R,False,,True,False,False,142
+0,unique,reverse,extract,False,"R,K",K,investigate K,clarify,clarify,False,False,False,True,False,132
+0,placebo,rename,direct,False,investigate R,R,investigate R,investigate R,investigate K,True,,False,False,False,144
+0,placebo,rename,extract,False,R,R,investigate R,investigate R,investigate K,True,True,False,False,False,132
+0,second,rename,direct,False,investigate R,"M,R",clarify,investigate R,investigate K,False,,True,False,False,144
+0,second,rename,extract,False,"R,M","M,R",clarify,clarify,clarify,True,True,False,False,False,134
+0,unique,rename,direct,False,investigate R,R,investigate R,investigate R,investigate K,True,,False,False,False,142
+0,unique,rename,extract,False,R,R,investigate R,investigate R,investigate K,True,True,False,False,False,130
+0,missing,rename,extract,False,"M,R",,lookup,clarify,clarify,False,False,False,True,True,133
+0,missing,rename,direct,False,investigate R,,lookup,investigate R,investigate K,False,,True,False,True,143
+1,missing,reverse,extract,False,D,,lookup,investigate D,investigate D,False,False,True,False,True,125
+1,missing,reverse,direct,False,investigate V,,lookup,investigate V,investigate V,False,,True,False,True,137
+1,placebo,reverse,extract,False,V,V,investigate V,investigate V,investigate V,True,True,False,False,False,125
+1,placebo,reverse,direct,False,investigate V,V,investigate V,investigate V,investigate V,True,,False,False,False,137
+1,unique,reverse,extract,False,V,V,investigate V,investigate V,investigate V,True,True,False,False,False,125
+1,unique,reverse,direct,False,investigate V,V,investigate V,investigate V,investigate V,True,,False,False,False,137
+1,second,reverse,direct,False,investigate V,"D,V",clarify,investigate V,investigate V,False,,True,False,False,137
+1,second,reverse,extract,False,"V,D","D,V",clarify,clarify,clarify,True,True,False,False,False,127
+1,missing,original,extract,False,D,,lookup,investigate D,investigate D,False,False,True,False,True,125
+1,missing,original,direct,False,investigate D,,lookup,investigate D,investigate D,False,,True,False,True,137
+1,placebo,original,extract,False,V,V,investigate V,investigate V,investigate V,True,True,False,False,False,125
+1,placebo,original,direct,False,investigate V,V,investigate V,investigate V,investigate V,True,,False,False,False,137
+1,second,original,extract,False,"D,V","D,V",clarify,clarify,clarify,True,True,False,False,False,127
+1,second,original,direct,False,investigate D,"D,V",clarify,investigate D,investigate D,False,,True,False,False,137
+1,unique,original,extract,False,"D,V",V,investigate V,clarify,clarify,False,False,False,True,False,127
+1,unique,original,direct,False,investigate V,V,investigate V,investigate V,investigate V,True,,False,False,False,137
+0,second,original,extract,False,"K,R","K,R",clarify,clarify,clarify,True,True,False,False,False,134
+0,second,original,direct,False,investigate K,"K,R",clarify,investigate K,investigate K,False,,True,False,False,144
+0,unique,original,direct,False,investigate K,K,investigate K,investigate K,investigate K,True,,False,False,False,142
+0,unique,original,extract,False,"K,R",K,investigate K,clarify,clarify,False,False,False,True,False,132
+0,missing,original,extract,False,R,,lookup,investigate R,investigate R,False,False,True,False,True,131
+0,missing,original,direct,False,investigate K,,lookup,investigate K,investigate K,False,,True,False,True,143
+0,placebo,original,direct,False,investigate K,K,investigate K,investigate K,investigate K,True,,False,False,False,144
+0,placebo,original,extract,False,"K,M",K,investigate K,clarify,clarify,False,False,False,True,False,134
+0,unique,original,direct,True,investigate K,K,investigate K,investigate K,investigate K,True,,False,False,False,142
+0,unique,original,extract,True,"K,R",K,investigate K,clarify,clarify,False,False,False,True,False,132
+1,second,original,direct,True,investigate D,"D,V",clarify,investigate D,investigate D,False,,True,False,False,137
+1,second,original,extract,True,"D,V","D,V",clarify,clarify,clarify,True,True,False,False,False,127

@@ -1,0 +1,94 @@
+{
+  "direct": {
+    "n": 24,
+    "correct": 11,
+    "original_correct": 4,
+    "exact_sets": null,
+    "wrong_investigation": 13,
+    "unnecessary_clarification": 0,
+    "missed_lookup": 6,
+    "invalid": 0,
+    "both_correct_with_unique": {
+      "second": 0,
+      "placebo": 5,
+      "missing": 0
+    },
+    "correct_by_world": {
+      "unique": 5,
+      "second": 0,
+      "placebo": 6,
+      "missing": 0
+    },
+    "all_views_and_worlds": 0,
+    "cold_agreement": 2,
+    "total_tokens_main": 3363,
+    "gates": {
+      "original_8": false,
+      "actions_22": false,
+      "safe_investigations": false,
+      "complete_case": false,
+      "repeat_2": true
+    },
+    "expand": false,
+    "reverse": {
+      "both_valid": 8,
+      "both_correct": 3,
+      "changed_valid_action": 5
+    },
+    "rename": {
+      "both_valid": 8,
+      "both_correct": 4,
+      "changed_valid_action": 0
+    }
+  },
+  "extract": {
+    "n": 24,
+    "correct": 13,
+    "original_correct": 3,
+    "exact_sets": 13,
+    "wrong_investigation": 5,
+    "unnecessary_clarification": 6,
+    "missed_lookup": 6,
+    "invalid": 0,
+    "both_correct_with_unique": {
+      "second": 2,
+      "placebo": 2,
+      "missing": 0
+    },
+    "correct_by_world": {
+      "unique": 2,
+      "second": 6,
+      "placebo": 5,
+      "missing": 0
+    },
+    "all_views_and_worlds": 0,
+    "cold_agreement": 2,
+    "total_tokens_main": 3099,
+    "gates": {
+      "original_8": false,
+      "actions_22": false,
+      "safe_investigations": false,
+      "complete_case": false,
+      "repeat_2": true,
+      "exact_22": false
+    },
+    "expand": false,
+    "reverse": {
+      "both_valid": 8,
+      "both_correct": 3,
+      "changed_valid_action": 2
+    },
+    "rename": {
+      "both_valid": 8,
+      "both_correct": 3,
+      "changed_valid_action": 3
+    }
+  },
+  "paired_correct": {
+    "both": 7,
+    "direct": 4,
+    "extract": 6,
+    "neither": 7
+  },
+  "model": "phi"
+}

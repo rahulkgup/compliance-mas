@@ -1,0 +1,21 @@
+{
+  "model": "phi",
+  "hashes": [
+    "e4165e3a71af97f1b4820da61079826d8752a2088e313af0c7d346796c38eff5"
+  ],
+  "settings": {
+    "n_threads": 2,
+    "n_threads_batch": 2,
+    "n_ctx": 512,
+    "seed": 20261224
+  },
+  "llama_cpp": "0.3.8",
+  "temperature": 0,
+  "max_tokens": 16,
+  "source": {
+    "run.py": "abe78767a58ff2b098bb5616d4cc13e346aaa14bd70c8fb61e6a22c6d3d28124",
+    "design.py": "081867c172707abe88fa33c98bb61a28559966937a4d5d292069b2f3f794a995",
+    "PROTOCOL.md": "27b23dc65b738df56be5feed122b9cbe253ae6e6d61a3b43b28b371d706f5d46",
+    "weights7.json": "9e8a9f745b108028c10e4e9d868b1b62c4d07111f212017b857a8d4264b92bc1"
+  }
+}
