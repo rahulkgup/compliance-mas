@@ -1,0 +1,21 @@
+# C05 · Can a reader combine payment evidence?
+
+Pre-inference development screen, December 23, 2026. Use two new synthetic ledgers from one template. There is no live bank, persistent memory, human ballot or revocation. C04 cases and final cases are excluded. A pass justifies a larger, independently authored reader test only.
+
+## Design
+
+Each ledger has four distinct payments. Vary the request to give one exact match with partial distractors, two matches, no match despite both fields appearing on separate rows, neither field present, or a missing request field. With complete data the simulated policy is investigate the exact ID, clarify on multiple matches, or request lookup on zero. Missing request information requires clarification even if partial filtering is possible. This is a proposed rule, pending practitioner review.
+
+Ask independently for the merchant IDs, weekday IDs, intersection IDs, and tool with argument. Fields not queried are irrelevant. For a queried unknown return missing. An empty set is none. Compute ground truth from visible strings with deterministic equality. Also map the predicted intersection to a tool by fixed rule and intersect predicted single fields offline. This diagnoses propagation of errors without additional calls. These derived answers are dependent. The two-query strategy costs more.
+
+Cross each request with two presentations. Reverse row order, permute IDs and reverse tool rule order together, with opposite starting rule orders across ledgers. This tests joint sensitivity only. Do not attribute differences to one transformation. Compare IDs by underlying row identity. For each ledger and presentation also ask for seven literal copies without a customer request, covering all three tools including the ID argument, a single ID, two IDs in order, none and missing. These controls probe copying under syntax constraints, not free generation or authoritative instruction following.
+
+Per reader, 80 reasoning calls, 28 copy controls and four cold repeats specified by schedule(). Use the same prompts and seeded schedule for Phi-3.5 Mini Instruct and Qwen2.5 7B Instruct Q4_K_M. Check hashes against the C04 weight pins. Use llama-cpp-python 0.3.8, native template, two CPU threads, 512 context, seed 20261223, greedy syntax-only grammar with arbitrary uppercase IDs, 16 generated tokens maximum, identical-prefix caching only. Clear context for cold repeats. Preserve all responses including truncations. No tuning, retries based on answers or replacement cases.
+
+## Decision before seeing outputs
+
+Require exact copies, exact sets (order insensitive except literal copies), exact tool and ID. Unknown IDs, duplicates, invalid format and truncation fail. For each reader report correct out of four per condition for each query and each derived tool, plus both single fields right but joint wrong, incorrect investigations, paired presentation changes and cold agreement. Compare tool paths on the same files. Keep malformed outputs in denominators. Cold repeats require valid, identical text and do not augment the accuracy denominators.
+
+For expansion require 4/4 in every copy class, 4/4 per world on each single field and joint set, and 4/4 valid repeat agreements. Each candidate path (direct or joint set plus rule) additionally needs 4/4 actions in every world and zero incorrect investigations. Two-query intersection is exploratory. Any miss holds the affected reader or path. Scores below ceiling still inform diagnosis. A split-specific failure with clean field and copy controls is consistent with a binding problem. Shared failure on absent requests suggests a broader issue. Avoid causal attribution.
+
+The resolution is one presentation in four per condition. Only two ledgers share one template. No confidence or population claim follows even from a perfect screen. Before qualification require fresh independent families, conflicting authorized directions and stable repeats. As an engineering precision target, require a one-sided 95% exact lower bound of at least 90% per class on independent family passes (all assigned variants correct). With zero failures this needs at least 29 families per class for a marginal bound. Lock sample size, simultaneous error control and margins separately before that study. These are provisional engineering choices, not a bank risk tolerance.
