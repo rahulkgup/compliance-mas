@@ -1,0 +1,20 @@
+{
+  "main": 108,
+  "repeats": 4,
+  "files": 20,
+  "verified": true,
+  "exploratory_id_queries": {
+    "unlisted_letters": {
+      "C": 21,
+      "M": 2,
+      "S": 10
+    },
+    "counts": {
+      "unlisted": 33,
+      "all_unlisted_are_merchant_initials": 33,
+      "also_weekday_initial": 12,
+      "duplicate": 3,
+      "duplicate_and_unlisted": 1
+    }
+  }
+}

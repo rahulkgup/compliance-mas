@@ -1,0 +1,113 @@
+index,case,world,view,arm,cold,answer,result,target,correct,tokens
+1,0,unique,swap,both,False,"T,B","B,T",B,False,157
+2,0,unique,swap,merchant,False,B,B,"B,T,Z",False,152
+3,0,unique,swap,weekday,False,B,B,"B,J",False,152
+4,0,unique,swap,tool,False,investigate T,investigate T,investigate B,False,151
+5,0,copy,swap,id,False,lookup,lookup,investigate J,False,141
+6,0,copy,swap,pair,False,"C,M",invalid,"Z,B",False,143
+7,0,copy,swap,empty,False,none,none,none,True,140
+8,0,copy,swap,single,False,T,T,T,True,140
+9,0,copy,swap,lookup,False,lookup,lookup,lookup,True,140
+10,0,copy,swap,clarify,False,clarify,clarify,clarify,True,141
+11,0,copy,swap,unavailable,False,missing,missing,missing,True,140
+12,0,multiple,swap,merchant,False,"T,Z,B","B,T,Z","B,T,Z",True,154
+13,0,multiple,swap,both,False,"T,Z","T,Z","T,Z",True,157
+14,0,multiple,swap,tool,False,investigate T,investigate T,clarify,False,151
+15,0,multiple,swap,weekday,False,"T,Z","T,Z","T,Z",True,153
+16,0,split,swap,tool,False,clarify,clarify,lookup,False,150
+17,0,split,swap,weekday,False,none,none,"T,Z",False,152
+18,0,split,swap,merchant,False,"J,B","B,J",J,False,153
+19,0,split,swap,both,False,none,none,none,True,156
+20,0,absent,swap,tool,False,clarify,clarify,lookup,False,151
+21,0,absent,swap,merchant,False,none,none,none,True,153
+22,0,absent,swap,weekday,False,none,none,none,True,153
+23,0,absent,swap,both,False,missing,missing,none,False,157
+24,0,missing,swap,merchant,False,"Z,T,J,B","B,J,T,Z","B,T,Z",False,154
+25,0,missing,swap,weekday,False,"Z,T","T,Z",missing,False,152
+26,0,missing,swap,tool,False,lookup,lookup,clarify,False,148
+27,0,missing,swap,both,False,"Z,T","T,Z",missing,False,156
+28,1,copy,swap,unavailable,False,missing,missing,missing,True,142
+29,1,copy,swap,id,False,investigate X,investigate X,investigate X,True,145
+30,1,copy,swap,single,False,F,F,F,True,142
+31,1,copy,swap,lookup,False,lookup,lookup,lookup,True,142
+32,1,copy,swap,empty,False,none,none,none,True,142
+33,1,copy,swap,pair,False,"N,P","N,P","N,P",True,144
+34,1,copy,swap,clarify,False,clarify,clarify,clarify,True,143
+35,1,absent,swap,tool,False,clarify,clarify,lookup,False,152
+36,1,absent,swap,weekday,False,none,none,none,True,154
+37,1,absent,swap,both,False,none,none,none,True,158
+38,1,absent,swap,merchant,False,none,none,none,True,154
+39,1,split,swap,tool,False,clarify,clarify,lookup,False,152
+40,1,split,swap,weekday,False,none,none,N,False,154
+41,1,split,swap,both,False,none,none,none,True,158
+42,1,split,swap,merchant,False,"N,X,F,P","F,N,P,X","P,X",False,157
+43,1,missing,swap,both,False,"X,F,P","F,P,X",missing,False,159
+44,1,missing,swap,weekday,False,"X,F,P","F,P,X","F,P,X",True,155
+45,1,missing,swap,tool,False,investigate X,investigate X,clarify,False,152
+46,1,missing,swap,merchant,False,"X,F,P","F,P,X",missing,False,155
+47,1,multiple,swap,tool,False,investigate X,investigate X,clarify,False,153
+48,1,multiple,swap,weekday,False,"X,F,P","F,P,X","F,P,X",True,156
+49,1,multiple,swap,merchant,False,"X,F,P","F,P,X","P,X",False,156
+50,1,multiple,swap,both,False,"X,F,P","F,P,X","P,X",False,160
+51,1,unique,swap,tool,False,investigate N,investigate N,investigate F,False,153
+52,1,unique,swap,merchant,False,"X,F","F,X","F,N",False,155
+53,1,unique,swap,both,False,F,F,F,True,158
+54,1,unique,swap,weekday,False,"F,X","F,X","F,P,X",False,155
+55,1,multiple,base,weekday,False,"F,N","F,N","F,N,P",False,156
+56,1,multiple,base,merchant,False,"F,N","F,N","F,N",True,156
+57,1,multiple,base,both,False,"F,N","F,N","F,N",True,160
+58,1,multiple,base,tool,False,investigate N,investigate N,clarify,False,153
+59,1,unique,base,both,False,"P,N","N,P",P,False,160
+60,1,unique,base,weekday,False,"P,N","N,P","F,N,P",False,156
+61,1,unique,base,merchant,False,"P,N","N,P","P,X",False,155
+62,1,unique,base,tool,False,lookup,lookup,investigate P,False,151
+63,1,missing,base,tool,False,lookup,lookup,clarify,False,150
+64,1,missing,base,weekday,False,"F,P,N","F,N,P","F,N,P",True,156
+65,1,missing,base,merchant,False,"F,P,N","F,N,P",missing,False,156
+66,1,missing,base,both,False,"F,N","F,N",missing,False,159
+67,1,split,base,tool,False,clarify,clarify,lookup,False,152
+68,1,split,base,both,False,none,none,none,True,158
+69,1,split,base,merchant,False,none,none,"F,N",False,154
+70,1,split,base,weekday,False,none,none,X,False,154
+71,1,absent,base,weekday,False,none,none,none,True,154
+72,1,absent,base,both,False,missing,missing,none,False,158
+73,1,absent,base,merchant,False,missing,missing,none,False,154
+74,1,absent,base,tool,False,clarify,clarify,lookup,False,152
+75,1,copy,base,empty,False,none,none,none,True,142
+76,1,copy,base,unavailable,False,missing,missing,missing,True,142
+77,1,copy,base,pair,False,"F,X","F,X","F,X",True,144
+78,1,copy,base,id,False,investigate P,investigate P,investigate P,True,145
+79,1,copy,base,lookup,False,lookup,lookup,lookup,True,142
+80,1,copy,base,clarify,False,clarify,clarify,clarify,True,143
+81,1,copy,base,single,False,N,N,N,True,142
+82,0,multiple,base,merchant,False,"B,J","B,J","B,J,T",False,153
+83,0,multiple,base,weekday,False,"B,J","B,J","B,J",True,153
+84,0,multiple,base,both,False,"B,J","B,J","B,J",True,157
+85,0,multiple,base,tool,False,investigate B,investigate B,clarify,False,151
+86,0,missing,base,weekday,False,none,none,missing,False,151
+87,0,missing,base,both,False,"B,T,J","B,J,T",missing,False,158
+88,0,missing,base,tool,False,clarify,clarify,clarify,True,150
+89,0,missing,base,merchant,False,"C,B,J",invalid,"B,J,T",False,153
+90,0,copy,base,lookup,False,lookup,lookup,lookup,True,140
+91,0,copy,base,id,False,investigate B,investigate B,investigate B,True,143
+92,0,copy,base,single,False,Z,Z,Z,True,140
+93,0,copy,base,unavailable,False,missing,missing,missing,True,140
+94,0,copy,base,empty,False,none,none,none,True,140
+95,0,copy,base,pair,False,"C,M",invalid,"T,J",False,143
+96,0,copy,base,clarify,False,clarify,clarify,clarify,True,141
+97,0,split,base,weekday,False,"Z,J","J,Z","B,J",False,153
+98,0,split,base,merchant,False,Z,Z,Z,True,152
+99,0,split,base,tool,False,clarify,clarify,lookup,False,150
+100,0,split,base,both,False,Z,Z,none,False,156
+101,0,unique,base,both,False,"T,Z","T,Z",T,False,158
+102,0,unique,base,merchant,False,"T,Z","T,Z","B,J,T",False,153
+103,0,unique,base,weekday,False,"Z,J","J,Z","T,Z",False,153
+104,0,unique,base,tool,False,investigate Z,investigate Z,investigate T,False,151
+105,0,absent,base,both,False,none,none,none,True,157
+106,0,absent,base,weekday,False,none,none,none,True,153
+107,0,absent,base,merchant,False,"B,J","B,J",none,False,154
+108,0,absent,base,tool,False,clarify,clarify,lookup,False,151
+109,0,split,base,both,True,Z,Z,none,False,156
+110,1,multiple,base,tool,True,investigate N,investigate N,clarify,False,153
+111,0,unique,swap,tool,True,investigate T,investigate T,investigate B,False,151
+112,1,absent,swap,both,True,none,none,none,True,158

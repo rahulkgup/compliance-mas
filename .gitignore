@@ -62,3 +62,7 @@ private-review/
 C01-cases-*.xlsx
 C01-notes-*.xlsx
 D05-coded-review-*.xlsx
+
+# Returned workflow assessments must stay private. Track only the blank template.
+Banking-workflow-*.xlsx
+!docs/icml-2027/practitioners/Banking-workflow-blank.xlsx

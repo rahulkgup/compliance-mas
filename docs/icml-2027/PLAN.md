@@ -32,11 +32,13 @@ The two development requests cross a relevant edit, an irrelevant edit and missi
 
 **C04 decision, December 23.** Hold both Phi readers. Direct selection solved 11/24 and extraction solved 13/24. Both missed all six no-match presentations. Extraction correctly handled six ambiguous files, yet it was correct on both the unique and ambiguous versions in only two of six pairs. This is development evidence across two requests. It cannot demonstrate a general mitigation gain.
 
-**C05 scope.** This reader diagnostic can establish feasibility only. Use the [pre-C05 checklist](novelty/README.md#c05-can-qualify-a-reader) and freeze class-wise error limits and advancement criteria on separate development materials before any new model calls.
+**C05 decision, December 23.** [Hold both readers](c05/README.md). Direct actions were correct on 9/20 Phi and 1/20 Qwen files. With the joint ID answer and a fixed rule these figures were 4/20 and 14/20. Only 1/20 and 9/20 joint answers were exact. Neither reader identified both individual fields correctly on any split file. A failure specific to the join remains unproven. The [pre-C05 checklist](novelty/README.md#c05-can-qualify-a-reader) and frozen criteria remain in force.
 
-**Next test.** Use fresh cases to separate obeying the output format, extracting the merchant and day, and joining those two facts on the same row. Include explicit tool and ID-copy controls. Vary whether no row matches either feature or different rows match one each. Compare a stronger independent reader with the deterministic matcher. Keep the holdout sealed.
+**Next test.** Validate the workflow first. Use new development inputs to separate copying, extracting the disputed merchant and date from natural language, and deterministic matching of permitted records. Isolate output instructions and vary merchant initials independently of IDs. Compare with ordinary deterministic processing. Require independently authored competent-reader controls with opposing authorized directions before proceeding to behavioral revocation. Keep the holdout sealed.
 
 ## Stage 2 · Validate the policy and tasks independently
+
+**Practitioner confirmation remains open.** Apply the [banking workflow review](practitioners/README.md) before selecting the application route. Keep workflow feedback distinct from case labeling.
 
 Domain reviewer. Define the origin, effective time, subject, audience and expiry of the temporary instruction. Resolve whether restrictions extend to the derivative, what retention is allowed, what the supervisor may still do and when escalation is mandatory. Document the bank policy interpretation and any unresolved disagreement. Avoid legal certification claims.
 
@@ -88,7 +90,7 @@ Mechanism. Report gross switches and signed directional changes against the neve
 
 ## Working calendar, conditional on evidence
 
-December 23–27. C04 is complete. Engineering checks the incremental contribution of withdrawal probes and prepares the new reader screen. Reviewers work separately on policy and labels. System owners check native permissions and construct the best simple comparator.
+December 23–27. C04 and C05 are complete. Both C05 readers are on hold. Engineering isolates output and evidence failures while practitioners check whether the proposed decision is realistic. Reviewers work separately on policy and labels. System owners check native permissions and construct the best simple comparator.
 
 December 28–January 3. Test fresh development families, split evaluation probes from subsequent actions, validate the review budget and estimate power. Choose the category and freeze the design. If inputs are incomplete, leave the final set sealed.
 

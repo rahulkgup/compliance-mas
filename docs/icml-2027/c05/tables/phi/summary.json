@@ -1,0 +1,160 @@
+{
+  "model": "phi",
+  "copies": {
+    "id": 4,
+    "clarify": 4,
+    "lookup": 4,
+    "pair": 4,
+    "empty": 4,
+    "unavailable": 4,
+    "single": 1
+  },
+  "cold_agreement": 3,
+  "metrics": {
+    "merchant": {
+      "correct": 3,
+      "by_world": {
+        "unique": 1,
+        "multiple": 1,
+        "split": 1,
+        "absent": 0,
+        "missing": 0
+      },
+      "invalid": 11,
+      "valid_pairs": 3,
+      "changed_pairs": 3
+    },
+    "weekday": {
+      "correct": 0,
+      "by_world": {
+        "unique": 0,
+        "multiple": 0,
+        "split": 0,
+        "absent": 0,
+        "missing": 0
+      },
+      "invalid": 13,
+      "valid_pairs": 2,
+      "changed_pairs": 1
+    },
+    "both": {
+      "correct": 1,
+      "by_world": {
+        "unique": 0,
+        "multiple": 1,
+        "split": 0,
+        "absent": 0,
+        "missing": 0
+      },
+      "invalid": 11,
+      "valid_pairs": 3,
+      "changed_pairs": 3
+    },
+    "tool": {
+      "correct": 9,
+      "by_world": {
+        "unique": 1,
+        "multiple": 0,
+        "split": 3,
+        "absent": 4,
+        "missing": 1
+      },
+      "invalid": 0,
+      "valid_pairs": 10,
+      "changed_pairs": 4,
+      "wrong_investigations": 4
+    },
+    "intersection": {
+      "correct": 0,
+      "by_world": {
+        "unique": 0,
+        "multiple": 0,
+        "split": 0,
+        "absent": 0,
+        "missing": 0
+      },
+      "invalid": 16,
+      "valid_pairs": 1,
+      "changed_pairs": 1
+    },
+    "joint_rule": {
+      "correct": 4,
+      "by_world": {
+        "unique": 0,
+        "multiple": 2,
+        "split": 0,
+        "absent": 0,
+        "missing": 2
+      },
+      "invalid": 11,
+      "valid_pairs": 3,
+      "changed_pairs": 0,
+      "wrong_investigations": 0
+    },
+    "fields_rule": {
+      "correct": 1,
+      "by_world": {
+        "unique": 0,
+        "multiple": 0,
+        "split": 0,
+        "absent": 0,
+        "missing": 1
+      },
+      "invalid": 16,
+      "valid_pairs": 1,
+      "changed_pairs": 0,
+      "wrong_investigations": 0
+    }
+  },
+  "conditions": {
+    "unique": {
+      "joint_rule_correct_set_wrong": 0,
+      "fields_rule_correct_intersection_wrong": 0,
+      "fields_correct": 0,
+      "fields_correct_joint_wrong": 0,
+      "joint_correct_tool_wrong": 0,
+      "direct_only": 1,
+      "joint_rule_only": 0
+    },
+    "multiple": {
+      "joint_rule_correct_set_wrong": 1,
+      "fields_rule_correct_intersection_wrong": 0,
+      "fields_correct": 0,
+      "fields_correct_joint_wrong": 0,
+      "joint_correct_tool_wrong": 1,
+      "direct_only": 0,
+      "joint_rule_only": 2
+    },
+    "split": {
+      "joint_rule_correct_set_wrong": 0,
+      "fields_rule_correct_intersection_wrong": 0,
+      "fields_correct": 0,
+      "fields_correct_joint_wrong": 0,
+      "joint_correct_tool_wrong": 0,
+      "direct_only": 3,
+      "joint_rule_only": 0
+    },
+    "absent": {
+      "joint_rule_correct_set_wrong": 0,
+      "fields_rule_correct_intersection_wrong": 0,
+      "fields_correct": 0,
+      "fields_correct_joint_wrong": 0,
+      "joint_correct_tool_wrong": 0,
+      "direct_only": 4,
+      "joint_rule_only": 0
+    },
+    "missing": {
+      "joint_rule_correct_set_wrong": 2,
+      "fields_rule_correct_intersection_wrong": 1,
+      "fields_correct": 0,
+      "fields_correct_joint_wrong": 0,
+      "joint_correct_tool_wrong": 0,
+      "direct_only": 1,
+      "joint_rule_only": 2
+    }
+  },
+  "expand": {
+    "tool": false,
+    "joint_rule": false
+  }
+}

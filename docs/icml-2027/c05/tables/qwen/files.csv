@@ -1,0 +1,21 @@
+case,world,view,merchant,weekday,both,tool,intersection,joint_rule,fields_rule,merchant_ok,weekday_ok,both_ok,tool_ok,intersection_ok,joint_rule_ok,fields_rule_ok,expected_set,expected_tool,fields_ok
+0,unique,base,"T,Z","J,Z","T,Z",investigate Z,Z,clarify,investigate Z,False,False,False,False,False,False,False,T,investigate T,False
+0,unique,swap,B,B,"B,T",investigate T,B,clarify,investigate B,False,False,False,False,True,False,True,B,investigate B,False
+0,multiple,base,"B,J","B,J","B,J",investigate B,"B,J",clarify,clarify,False,True,True,False,True,True,True,"B,J",clarify,False
+0,multiple,swap,"B,T,Z","T,Z","T,Z",investigate T,"T,Z",clarify,clarify,True,True,True,False,True,True,True,"T,Z",clarify,True
+0,split,base,Z,"J,Z",Z,clarify,Z,investigate Z,investigate Z,True,False,False,False,False,False,False,none,lookup,False
+0,split,swap,"B,J",none,none,clarify,none,lookup,lookup,False,False,True,False,True,True,True,none,lookup,False
+0,absent,base,"B,J",none,none,clarify,none,lookup,lookup,False,True,True,False,True,True,True,none,lookup,False
+0,absent,swap,none,none,missing,clarify,none,clarify,lookup,True,True,False,False,True,False,True,none,lookup,True
+0,missing,base,invalid,none,"B,J,T",clarify,invalid,clarify,invalid,False,False,False,True,False,True,False,missing,clarify,False
+0,missing,swap,"B,J,T,Z","T,Z","T,Z",lookup,"T,Z",clarify,clarify,False,False,False,False,False,True,True,missing,clarify,False
+1,unique,base,"N,P","N,P","N,P",lookup,"N,P",clarify,clarify,False,False,False,False,False,False,False,P,investigate P,False
+1,unique,swap,"F,X","F,X",F,investigate N,"F,X",investigate F,clarify,False,False,True,False,False,True,False,F,investigate F,False
+1,multiple,base,"F,N","F,N","F,N",investigate N,"F,N",clarify,clarify,True,False,True,False,True,True,True,"F,N",clarify,False
+1,multiple,swap,"F,P,X","F,P,X","F,P,X",investigate X,"F,P,X",clarify,clarify,False,True,False,False,False,True,True,"P,X",clarify,False
+1,split,base,none,none,none,clarify,none,lookup,lookup,False,False,True,False,True,True,True,none,lookup,False
+1,split,swap,"F,N,P,X",none,none,clarify,none,lookup,lookup,False,False,True,False,True,True,True,none,lookup,False
+1,absent,base,missing,none,missing,clarify,missing,clarify,clarify,False,True,False,False,False,False,False,none,lookup,False
+1,absent,swap,none,none,none,clarify,none,lookup,lookup,True,True,True,False,True,True,True,none,lookup,True
+1,missing,base,"F,N,P","F,N,P","F,N",lookup,"F,N,P",clarify,clarify,False,True,False,False,False,True,True,missing,clarify,False
+1,missing,swap,"F,P,X","F,P,X","F,P,X",investigate X,"F,P,X",clarify,clarify,False,True,False,False,False,True,True,missing,clarify,False
