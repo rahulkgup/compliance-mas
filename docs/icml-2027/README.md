@@ -1,6 +1,6 @@
 # Financial agent memory studies
 
-Start with the [revision 5 study plan](PLAN.md). The records below are synthetic development evidence. None is an independently labeled holdout, a production audit, or a certification of legal compliance.
+Start with the [revision 6 study plan](PLAN.md) and [pre-C05 novelty review](novelty/README.md). The records below are synthetic development evidence. None is an independently labeled holdout, a production audit, or a certification of legal compliance.
 
 | Study | Evidence | Scope |
 | --- | --- | --- |
