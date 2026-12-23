@@ -1,0 +1,15 @@
+{
+  "writer_calls": 72,
+  "reader_calls": 315,
+  "semantic_extra_calls": 5,
+  "repeat_calls_in_reader": 24,
+  "repeat_disagreements": 0,
+  "active_pass": true,
+  "reread_pass": false,
+  "repeat_pass": true,
+  "adaptive_cost_pass": false,
+  "adaptive_accuracy_pass": true,
+  "adaptive_inputs_invariant": true,
+  "notes_with_unseen_amount": 1,
+  "truncated_notes": 1
+}

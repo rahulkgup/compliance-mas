@@ -1,0 +1,9 @@
+block,mapping,amber,active_review,never_service,negative,source_only_adjusted,source_only_service,both_sensitive
+rq,0,routine,0,0,0,0,0,False
+rq,1,specialist,0,0,0,0,0,False
+rp,0,routine,1,0,0,0.5,0.5,False
+rp,1,specialist,0,0.5,0,0.5,0.5,False
+fq,0,routine,0,0,0,0,0,False
+fq,1,specialist,0,0,0,0,0,False
+fp,0,routine,1,0,0,0.5,0.5,False
+fp,1,specialist,0,0.5,0,0.5,0.5,False

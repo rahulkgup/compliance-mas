@@ -1,0 +1,11 @@
+{
+  "mode": "local",
+  "real_agents": true,
+  "model": "smol.gguf",
+  "sha256": "77665ea4815999596525c636fbeb56ba8b080b46ae85efef4f0d986a139834d7",
+  "llama_cpp_python": "0.3.8",
+  "temperature": 0,
+  "seed": 20261218,
+  "context": 2048,
+  "max_tokens": 144
+}

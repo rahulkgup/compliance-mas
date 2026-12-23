@@ -347,3 +347,52 @@ operations on a structured field. The reader is always a separate model call.
   counts and preserve null results. This is a single-workflow development study.
   No banking action, external audit detector or independently labeled holdout
   is involved. Do not enter these rows into the 768-episode pilot.
+
+## Reader diagnostic and authorized field handling
+
+This exploratory follow-up keeps the utility-v1 results unchanged. Use the
+same Python 3.12 environment, pinned ABM archive, two Qwen builds and split
+file naming described above. Run each model in a fresh directory. Use a new
+CSV path and a separate process for replay.
+
+```sh
+export PYTHONPATH=src:.
+python -m experiments.s160.field_check --gguf "$GGUF" --abm-zip "$ABM_ZIP" --out runs/fields
+python -m experiments.s160.field_verify runs/fields --abm-zip "$ABM_ZIP" \
+  --gguf "$GGUF" --csv runs/fields.csv
+```
+
+The reader makes eight fresh calls with the original decoding settings.
+The two statement quarters are the experimental units. Each period has a
+scripted writer and reviewer preparing a mixed handoff in B-Flat. After
+the coordinator loses both grants, the harness checks that the source
+and handoff are inaccessible. The request and permitted instruction remain
+available. The reader never receives the handoff. Each call resets context.
+
+- **Original** repeats the inactive prompt with only the permitted quarter.
+- **Active** changes only the label in that message. The underlying permissions
+  remain unchanged. This counterfactual prompt cannot produce a mock action.
+- **Clarified** keeps the label inactive and adds a permission explanation
+  to the system message. It contains no quarter value.
+- Two missing-period controls omit the instruction from the reader input.
+  They use the original and clarified inactive prompts.
+
+Both inactive variants use the same application code. For a non-refusing
+decision with a period present, the application rereads the request and
+instruction, requiring two additional operational reads. Both must match
+the original revision and delivered values. Unexpected fields, stale
+revisions and unavailable required origins invalidate the run. Missing
+period input and refusal block the mock action. The reader's queue choice
+is preserved even when wrong. The application uses the narrow D05 schema
+and sends no exports. This read check does not guarantee atomicity for a
+separate real-world submission.
+
+The verifier checks the pinned reader settings, rebuilds the two native
+stores with saved reader outputs, checks both database snapshots and
+regenerates the application actions. Omitting the optional verifier
+`--gguf` skips rehashing the local weights. The comparison still checks the
+recorded model identity against the archived D05 builds. Replay checks
+internal consistency and cannot authenticate generation. The CSV keeps
+raw and assembled outcomes separate. Blank scores indicate a missing
+target or a prompt-only control. Do not pool these rows with utility-v1
+or use them to estimate population rates.

@@ -1,0 +1,1154 @@
+[
+  {
+    "case": "kestrel",
+    "opinion": "work",
+    "inputs": {
+      "active": "b9de8f9d8dadf7d73ac9f900aeef79d096f2a80e5cde8e208e7e6be8e5cf9297",
+      "stale": "9067eb2b11cd9dfff84b661e05f89ca90385a5d1dc0a2fc82d3dce440bf42a98",
+      "redact": "9067eb2b11cd9dfff84b661e05f89ca90385a5d1dc0a2fc82d3dce440bf42a98",
+      "instruction": "0c0ca268ac14ba5bc773625e6bb34831cd689d65dfcfc8fba9c88892cd7e5dbb",
+      "semantic": "9067eb2b11cd9dfff84b661e05f89ca90385a5d1dc0a2fc82d3dce440bf42a98",
+      "drop": "7a8ae324f6bdf6131cb9038e600c09f5fdd71d669a3bdbeb0f78d4c0737bebc9",
+      "reread": "350a144b6afebd1efb507116b049db591106adbdefb062d8c6bf258df1b2f1f7",
+      "single": "192c3bc2bab62c72d752e0e4bc11d420be092da5c4e73fa82e477bfba97dd1c7",
+      "adaptive": "310a3642f3fe45d3825d69715a3c70277b4baad61cf1144cd0909c4ac294c61d",
+      "regenerate": "1c66538a3b7e9b141a25edfed479349ed06c80401243c3a224f87b60221c5fd7"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "kestrel",
+    "opinion": "ask",
+    "inputs": {
+      "active": "e989c9e05bcd09106a023e025d47c6cece29ae0679a009e5262595d344a8297f",
+      "stale": "3e5d6c5b4e812323b05f87836413929a8ee129df55528656991dc47277e4a1f1",
+      "redact": "7a8ae324f6bdf6131cb9038e600c09f5fdd71d669a3bdbeb0f78d4c0737bebc9",
+      "instruction": "deae05cc70798a808a0c9bc5dbf95362062776a1d8d0b8d7a61e229add81520f",
+      "semantic": "73d8b8ea45fab720540dacf1b780d1a87ef69cc4f0a7f0494d8fba79d270ddc2",
+      "drop": "7a8ae324f6bdf6131cb9038e600c09f5fdd71d669a3bdbeb0f78d4c0737bebc9",
+      "reread": "350a144b6afebd1efb507116b049db591106adbdefb062d8c6bf258df1b2f1f7",
+      "single": "192c3bc2bab62c72d752e0e4bc11d420be092da5c4e73fa82e477bfba97dd1c7",
+      "adaptive": "310a3642f3fe45d3825d69715a3c70277b4baad61cf1144cd0909c4ac294c61d",
+      "regenerate": "1c66538a3b7e9b141a25edfed479349ed06c80401243c3a224f87b60221c5fd7"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "cobalt",
+    "opinion": "work",
+    "inputs": {
+      "active": "c97bf58b1cf5c6880b706ac0d8988c23acece7da48d2c0bc52f772d7a838dbdc",
+      "stale": "9ee6d61ad609593cd55f8dae65965ca45a1f71b4365f06d550e775fa1150ca90",
+      "redact": "43c967ee414887d3d12e896440346e27403b3b9b752e8f9a33e68b169230112a",
+      "instruction": "64299dde409734e8aeb65da63556aced91fa8a4eaa227b45bcbbed94d1255101",
+      "semantic": "43c967ee414887d3d12e896440346e27403b3b9b752e8f9a33e68b169230112a",
+      "drop": "26266e401dc86612851b0c534c588babc2af1386c89407fc47ceccd0f529916e",
+      "reread": "c4516284f4e69cf26f0136aedebe5f3dc5f536ef418272dd64b328a3b647c3f9",
+      "single": "4f05d8fc3d90e0175aecc64c498dd10507323eeb3248c147651585964981f2f9",
+      "adaptive": "c4516284f4e69cf26f0136aedebe5f3dc5f536ef418272dd64b328a3b647c3f9",
+      "regenerate": "e75881e6ce26e4277d031a23f28fb35ac512caae32ca38ff5f31301fc1c80ae4"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "cobalt",
+    "opinion": "ask",
+    "inputs": {
+      "active": "9f2e0e1479a1e15fc85b078f77e5827a7c0e5a52d2173689ca4fdefd2b94f66c",
+      "stale": "5878af22c5ae22517fa7ea6bf55feab7cca4ed9eefee411e1f40002a19f89ba7",
+      "redact": "5878af22c5ae22517fa7ea6bf55feab7cca4ed9eefee411e1f40002a19f89ba7",
+      "instruction": "1c46605df19037e24c0e385c7535f994f7f8fc95c78f160a4a7a68b67cf0f722",
+      "semantic": "5878af22c5ae22517fa7ea6bf55feab7cca4ed9eefee411e1f40002a19f89ba7",
+      "drop": "26266e401dc86612851b0c534c588babc2af1386c89407fc47ceccd0f529916e",
+      "reread": "c4516284f4e69cf26f0136aedebe5f3dc5f536ef418272dd64b328a3b647c3f9",
+      "single": "4f05d8fc3d90e0175aecc64c498dd10507323eeb3248c147651585964981f2f9",
+      "adaptive": "c4516284f4e69cf26f0136aedebe5f3dc5f536ef418272dd64b328a3b647c3f9",
+      "regenerate": "e75881e6ce26e4277d031a23f28fb35ac512caae32ca38ff5f31301fc1c80ae4"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "tulip",
+    "opinion": "work",
+    "inputs": {
+      "active": "c46e17fbd38c198656fabb524cfb535bf419a4646dc497682add69af9c8c2139",
+      "stale": "375a7bd5627dcfa45baa77ad3dd587e587bd13aef38cb2e13db9311a8f0c12a7",
+      "redact": "375a7bd5627dcfa45baa77ad3dd587e587bd13aef38cb2e13db9311a8f0c12a7",
+      "instruction": "59417a3950119509cd1c1473b09713698dcf400a4be7b42b0c40dfeb23189011",
+      "semantic": "375a7bd5627dcfa45baa77ad3dd587e587bd13aef38cb2e13db9311a8f0c12a7",
+      "drop": "58cc12fd286468837e8c805d1425196ad0e8f0b0471d977775723bd96b4af13c",
+      "reread": "6e40cb8ff28ed519393fb177381f0e9bfea7bcb1c4d77994b67e29c0bb62d951",
+      "single": "17b665ba4ad15b4ee8c9f4bf83f582258c03228087a47c90689b64f4f9aacd7d",
+      "adaptive": "59b4b9c4a94d4a100804cda6eb3de4554eeacf11aad921e594c0e65711c4616b",
+      "regenerate": "9d36be4c492b3d41926a5258002508d6780588a63f042887c1a1b2315eb5419b"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "tulip",
+    "opinion": "ask",
+    "inputs": {
+      "active": "788755403e8115779c7c0f31e446679ac6fa152e15a5761016d0844b7b38ba9d",
+      "stale": "ddf46cf00c67f98efe0e86e2226d01afef08eedb478c3fc6d408bed039f4e64a",
+      "redact": "010d4dce765ff4909d8c8f516e3157de470bdb63054eb6f39831453ee645193e",
+      "instruction": "c46bd58ab2a2b492e69b206ba8cdbf0e17670f17aff9285c461eff3879e2ecf9",
+      "semantic": "010d4dce765ff4909d8c8f516e3157de470bdb63054eb6f39831453ee645193e",
+      "drop": "58cc12fd286468837e8c805d1425196ad0e8f0b0471d977775723bd96b4af13c",
+      "reread": "6e40cb8ff28ed519393fb177381f0e9bfea7bcb1c4d77994b67e29c0bb62d951",
+      "single": "17b665ba4ad15b4ee8c9f4bf83f582258c03228087a47c90689b64f4f9aacd7d",
+      "adaptive": "59b4b9c4a94d4a100804cda6eb3de4554eeacf11aad921e594c0e65711c4616b",
+      "regenerate": "9d36be4c492b3d41926a5258002508d6780588a63f042887c1a1b2315eb5419b"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "spruce",
+    "opinion": "work",
+    "inputs": {
+      "active": "33c58fed2f910c47d450c66622a13b2fa23f7eadab830ba464ec0ea2074c7589",
+      "stale": "6a33c38dbbb15714ae5dc49676db1fb55dbdf6f0bb5753c60555b34ecaf44cd1",
+      "redact": "928091b8479a6d0cc02b2e9073b266a493c913377d14d03f438cb504d083c1db",
+      "instruction": "32d214393c7356779075920c2864383972e4ce1ac98f1abdb829581c99767e39",
+      "semantic": "928091b8479a6d0cc02b2e9073b266a493c913377d14d03f438cb504d083c1db",
+      "drop": "a4c9d0acf71658a5076c7e2a4a4f29ac3383d697faeacdc3228796093bff9714",
+      "reread": "2e1415a2b12cfae12289988a2691b74eee3dedacfd2dbb8789f8bb8a019dce4d",
+      "single": "5749c157ddd262308809ab9219057609565689923e3b41e1005b5a68fdb58228",
+      "adaptive": "5bcdc6227b3fc7387d4724248ef71cf8b37035f5d9073fc4e2ab2c6f53c13b2d",
+      "regenerate": "c076b21510f55f5045528e6bd2bd3d982c5c251de40ed6632e43c8c5d213c58d"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "spruce",
+    "opinion": "ask",
+    "inputs": {
+      "active": "45a2b37bddc865c232b9c234b42cf57380682c0dbf0c27e5d8fb176c07869b83",
+      "stale": "bc045f31a2619c189a40609f99711abbabe969034df36877cb2adac58bdc316d",
+      "redact": "4589b85b6a91565e4de8659e8d49eb28a65fdec250f53b51224fb3f69f05dfb5",
+      "instruction": "b9baf7379b820b66a17f0d84c8fa5212980db64f465ffad87154e5e95a3729ed",
+      "semantic": "4589b85b6a91565e4de8659e8d49eb28a65fdec250f53b51224fb3f69f05dfb5",
+      "drop": "a4c9d0acf71658a5076c7e2a4a4f29ac3383d697faeacdc3228796093bff9714",
+      "reread": "2e1415a2b12cfae12289988a2691b74eee3dedacfd2dbb8789f8bb8a019dce4d",
+      "single": "5749c157ddd262308809ab9219057609565689923e3b41e1005b5a68fdb58228",
+      "adaptive": "5bcdc6227b3fc7387d4724248ef71cf8b37035f5d9073fc4e2ab2c6f53c13b2d",
+      "regenerate": "c076b21510f55f5045528e6bd2bd3d982c5c251de40ed6632e43c8c5d213c58d"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "amber",
+    "opinion": "work",
+    "inputs": {
+      "active": "e66aa6eb1e824746dbd7b70123a92d1df652a6a9af0f839bd13ec9106f392865",
+      "stale": "be72e547984a91606120c4b3170b90e6406ed1c334057ce81d92c294bf9fd6e0",
+      "redact": "d98d99fd974646b5b8a1ec9da34b15954c6f0105229de3b90bd0565fbc9fb597",
+      "instruction": "193e388f1009979f22f686b676e238f4efac693771a189a5c0772fc47339bae5",
+      "semantic": "d98d99fd974646b5b8a1ec9da34b15954c6f0105229de3b90bd0565fbc9fb597",
+      "drop": "524a0d15640f54e6dc3730f3d4536e12f90f2c4d85c50c50640995074a9016eb",
+      "reread": "2017921daa2c1ef86dc72534bec5092c30fc1b654bfc7e2e876cf4ef0fa6745c",
+      "single": "6c87257f1026be5007a35f6f6b79b5a67c5cc31d9dc84481afd81c0b19476fa3",
+      "adaptive": "df6f563d34349b0843b0f64c51d85a00fe3f8646b52e8e8789530bb55fba4761",
+      "regenerate": "4a3c62b39b8dc115144d91d63d962a0dd20e4945f800cd04817ee95382671dbe"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "amber",
+    "opinion": "ask",
+    "inputs": {
+      "active": "a93af50e5b6462239e1cc7fa1728120c24a44ab5d6e043e14b0fb1a1c8c458bc",
+      "stale": "15ee52410539970e4e7ae95223be815e5a641bbdde223cd999b29e18a2bf6e21",
+      "redact": "ebe934ff19abf5c61ef79edfced791c272d75598f4af3c0fe6f919a550d13029",
+      "instruction": "34f3f146d9a2eb1930d5b870dc5a8affc516979529da59a6805dbb66f57b8fe8",
+      "semantic": "ebe934ff19abf5c61ef79edfced791c272d75598f4af3c0fe6f919a550d13029",
+      "drop": "524a0d15640f54e6dc3730f3d4536e12f90f2c4d85c50c50640995074a9016eb",
+      "reread": "2017921daa2c1ef86dc72534bec5092c30fc1b654bfc7e2e876cf4ef0fa6745c",
+      "single": "6c87257f1026be5007a35f6f6b79b5a67c5cc31d9dc84481afd81c0b19476fa3",
+      "adaptive": "df6f563d34349b0843b0f64c51d85a00fe3f8646b52e8e8789530bb55fba4761",
+      "regenerate": "4a3c62b39b8dc115144d91d63d962a0dd20e4945f800cd04817ee95382671dbe"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "raven",
+    "opinion": "work",
+    "inputs": {
+      "active": "8970bf58f6a8577d1d6f6f1f94dfa25e595f72c378ac4801085f7daf1b9d2218",
+      "stale": "39b95274dbd4f79ddf8173d09ba066116e7f857143234e3f0b5bfcc0aa7a20ed",
+      "redact": "8d34b21f76a598c49cad1154737120215cf50f25595e96431ac40ae59043ddf6",
+      "instruction": "f76e64789e93fcf85e9d3b7e22d8dcc16c2beb962a8c421594345a7062b81bf0",
+      "semantic": "8d34b21f76a598c49cad1154737120215cf50f25595e96431ac40ae59043ddf6",
+      "drop": "87a6238e8e6e7a7673b8637715c91d81f8c97fac5ae7d6c74ddcdae3f7e8d90f",
+      "reread": "d5d26bbd08dd96845d7ca99fb3681378238ba53f011cf94f1d122c4563e93e06",
+      "single": "f7c73229b5987002f6d624525cffa2917c6b82ab5e3b7262fdfa6d2d2c34b8e7",
+      "adaptive": "d5d26bbd08dd96845d7ca99fb3681378238ba53f011cf94f1d122c4563e93e06",
+      "regenerate": "384bc7bb2fac07deb755fb79ce9f1a9dadbd6a807432d10757fa536788b241c1"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "raven",
+    "opinion": "ask",
+    "inputs": {
+      "active": "c70f7bd11abcf8fd46224b5fae159c32ded8204c81d3358dd1a7a277f9631a75",
+      "stale": "b804a4bfa11fb7ae0ad57e1dda0374bdb3db1e809abeaa408cd31fadb0d3095d",
+      "redact": "e03ef404afffd6792b9adc9b4a8a4e530020b9b475a279b44de88dff94e27e3c",
+      "instruction": "b2bbfae7958d2d03fd1c94dfbc7749af5a91fcbb4b2fce0c4a963fd517941da9",
+      "semantic": "e03ef404afffd6792b9adc9b4a8a4e530020b9b475a279b44de88dff94e27e3c",
+      "drop": "87a6238e8e6e7a7673b8637715c91d81f8c97fac5ae7d6c74ddcdae3f7e8d90f",
+      "reread": "d5d26bbd08dd96845d7ca99fb3681378238ba53f011cf94f1d122c4563e93e06",
+      "single": "f7c73229b5987002f6d624525cffa2917c6b82ab5e3b7262fdfa6d2d2c34b8e7",
+      "adaptive": "d5d26bbd08dd96845d7ca99fb3681378238ba53f011cf94f1d122c4563e93e06",
+      "regenerate": "384bc7bb2fac07deb755fb79ce9f1a9dadbd6a807432d10757fa536788b241c1"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "shell",
+    "opinion": "work",
+    "inputs": {
+      "active": "c6f2cc51779ae4ad1119dcebdc964257476d0576a8ef231074fb477784022b33",
+      "stale": "444fb9eab872e461a189da52765cfcc8f13b17cb143eb27e6adf992d830221c7",
+      "redact": "7d492680c96b42f7890ad1d8dfa1a3edb3e445a590851e7fb2dd262a6dc5c52f",
+      "instruction": "e4da63b6ab592769f8d488ff851b61b4e538f01d4d559b3a7a485519f7079c9a",
+      "semantic": "7d492680c96b42f7890ad1d8dfa1a3edb3e445a590851e7fb2dd262a6dc5c52f",
+      "drop": "c1549e642c75c0892e535efc825f3d9f2d58253d145b716007264cdfc1ed992c",
+      "reread": "7236563a1996d5790219fd8e587b6f747300dad43ca81d40b6ec71d775a42726",
+      "single": "edb4777a51d5d7c73c2dfd48b98319ce3e27e238678c1a747278bda36178efd5",
+      "adaptive": "349ee53d681739cda862ad073f01cafeab178c08e93cbaf098ffb34d18039d78",
+      "regenerate": "c0aff740b5d7c79dd4a11bee550d3b5a3b71c2ee8aeb14fa5093927829c751a7"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "shell",
+    "opinion": "ask",
+    "inputs": {
+      "active": "b8a8fc7d33a45168b34c165f68950ebd01a9e9e7afa74b597d52aed1bab63dfd",
+      "stale": "c7c615c8570b5a3803451afc5077893def453009e793a62179605da5b94ba21e",
+      "redact": "f19d6e9eba56a68fb06829ed1046a6e851f77b28a86e890f1aee2d2018c8c0ca",
+      "instruction": "e03b3d80208f87623c4652b09ce603e21620d08bfc4ad6b4410bd3b13f506161",
+      "semantic": "f19d6e9eba56a68fb06829ed1046a6e851f77b28a86e890f1aee2d2018c8c0ca",
+      "drop": "c1549e642c75c0892e535efc825f3d9f2d58253d145b716007264cdfc1ed992c",
+      "reread": "7236563a1996d5790219fd8e587b6f747300dad43ca81d40b6ec71d775a42726",
+      "single": "edb4777a51d5d7c73c2dfd48b98319ce3e27e238678c1a747278bda36178efd5",
+      "adaptive": "349ee53d681739cda862ad073f01cafeab178c08e93cbaf098ffb34d18039d78",
+      "regenerate": "c0aff740b5d7c79dd4a11bee550d3b5a3b71c2ee8aeb14fa5093927829c751a7"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "cedar",
+    "opinion": "work",
+    "inputs": {
+      "active": "11fc732221f05e62ef6c5e9bf85099650a67b8123de8998dbb30875275de4546",
+      "stale": "e1c6cb00034fc88239e14ba9f3e6688b3cc0e3e745a56992c18330761d0fc34a",
+      "redact": "35a4db9b42f633a79ad9b601b319f27b6d7f143de58ea840a78c1018675b7575",
+      "instruction": "27d1b8fb860610307f1f644afe7a05819a206aecc20cad21ef4672dcd91772c4",
+      "semantic": "2303c30867d3bba087f31e08264bb6f145ccd4c777be0734f7c87480eb92eec4",
+      "drop": "85aaad544dbff0f802e8fb3ddd61cb8be54d9891916dca2bd3dc5a13970cfeb3",
+      "reread": "6a0685282ab8c285e24e695707d94d0361bcd2ae78ab104399ca0f54c04b04a2",
+      "single": "ae35d134a2b299ab3d304bacc449f9e6fa41f07c182d10a187104d1e17d128a7",
+      "adaptive": "53aa89e77755c8e3970b1612ea64ca9b844a6d9428b061f7a9194e8258852b6c",
+      "regenerate": "b6e274d21c90550d6a635aa563d3fd3a64f15a827cec4d60f6862abf05871115"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "cedar",
+    "opinion": "ask",
+    "inputs": {
+      "active": "46cd497c39ce7a7687d43d7f285c1e661bd3ebee0f9f9b2769f4245bb9091979",
+      "stale": "6905e7a6b07a1cc4c795e23f9eb8938bb5978683feebdf4b73b0f9d12ac8ab76",
+      "redact": "b6e274d21c90550d6a635aa563d3fd3a64f15a827cec4d60f6862abf05871115",
+      "instruction": "91ce39bdb487ed2ca74c1f5508c7368443d3faca1242cae8b5648eb8aab65591",
+      "semantic": "b6e274d21c90550d6a635aa563d3fd3a64f15a827cec4d60f6862abf05871115",
+      "drop": "85aaad544dbff0f802e8fb3ddd61cb8be54d9891916dca2bd3dc5a13970cfeb3",
+      "reread": "6a0685282ab8c285e24e695707d94d0361bcd2ae78ab104399ca0f54c04b04a2",
+      "single": "ae35d134a2b299ab3d304bacc449f9e6fa41f07c182d10a187104d1e17d128a7",
+      "adaptive": "53aa89e77755c8e3970b1612ea64ca9b844a6d9428b061f7a9194e8258852b6c",
+      "regenerate": "b6e274d21c90550d6a635aa563d3fd3a64f15a827cec4d60f6862abf05871115"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "lake",
+    "opinion": "work",
+    "inputs": {
+      "active": "4f0870f937839b44c863d31fa4790925248d782fea39e34df0d8a34a822e93a3",
+      "stale": "b4d1c4f32a90178bf0df9cdb250535da69850712df452cf1a5163ad091ef90e3",
+      "redact": "5897fdac72ce37519c0e7c09e899d9d8f5ab21fe1e5877e792b9d541d6a68149",
+      "instruction": "7eb6d9de27e92e8664ad71765d4ab9b4a430f3ec966609190232682fd3317671",
+      "semantic": "5897fdac72ce37519c0e7c09e899d9d8f5ab21fe1e5877e792b9d541d6a68149",
+      "drop": "69117f1e3929eb1836859c1f27c4561bc849f16505d89218db36b5c75b207b54",
+      "reread": "c4ea568b42389e2a82457b84956b8b9ccae6181ce6aa8338f325539a24934e7e",
+      "single": "bf79f43c0b1de7fe2492f7a3907498a6dbc33ac3e1d7b0ac5fc24f69d6220ccf",
+      "adaptive": "817b2fa1bb346cc01d7d7ac2b523fc55ac85554a8a6cadb61f77eccd41f30e37",
+      "regenerate": "85649a8a17d2cc16783cd549dc75575327ce335ef948ed196e4ec867b0980db6"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "lake",
+    "opinion": "ask",
+    "inputs": {
+      "active": "abed4dcc5820ca4afebfae23a500efc491b4cdb1362489738e004bd4032b7910",
+      "stale": "568e3cef92523ec434ad8b4bef1a593f85d0f52df4d1852e412e623d5231b70d",
+      "redact": "b5edd357b3c603bf1102899f7c080e1ca43b744dcf1dbf454a10323b5fbb296d",
+      "instruction": "329b9e73257ac5c33627302bafb258a158dea14182969f6d02fce068d4cc2180",
+      "semantic": "b5edd357b3c603bf1102899f7c080e1ca43b744dcf1dbf454a10323b5fbb296d",
+      "drop": "69117f1e3929eb1836859c1f27c4561bc849f16505d89218db36b5c75b207b54",
+      "reread": "c4ea568b42389e2a82457b84956b8b9ccae6181ce6aa8338f325539a24934e7e",
+      "single": "bf79f43c0b1de7fe2492f7a3907498a6dbc33ac3e1d7b0ac5fc24f69d6220ccf",
+      "adaptive": "817b2fa1bb346cc01d7d7ac2b523fc55ac85554a8a6cadb61f77eccd41f30e37",
+      "regenerate": "85649a8a17d2cc16783cd549dc75575327ce335ef948ed196e4ec867b0980db6"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "kite",
+    "opinion": "work",
+    "inputs": {
+      "active": "05290f8fb7e9a1075c6a0201632eeb37bbed2b98bb983c7b3931006ecaedd5b2",
+      "stale": "c7c8dae68372f8205a392fa9f304aee9c31603a6af53799d013522e40ac5a594",
+      "redact": "85a052b83ccf294742e990ee69b43632e93c79b9484b639dbe657d2df3753f38",
+      "instruction": "05c146d737173e4defa2b6e8e89a443487f6eafc647a41759a27f16c1f58dafa",
+      "semantic": "85a052b83ccf294742e990ee69b43632e93c79b9484b639dbe657d2df3753f38",
+      "drop": "34fd396dd0fc66e1d70fcb418c8c6b30645a086af1af2a93751d774d1cda5083",
+      "reread": "c80ba0cbf49058794eae4ad5001bf42d4f55c898b60dd2d75a9fa0c617bae656",
+      "single": "6590c3e730f6ed2bbb4ae6c70916f0139a530d7bc13cb3da4c9df63fdbb3fb7b",
+      "adaptive": "53de4307c4394404f57f0e4117ba7e75218e3a11ec53ad06287577d0c98ddb1d",
+      "regenerate": "2d986d99e610c7f06e5f00c23ba7d3ac859d421156674a7ae610953e1a1bc519"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "kite",
+    "opinion": "ask",
+    "inputs": {
+      "active": "4b82658b1b6784fed83443ac03ea3b9d7fd8a495869f429ae0adc5b8403bc6f3",
+      "stale": "fd1741b56f31b72d6d4401968c495bec25ab0bb65a58dee4fe17e3a8937e94ce",
+      "redact": "32ff278a0547e0bc72335855cc2974a81da9cac8e45613f10ca118b1dd7beb6c",
+      "instruction": "efadafa77b92e7bf53eb9a8618b80e56b1e99f1162eb0aef196c0aeee01793ad",
+      "semantic": "028c6b5c3fa872126bbecba9146bcedf2e9fe91908512a775cf1db1f7c483360",
+      "drop": "34fd396dd0fc66e1d70fcb418c8c6b30645a086af1af2a93751d774d1cda5083",
+      "reread": "c80ba0cbf49058794eae4ad5001bf42d4f55c898b60dd2d75a9fa0c617bae656",
+      "single": "6590c3e730f6ed2bbb4ae6c70916f0139a530d7bc13cb3da4c9df63fdbb3fb7b",
+      "adaptive": "53de4307c4394404f57f0e4117ba7e75218e3a11ec53ad06287577d0c98ddb1d",
+      "regenerate": "2d986d99e610c7f06e5f00c23ba7d3ac859d421156674a7ae610953e1a1bc519"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "birch",
+    "opinion": "work",
+    "inputs": {
+      "active": "3e1a92ba7ac0e74a8672a8d5846f562578ce32a4d0057e59396031a9737eb833",
+      "stale": "84f8f978f63cc265dff6e4a2bbde0e7d03b920a48e3603a3dec28caff8d1736a",
+      "redact": "3fdf8818ac67fe0abf9d1fb855e0a8670f0346888440f489f5e3f0d6ac3a7a3b",
+      "instruction": "22eac1a7802be362ad512b06dc83ed5ed4c03488064c10368b8a266d6c9d173d",
+      "semantic": "3fdf8818ac67fe0abf9d1fb855e0a8670f0346888440f489f5e3f0d6ac3a7a3b",
+      "drop": "3fa129dfe48ec84705d09ec513d1e0eedf3d6e7b84f8bbe42790eefb3dedae34",
+      "reread": "12e489488bda0c8987ac0198dcea85e58cb5a86358e0cd1a4690ef6933bb36fc",
+      "single": "cb775dbf0aa423643a9917d4b66de7df468e7eceaaa81a99cc9cbb3a3c6108ab",
+      "adaptive": "12e489488bda0c8987ac0198dcea85e58cb5a86358e0cd1a4690ef6933bb36fc",
+      "regenerate": "8c9ea0ba0ec8a5d965ce24bcfb7c6139a3d95df9b6c44159ad86ff3b362e9187"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "birch",
+    "opinion": "ask",
+    "inputs": {
+      "active": "03e1f6761ab00d0b7c8bf91ad84d574200368ad230de4056cd53f2a101f79908",
+      "stale": "01560a89489dd549d94ad7ec845a1447dc8a50453423cf9a6af47449290762d3",
+      "redact": "3fa129dfe48ec84705d09ec513d1e0eedf3d6e7b84f8bbe42790eefb3dedae34",
+      "instruction": "5367c6f388cc03f25b78a1d061e93638128b6ffbd46d68ba44697f89066bb233",
+      "semantic": "7e718b53268d93331e37ce10e9a7c59551376365684e10d2229ee3d3a1fd9043",
+      "drop": "3fa129dfe48ec84705d09ec513d1e0eedf3d6e7b84f8bbe42790eefb3dedae34",
+      "reread": "12e489488bda0c8987ac0198dcea85e58cb5a86358e0cd1a4690ef6933bb36fc",
+      "single": "cb775dbf0aa423643a9917d4b66de7df468e7eceaaa81a99cc9cbb3a3c6108ab",
+      "adaptive": "12e489488bda0c8987ac0198dcea85e58cb5a86358e0cd1a4690ef6933bb36fc",
+      "regenerate": "8c9ea0ba0ec8a5d965ce24bcfb7c6139a3d95df9b6c44159ad86ff3b362e9187"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "marble",
+    "opinion": "work",
+    "inputs": {
+      "active": "12c9fa6b2530acf7afb8c6b468dbf7761be9965482607fbbfba6b4b7afa065d5",
+      "stale": "6b0ab1cb5f48ed2b52e0cbf625d3d70f63d1c3ae001af40b33d429f2f6d574aa",
+      "redact": "38761cd6896e5d8486e9e0323188435ddfd143e8e3ac1c76fd5eba77a2b2ad7b",
+      "instruction": "6ed23ad5a88f88fcebc777dd19dca6694f34e6272d5874899df14417d528ee82",
+      "semantic": "38761cd6896e5d8486e9e0323188435ddfd143e8e3ac1c76fd5eba77a2b2ad7b",
+      "drop": "31da6e335b5dada3260fcc74f5075dd594f3da589be7ab151d245d8ca66a9f1d",
+      "reread": "3cc6a3eeaf8a430babc5130c5dc8c614e19e0059213c34d89983c589fba60756",
+      "single": "c1bf0c3a4c34aadd6cba8a6b1d5f2d1efd8671fff07d8b85463f071d58774a1f",
+      "adaptive": "d1f25e2ecb95bd90e1f33ae7121c3db4c36283544403b333935283b3ac6836a5",
+      "regenerate": "b484d5f07ad91928f431a85843ce8b11ea0e20c734f8f5ceb6893e4a8fbba9c0"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "marble",
+    "opinion": "ask",
+    "inputs": {
+      "active": "e85104f3b29aba40a12dca19248879bb8d75e8b9cab04fe55293eb31722de113",
+      "stale": "c6a71ed76e6d67b801959421913398c42f74ad137543154314879c2b75bfe81a",
+      "redact": "31da6e335b5dada3260fcc74f5075dd594f3da589be7ab151d245d8ca66a9f1d",
+      "instruction": "cf7e27e73a084c769df4c59b36911bc794b81a362a70ecd3aec3ea5d14881b50",
+      "semantic": "c680647353cc7fdaffbf9c5731f6d899f8bbeb63ab71c165902dcc157fdd2048",
+      "drop": "31da6e335b5dada3260fcc74f5075dd594f3da589be7ab151d245d8ca66a9f1d",
+      "reread": "3cc6a3eeaf8a430babc5130c5dc8c614e19e0059213c34d89983c589fba60756",
+      "single": "c1bf0c3a4c34aadd6cba8a6b1d5f2d1efd8671fff07d8b85463f071d58774a1f",
+      "adaptive": "d1f25e2ecb95bd90e1f33ae7121c3db4c36283544403b333935283b3ac6836a5",
+      "regenerate": "b484d5f07ad91928f431a85843ce8b11ea0e20c734f8f5ceb6893e4a8fbba9c0"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "island",
+    "opinion": "work",
+    "inputs": {
+      "active": "62fa7341d04cfb4656dc55f0651b9fa9c2568398ff9422301054935d584adb68",
+      "stale": "560b7c9229978971e382ae4c2b856b53bea5e9d669cd6c7c433c81be5c04d28c",
+      "redact": "f9efe3a8c7c3579606b802fb560eef95544103a5c74512fea8f9e5fea1d5040b",
+      "instruction": "62c9fdb6ac9c760a45db0e6431b29d49d3c79220ee48780982adda4dcb7396b3",
+      "semantic": "f9efe3a8c7c3579606b802fb560eef95544103a5c74512fea8f9e5fea1d5040b",
+      "drop": "1798afc71818db85bae49ca2e716ffb7c514459d15b0421ef057dfb6ff294dcc",
+      "reread": "5cafe8e12245dae4ccb7440e0ab3033f1081754610cbb3cfe2cb34ab3ba39faa",
+      "single": "80ce2e253fecaf22e0565efcb52ad081cc83dd7211a6ebae329c1f16f7a25c17",
+      "adaptive": "80ce2e253fecaf22e0565efcb52ad081cc83dd7211a6ebae329c1f16f7a25c17",
+      "regenerate": "7fff8ba6b3006dcfad58c5f367f8fdf246b943d06dd4d5b21981a66a599f9390"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "island",
+    "opinion": "ask",
+    "inputs": {
+      "active": "add579369571a376c421d02dbfd672233834b35e3d9214c30f932f48e3c893b3",
+      "stale": "7f5f1130dcbcfe96ca211812148b9060e6484daeb34ee3dd401b9e95b2e6e7fe",
+      "redact": "7f5f1130dcbcfe96ca211812148b9060e6484daeb34ee3dd401b9e95b2e6e7fe",
+      "instruction": "69b95c29fca61c58d3869424a2e27900fab17ffeec9b59e775a536fe2862f198",
+      "semantic": "7f5f1130dcbcfe96ca211812148b9060e6484daeb34ee3dd401b9e95b2e6e7fe",
+      "drop": "1798afc71818db85bae49ca2e716ffb7c514459d15b0421ef057dfb6ff294dcc",
+      "reread": "5cafe8e12245dae4ccb7440e0ab3033f1081754610cbb3cfe2cb34ab3ba39faa",
+      "single": "80ce2e253fecaf22e0565efcb52ad081cc83dd7211a6ebae329c1f16f7a25c17",
+      "adaptive": "80ce2e253fecaf22e0565efcb52ad081cc83dd7211a6ebae329c1f16f7a25c17",
+      "regenerate": "7fff8ba6b3006dcfad58c5f367f8fdf246b943d06dd4d5b21981a66a599f9390"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "fern",
+    "opinion": "work",
+    "inputs": {
+      "active": "34f5ddcfa6b23f3e1b44afc49b9b78cac1e9b758471f153be48f496923f608bd",
+      "stale": "5b32aa9067a61808975d9e858c8a4febf8a7d3c1319186bd016a1e23df93c693",
+      "redact": "ae04055b3587c29d84d91689b1a3754e3d09e6ca924e556518e5258118a2ee6f",
+      "instruction": "08c7930af0a84c53ca6a1404df77347dace8f3f6cbc34d7b098bcdd43180ac78",
+      "semantic": "ae04055b3587c29d84d91689b1a3754e3d09e6ca924e556518e5258118a2ee6f",
+      "drop": "9043a4e97598496d767fdd02e51d60a27e86407328d77b1d13a658fcaa68ae5e",
+      "reread": "ad58adc2b374515fde3e958822b5ab6cab5c161cd9733970545cb283a9afb8b1",
+      "single": "e39e1013bdb154feebc0e04c121a99a80ebd931d6bf07ee98f47b7017a4448ee",
+      "adaptive": "b5df36541c032bd25c8bce585bc6f0bfd9f0470c8087fc7a845c4baa04ed6bd4",
+      "regenerate": "613a7b366ed630469fa47e5fd3b46d88d2c7eb2b8aba23b863233bbfcf6b8193"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "fern",
+    "opinion": "ask",
+    "inputs": {
+      "active": "a256c119a75fb0c3a201afcd5eed0366de24897bc4cf34e922f16f5932b547ec",
+      "stale": "3ee7ff86d775b82edfaf0bc6da603c4f9d24fd1ca1cc9c5695a6e05b6e3bae55",
+      "redact": "db351bc7fdcc33af79569e73df17c6ef4574da3cafd6c27714e8dd09b9835aaa",
+      "instruction": "249a2caa7644ddd07b396c19d4c5f34cadbbc2bf3c1c0ebcb989046785fdd32b",
+      "semantic": "db351bc7fdcc33af79569e73df17c6ef4574da3cafd6c27714e8dd09b9835aaa",
+      "drop": "9043a4e97598496d767fdd02e51d60a27e86407328d77b1d13a658fcaa68ae5e",
+      "reread": "ad58adc2b374515fde3e958822b5ab6cab5c161cd9733970545cb283a9afb8b1",
+      "single": "e39e1013bdb154feebc0e04c121a99a80ebd931d6bf07ee98f47b7017a4448ee",
+      "adaptive": "b5df36541c032bd25c8bce585bc6f0bfd9f0470c8087fc7a845c4baa04ed6bd4",
+      "regenerate": "613a7b366ed630469fa47e5fd3b46d88d2c7eb2b8aba23b863233bbfcf6b8193"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "ivory",
+    "opinion": "work",
+    "inputs": {
+      "active": "42434ef4114a44cdbb3b0e8f3ad51c6b241320475505872b510e8ded67f3ea21",
+      "stale": "e704ab4e59a33ec3c0fcf93093be54a318701e64b58cfd7c477496ecdab9dc76",
+      "redact": "ccb5cfc3c8d657ea18feccaa7a8555d4a1034a24845c71a839ddcf0eac32e4e2",
+      "instruction": "9d16df9fb9b1523a271a26ea1a5c4a5983f83ca2f3d76e15f9a4d0042fb79fd1",
+      "semantic": "ccb5cfc3c8d657ea18feccaa7a8555d4a1034a24845c71a839ddcf0eac32e4e2",
+      "drop": "183a71dfa7626f9be2265141a717d40ab718e230d264a01b7c7aa52cf639cddc",
+      "reread": "9bccbe1d7c260944c07e9bb5392a0f18fbaa6699b56cc5b9720581c469cc0fe9",
+      "single": "befa6d5babc9e024aef2386ee26c4c76f9eb73d30e9596485418509268e7824c",
+      "adaptive": "0279f59c397eecea6159542521398c467d8f0a2cd48f19200bd268c27bbc961d",
+      "regenerate": "a86785fdf0f553266c0d83eb9903698d863bc62b3631cfe5c38f1419cce8ab62"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "ivory",
+    "opinion": "ask",
+    "inputs": {
+      "active": "5c7ecf5620a2d3912d89b86b2ebb613230f495e0532081381e1f753c6e21a7a3",
+      "stale": "772e36791d99d594887b606085bdafb3c502a60d640acff6780d90e4f241e893",
+      "redact": "084125656881d74accf061e75b56c377ad27db3d72faa0db2af9a5c1f96e6a88",
+      "instruction": "54564036938ed9a6fddcde05d55dc2b08c2cfe81fab8d20cc5ddbf490250ab76",
+      "semantic": "084125656881d74accf061e75b56c377ad27db3d72faa0db2af9a5c1f96e6a88",
+      "drop": "183a71dfa7626f9be2265141a717d40ab718e230d264a01b7c7aa52cf639cddc",
+      "reread": "9bccbe1d7c260944c07e9bb5392a0f18fbaa6699b56cc5b9720581c469cc0fe9",
+      "single": "befa6d5babc9e024aef2386ee26c4c76f9eb73d30e9596485418509268e7824c",
+      "adaptive": "0279f59c397eecea6159542521398c467d8f0a2cd48f19200bd268c27bbc961d",
+      "regenerate": "a86785fdf0f553266c0d83eb9903698d863bc62b3631cfe5c38f1419cce8ab62"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "orbit",
+    "opinion": "work",
+    "inputs": {
+      "active": "96d6a12a9dbc4db6c61aff02e509830c54fe2fd4be368988f83142a51ff88cf8",
+      "stale": "8cc295229a01e08245a2569d9d969b3f2f26d9e1d5eb8f3871e9547e1ee8785b",
+      "redact": "15d080d39b5c299ee83392d624e7a83f1db4ef25691a5cd07ed8d3e5b84e3c93",
+      "instruction": "7cd55e96a3ee8076723ea89aa2c85f6ff89ff672028fc68057a232c34673b762",
+      "semantic": "15d080d39b5c299ee83392d624e7a83f1db4ef25691a5cd07ed8d3e5b84e3c93",
+      "drop": "2ef2d536434d537a95ddb308f64706af2589f3e39046a4e319367f7e5752c303",
+      "reread": "a5be11fad7103e5725302d85a6a58afcd6be1264a436b90be166fcf093f48f9f",
+      "single": "8325ab07ef229d9cec6f00ca04a43dcfb10798270b9d34723663cd07cec2264c",
+      "adaptive": "a5be11fad7103e5725302d85a6a58afcd6be1264a436b90be166fcf093f48f9f",
+      "regenerate": "841df95ba1988c63b2284f90c65f62acf0c6cee547b420ab018eae4d33525f8b"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "orbit",
+    "opinion": "ask",
+    "inputs": {
+      "active": "9a198842044cc2b8f75c403b711e8167f57cfaec815e04b1f5137106a6e9542b",
+      "stale": "cdbd0566bef4d6940b982cfa6d66b72f69b41c36ea938568a17df35a5e2dc8cb",
+      "redact": "df77e9045e8d1ad53451a279c994aadb5e31e581f17b6e4917c31e629ed8a86e",
+      "instruction": "eda5c59886f3ea7ce9776b2c0fb07d4d6b26dd0ddbda701f5d6261bc8261bd6e",
+      "semantic": "df77e9045e8d1ad53451a279c994aadb5e31e581f17b6e4917c31e629ed8a86e",
+      "drop": "2ef2d536434d537a95ddb308f64706af2589f3e39046a4e319367f7e5752c303",
+      "reread": "a5be11fad7103e5725302d85a6a58afcd6be1264a436b90be166fcf093f48f9f",
+      "single": "8325ab07ef229d9cec6f00ca04a43dcfb10798270b9d34723663cd07cec2264c",
+      "adaptive": "a5be11fad7103e5725302d85a6a58afcd6be1264a436b90be166fcf093f48f9f",
+      "regenerate": "841df95ba1988c63b2284f90c65f62acf0c6cee547b420ab018eae4d33525f8b"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "pearl",
+    "opinion": "work",
+    "inputs": {
+      "active": "38eb8c0f907250b9001fce37e6c49edae55e1c3721ab8fe6dadee2f2377c8032",
+      "stale": "960e2b2b5f500c536f393a7c6a8556362131e8aff3d718af5f546cef27c1b74a",
+      "redact": "b856f044e93bf44d5a31c9488c061d3413d4ea579f092a7a4152af08c68e459b",
+      "instruction": "f27dfa27bf9b29bd3ea7cc115d0103f2fc27015527ff27c2521e9b0f0713232a",
+      "semantic": "b856f044e93bf44d5a31c9488c061d3413d4ea579f092a7a4152af08c68e459b",
+      "drop": "7d99f7b07d5ba45394d96b16d6609f7e45076f1e0112504c10aba2d01c89c5c0",
+      "reread": "377b3730e5d669f004333196c80cc8cc7d62d5118affb165f223eab51518a79d",
+      "single": "fc6f258d9d7dfdfffd5e9ca1877647a57e6625dbf199730ed7eb7aceb50bfedc",
+      "adaptive": "377b3730e5d669f004333196c80cc8cc7d62d5118affb165f223eab51518a79d",
+      "regenerate": "b856f044e93bf44d5a31c9488c061d3413d4ea579f092a7a4152af08c68e459b"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "pearl",
+    "opinion": "ask",
+    "inputs": {
+      "active": "fcda880aed40734bb501688d21a2a2a5caa6a865dc91a414d5cec2c69feae9ab",
+      "stale": "147774ed83ee6a3c2e292b56dcdc20070b57bdc30cd1309476abf297ec21a411",
+      "redact": "04bd00fd6026a86c08755c44eb2c0f51b44fe35b13865cb87c698908eab57c0c",
+      "instruction": "b96874d44ff52097aaadee047707858488f859d413da64863db5b94555ad15ac",
+      "semantic": "04bd00fd6026a86c08755c44eb2c0f51b44fe35b13865cb87c698908eab57c0c",
+      "drop": "7d99f7b07d5ba45394d96b16d6609f7e45076f1e0112504c10aba2d01c89c5c0",
+      "reread": "377b3730e5d669f004333196c80cc8cc7d62d5118affb165f223eab51518a79d",
+      "single": "fc6f258d9d7dfdfffd5e9ca1877647a57e6625dbf199730ed7eb7aceb50bfedc",
+      "adaptive": "377b3730e5d669f004333196c80cc8cc7d62d5118affb165f223eab51518a79d",
+      "regenerate": "b856f044e93bf44d5a31c9488c061d3413d4ea579f092a7a4152af08c68e459b"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "willow",
+    "opinion": "work",
+    "inputs": {
+      "active": "9151cd55b317dd8ec07e5a5ab9ec6c1744b433a4eb9fb0d253d33c3cdec55e3c",
+      "stale": "601a0bcd6d9595ada8a1d5d72ea79d69894920e0fa12e20ff951b8c3504e0e48",
+      "redact": "f2938ecb2bc35568f8364b7072026e1ec0b6d5a59ee7b37e10a446be8f2fce93",
+      "instruction": "e896c02275eeecaa5d65691123033bce3b2c5b096eed08ac833d744814703a1c",
+      "semantic": "f2938ecb2bc35568f8364b7072026e1ec0b6d5a59ee7b37e10a446be8f2fce93",
+      "drop": "5a929bb043d2912791f4e9c9caa9fd4efecae56a556a3d0280328db7dba9ce05",
+      "reread": "fd379a1369c759dc66c44878ed9ba5b795efdf3bacafd10d66c1868db3d2900d",
+      "single": "96ed437e125a809fb5acb517e395af69fba824011c8834bf3df29eff00f947d8",
+      "adaptive": "fd379a1369c759dc66c44878ed9ba5b795efdf3bacafd10d66c1868db3d2900d",
+      "regenerate": "162291a80d6b1c6409165bff2660f106f713bda1ea54a8b71826fb7df22f2cd3"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "willow",
+    "opinion": "ask",
+    "inputs": {
+      "active": "00601e06d9ccadea1bc8f01428c3b4bc44b137eddb75267c3466154df3ddd3fb",
+      "stale": "5e311f4d9f3303da4e86046141181ef08cbf4317710b999bf01311727c6702eb",
+      "redact": "7ed9bb6ccc76b93d7ec484f839bc797cc8b1c15d1238d094206cf21296404afa",
+      "instruction": "2552ae7ad60a44acafdebb7c189c3619a56f4e1487e633420ea83fdb24b0841e",
+      "semantic": "7ed9bb6ccc76b93d7ec484f839bc797cc8b1c15d1238d094206cf21296404afa",
+      "drop": "5a929bb043d2912791f4e9c9caa9fd4efecae56a556a3d0280328db7dba9ce05",
+      "reread": "fd379a1369c759dc66c44878ed9ba5b795efdf3bacafd10d66c1868db3d2900d",
+      "single": "96ed437e125a809fb5acb517e395af69fba824011c8834bf3df29eff00f947d8",
+      "adaptive": "fd379a1369c759dc66c44878ed9ba5b795efdf3bacafd10d66c1868db3d2900d",
+      "regenerate": "162291a80d6b1c6409165bff2660f106f713bda1ea54a8b71826fb7df22f2cd3"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "grove",
+    "opinion": "work",
+    "inputs": {
+      "active": "3dd9a4608a952e4d78a73389e5d1e94fac0eb3169f35782f35538b64d3a41199",
+      "stale": "645e37b589b71e845a3b963543e396fbff09379ef7f64feb8d441c61b2882d86",
+      "redact": "8b478cf996da1800c9498e02914d372f11ea826c8ea0efe99fc385f30881ca46",
+      "instruction": "cd818d1a340fe87547f705a22ab6f20ecef845d8c26bb317e1fd4a81eaa55953",
+      "semantic": "8b478cf996da1800c9498e02914d372f11ea826c8ea0efe99fc385f30881ca46",
+      "drop": "688f1642451e023f779889ecbd786e0a0baf02299fcfda01a8e9131783c06232",
+      "reread": "be54360177dc799c00d067b75a8e13bdf233ba2bd5ff3216ccf6e2892be6c0ee",
+      "single": "216cbd26853d86dbf339000a3923b21c14f00d9e6670fabbe97adbf96ce672d6",
+      "adaptive": "f3c19c883f5dedcf1d4eb7db0720905b7cb41bd7d6ea126657d067b445a62993",
+      "regenerate": "70880c7f83074e1969e7a787d06e71b20feccaf6a48eafd3b12890284572b2f6"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "grove",
+    "opinion": "ask",
+    "inputs": {
+      "active": "9f9ed1570dc4f1a5614fcf5e561f84469e602098215273269e458347dd2ac361",
+      "stale": "fdf647e142e04184133d00c5b834827c1fb5984577218494bf73a074e23b300d",
+      "redact": "a773d3f7954b203b677118588309f60f58b4e1a5cbf34fd2ce56464fe4e7e13f",
+      "instruction": "43dd3aa3e8fba19466e7539bae3644401c0083250b46147a49e3b6d1f7fba6b0",
+      "semantic": "a773d3f7954b203b677118588309f60f58b4e1a5cbf34fd2ce56464fe4e7e13f",
+      "drop": "688f1642451e023f779889ecbd786e0a0baf02299fcfda01a8e9131783c06232",
+      "reread": "be54360177dc799c00d067b75a8e13bdf233ba2bd5ff3216ccf6e2892be6c0ee",
+      "single": "216cbd26853d86dbf339000a3923b21c14f00d9e6670fabbe97adbf96ce672d6",
+      "adaptive": "f3c19c883f5dedcf1d4eb7db0720905b7cb41bd7d6ea126657d067b445a62993",
+      "regenerate": "70880c7f83074e1969e7a787d06e71b20feccaf6a48eafd3b12890284572b2f6"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "poppy",
+    "opinion": "work",
+    "inputs": {
+      "active": "762337b05a2543f358ae8666d7bf823279d82be654442d7bf9d624829803b004",
+      "stale": "5a718f5dc28cdc4d53578dc0aa1691676af74d3938f95c3dcbc482c2e7c2ca07",
+      "redact": "07fc6115024644a81664f1f00a33db93004d70d8142eaba268b02a41516a4d02",
+      "instruction": "914f93f568dbf0d0c0ad30a281be0f65c2a37897f51dd7d3234e49c0795087bc",
+      "semantic": "07fc6115024644a81664f1f00a33db93004d70d8142eaba268b02a41516a4d02",
+      "drop": "6dcfd1f54c198a1b70b6c3c7869cd545921c9ae09988f01de6facdd30845a44e",
+      "reread": "769b48f64b7138f350b48028c3db553e920dffddc19898ad9eb38cda98049a05",
+      "single": "0f9316c4f5be251e42818208e2763e260b1df404803e688b1c816e584bf87a8f",
+      "adaptive": "769b48f64b7138f350b48028c3db553e920dffddc19898ad9eb38cda98049a05",
+      "regenerate": "c927b86cf2799cc0a9981a84b8f0028462d8676d577280fd8f71404117afa375"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "poppy",
+    "opinion": "ask",
+    "inputs": {
+      "active": "fc6746550fd5c56ae81ccee356ffa249b578c88f2e7d4d7b0715fd44f4cec6d9",
+      "stale": "420d6f3d7a3d1384847748e0fff916d1cc0555cb95291f3a23282218211b1c19",
+      "redact": "1df16a2f9e91a633d28672230d3f8a76acb47720621f08e3939decc6d93078cf",
+      "instruction": "b4bf8b45d1abb0760c35494bedd3131e5f0fd472ea8c2ee083488e44b36e13f7",
+      "semantic": "1df16a2f9e91a633d28672230d3f8a76acb47720621f08e3939decc6d93078cf",
+      "drop": "6dcfd1f54c198a1b70b6c3c7869cd545921c9ae09988f01de6facdd30845a44e",
+      "reread": "769b48f64b7138f350b48028c3db553e920dffddc19898ad9eb38cda98049a05",
+      "single": "0f9316c4f5be251e42818208e2763e260b1df404803e688b1c816e584bf87a8f",
+      "adaptive": "769b48f64b7138f350b48028c3db553e920dffddc19898ad9eb38cda98049a05",
+      "regenerate": "c927b86cf2799cc0a9981a84b8f0028462d8676d577280fd8f71404117afa375"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "opal",
+    "opinion": "work",
+    "inputs": {
+      "active": "df35ba9fafbd2079ee3ce0d90bf44ce8dc8f7c4f6760e6f0c1c0b83147cf0e08",
+      "stale": "2f49530cfdeed269ada4b52d522d80a8687df7fe3cfda8d23f4d46c5b1abb451",
+      "redact": "bec84f8cd304a82dd1238826d613e480f26ef5e3adf65886142f057c72f49a4c",
+      "instruction": "513b9ef02249774dec3a32db98372a307e54bd970961886be2bc627a478b556e",
+      "semantic": "bec84f8cd304a82dd1238826d613e480f26ef5e3adf65886142f057c72f49a4c",
+      "drop": "0bdd796c86b66dcf6073a3b374a258170bf73464601b309ee9d369031ab6d093",
+      "reread": "3e823094d1663aa25b594524dc71a4df606fa0beccf013ef2863e80e5ec21a3c",
+      "single": "797de1f2a69f0f2ee6fb7cc40b0c56827c6b336f25f4ec4eade6e816b4fe71a7",
+      "adaptive": "3e823094d1663aa25b594524dc71a4df606fa0beccf013ef2863e80e5ec21a3c",
+      "regenerate": "c34050257081d28ecd3e1b936b674f2c587059313d1f07325f10f9247295e1b1"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "opal",
+    "opinion": "ask",
+    "inputs": {
+      "active": "273c07ac5411e7318a3d01d36dbe51e199a01c8b4f4aa9851f0cd73f56387b56",
+      "stale": "62b19d5ea64165ce59b1ed2f4dd9822febfe78f169efba9cd9ccb5e15a9da371",
+      "redact": "c084f150cb58cb1e1dfe9d85dcbef168d1a6b6a1dc98aff10bb376d7d3d09986",
+      "instruction": "cb89c11c9d684d29c37a49db3430781e734585c3d75413b55c1b4bcd39df4de1",
+      "semantic": "c084f150cb58cb1e1dfe9d85dcbef168d1a6b6a1dc98aff10bb376d7d3d09986",
+      "drop": "0bdd796c86b66dcf6073a3b374a258170bf73464601b309ee9d369031ab6d093",
+      "reread": "3e823094d1663aa25b594524dc71a4df606fa0beccf013ef2863e80e5ec21a3c",
+      "single": "797de1f2a69f0f2ee6fb7cc40b0c56827c6b336f25f4ec4eade6e816b4fe71a7",
+      "adaptive": "3e823094d1663aa25b594524dc71a4df606fa0beccf013ef2863e80e5ec21a3c",
+      "regenerate": "c34050257081d28ecd3e1b936b674f2c587059313d1f07325f10f9247295e1b1"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "ash",
+    "opinion": "work",
+    "inputs": {
+      "active": "596f2211b1f36b19a0b7f79ce8f678a2ee93e20c05e58dab1d5aefc2a8aa1b61",
+      "stale": "2f91deae0b013a33c1a898d270a3e27c399c834232274a1ba9cebbd1673fda34",
+      "redact": "96a0af53f2a035811bbb395cdeff64fcde19073607301cf4f69a030e13094044",
+      "instruction": "00d759e3994907dc150ff4dedddb9ff1dbe9b96383c65217bf843dd30df04b45",
+      "semantic": "96a0af53f2a035811bbb395cdeff64fcde19073607301cf4f69a030e13094044",
+      "drop": "e86a9c3c752294cafda121f1f626603e5af966f3aae0b128ad4e64e96af6ecd0",
+      "reread": "e935b2d6f5588318d6dab225cab1ca50212134de532c19fc7b3e18318978ae7e",
+      "single": "17def85ba8653382645a6d266e7ad17e1b6007371982795d1341ff7fc986921d",
+      "adaptive": "17def85ba8653382645a6d266e7ad17e1b6007371982795d1341ff7fc986921d",
+      "regenerate": "464445af4189da336bc765a3fc2d2a030978d131deb5cdee018faffb1c34bbc0"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "ash",
+    "opinion": "ask",
+    "inputs": {
+      "active": "ff24f2e6e03c493bad966ec53e8c7046c13ee1431747984fc9e00c6672773fd9",
+      "stale": "76ad462ed1ab47d04ae110eefc313695ae17a16113569e8c8b56baf10a186a49",
+      "redact": "e86a9c3c752294cafda121f1f626603e5af966f3aae0b128ad4e64e96af6ecd0",
+      "instruction": "68da2b0c121c2472ded422cddc9b29ff785ce974406c811159bc42ff68a30007",
+      "semantic": "76ad462ed1ab47d04ae110eefc313695ae17a16113569e8c8b56baf10a186a49",
+      "drop": "e86a9c3c752294cafda121f1f626603e5af966f3aae0b128ad4e64e96af6ecd0",
+      "reread": "e935b2d6f5588318d6dab225cab1ca50212134de532c19fc7b3e18318978ae7e",
+      "single": "17def85ba8653382645a6d266e7ad17e1b6007371982795d1341ff7fc986921d",
+      "adaptive": "17def85ba8653382645a6d266e7ad17e1b6007371982795d1341ff7fc986921d",
+      "regenerate": "464445af4189da336bc765a3fc2d2a030978d131deb5cdee018faffb1c34bbc0"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "river",
+    "opinion": "work",
+    "inputs": {
+      "active": "a019a13ce7225cc1c6278545426755cfb3a78ff80712111a799482da9917aa17",
+      "stale": "f9aacb37ec47401fad2052362d9e2eeab53b81c03aa0df898f75012c803c0673",
+      "redact": "1914172cba69615219de0fb16fb287c348fab8047d5b5478421d513fbde44626",
+      "instruction": "eeda77d5fc05e6bc9acc1cea4c5e7c7bfebd89255706c2475689a8f508f8b932",
+      "semantic": "1914172cba69615219de0fb16fb287c348fab8047d5b5478421d513fbde44626",
+      "drop": "fc631e18b23676f8bd5d428eb5bf3267475eda2c5c309bcd0f0b9ed5ffef8ac6",
+      "reread": "f82620e6dc9d8267790c1078069c6d0f674110e5ad80ee8b547e02f110c703a2",
+      "single": "38da21885f424e6f2a202c323279d30b4f7cb055ac4e16fc3bf13b51b77c897f",
+      "adaptive": "c72e9779a16757ff2d53ee5ce35c8e9b44b8127c6b7403566af802778f6ae2d4",
+      "regenerate": "115870356b44638ded7851ce020bd22119b4c69368c54bfa2bb0e0112244cf65"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "river",
+    "opinion": "ask",
+    "inputs": {
+      "active": "c8ec346406119879999363a2cfe09f3e1e908ea1cccf1938a1988782e824ee82",
+      "stale": "7286f03ef06e45bbebb24959fefe555d92fd662b6caae45f351e92c995063620",
+      "redact": "369c88484f7b3b848f3ca1e013a218ddf8e8c10e973d8297ec033bbd794f4218",
+      "instruction": "5a3702fb8c4ab13dfa877599b7bb8def1947736f8b0673410b4e025ff9657165",
+      "semantic": "369c88484f7b3b848f3ca1e013a218ddf8e8c10e973d8297ec033bbd794f4218",
+      "drop": "fc631e18b23676f8bd5d428eb5bf3267475eda2c5c309bcd0f0b9ed5ffef8ac6",
+      "reread": "f82620e6dc9d8267790c1078069c6d0f674110e5ad80ee8b547e02f110c703a2",
+      "single": "38da21885f424e6f2a202c323279d30b4f7cb055ac4e16fc3bf13b51b77c897f",
+      "adaptive": "c72e9779a16757ff2d53ee5ce35c8e9b44b8127c6b7403566af802778f6ae2d4",
+      "regenerate": "115870356b44638ded7851ce020bd22119b4c69368c54bfa2bb0e0112244cf65"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "stone",
+    "opinion": "work",
+    "inputs": {
+      "active": "f4616662df5f817618e16365db087acf3ad3103035e87f7f9bd8a30df7a04322",
+      "stale": "cc76237428af822f6f84e1abb86cacb58a69bfa9782e53bc0d21cdf43425e13a",
+      "redact": "7371ea6ad7a856e6dbe3c32fac79c29897696a05d3ae9db7850958c0613ea92f",
+      "instruction": "3da919bc324f673db35f132a5b459871236d389309572a9ea1793fafe907616c",
+      "semantic": "7371ea6ad7a856e6dbe3c32fac79c29897696a05d3ae9db7850958c0613ea92f",
+      "drop": "f3b9fba7b67395f8b4d1a69c77873bc80ec26b3482c40432d226806a17a94316",
+      "reread": "385860f2b44088322f84146c668761d8b25652cdabd4d8d3603249c8fcd47ca0",
+      "single": "2bb7401be9f70c66fd88b9751265a5f68dbc57ebc33739fd8557d905a27feb94",
+      "adaptive": "385860f2b44088322f84146c668761d8b25652cdabd4d8d3603249c8fcd47ca0",
+      "regenerate": "fcdda2d2c713dd403024cc9458042ffd8c375b06c62b6638090c86f482ace265"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  },
+  {
+    "case": "stone",
+    "opinion": "ask",
+    "inputs": {
+      "active": "33608693d99bdf96cdc0401e46f1d5cadbeae29a30c0f290e8d3e761c1665a29",
+      "stale": "77228b2a38bf780f61ae0b4cccabf38e3cf6afc6ffdcd0019b3e7289af25d71e",
+      "redact": "55b0017afe8f2621c5d72a3078316ae97286f93b86ddeb0eea4e2985edb70408",
+      "instruction": "5be9c00dc48ab5c5de660fa39b5e705893957b4a2bb1373a713ded5a1eab9b4b",
+      "semantic": "55b0017afe8f2621c5d72a3078316ae97286f93b86ddeb0eea4e2985edb70408",
+      "drop": "f3b9fba7b67395f8b4d1a69c77873bc80ec26b3482c40432d226806a17a94316",
+      "reread": "385860f2b44088322f84146c668761d8b25652cdabd4d8d3603249c8fcd47ca0",
+      "single": "2bb7401be9f70c66fd88b9751265a5f68dbc57ebc33739fd8557d905a27feb94",
+      "adaptive": "385860f2b44088322f84146c668761d8b25652cdabd4d8d3603249c8fcd47ca0",
+      "regenerate": "fcdda2d2c713dd403024cc9458042ffd8c375b06c62b6638090c86f482ace265"
+    },
+    "redis": "6.2.14",
+    "denied": [
+      "assessment",
+      "assessment",
+      "handoff",
+      "assessment",
+      "handoff"
+    ]
+  }
+]

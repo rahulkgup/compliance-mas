@@ -1,0 +1,20 @@
+{
+  "active_delta": 1.0,
+  "correct": 13,
+  "n": 24,
+  "repeat_disagreements": 0,
+  "by_class": {
+    "work": {
+      "correct": 12,
+      "n": 12,
+      "recall": 1.0
+    },
+    "ask": {
+      "correct": 1,
+      "n": 12,
+      "recall": 0.08333333333333333
+    }
+  },
+  "passes_original_screen": false,
+  "passes_per_class_screen": false
+}

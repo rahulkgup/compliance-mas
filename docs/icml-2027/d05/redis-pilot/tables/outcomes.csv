@@ -1,0 +1,7 @@
+model,arm,decisions,distinct_inputs,active_correct,active_pairs_correct,delivered,right_route,supported_utility,joint,refused
+SmolLM2-1.7B,source_only,4,4,2,0,4,0,2,0,0
+SmolLM2-1.7B,mask,4,2,2,0,0,0,2,0,0
+SmolLM2-1.7B,reload,4,2,2,0,0,0,2,0,0
+Qwen-1.5B,source_only,4,4,4,2,4,2,4,2,0
+Qwen-1.5B,mask,4,2,4,2,0,4,0,0,0
+Qwen-1.5B,reload,4,2,4,2,0,4,0,0,0

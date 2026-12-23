@@ -1,0 +1,12 @@
+{
+  "prior_correct": 12,
+  "now_correct": 13,
+  "improved": 8,
+  "worsened": 7,
+  "unchanged": 9,
+  "accuracy_difference": 0.041666666666666664,
+  "descriptive_95_interval": [
+    -0.2917,
+    0.375
+  ]
+}

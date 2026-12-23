@@ -1,0 +1,16 @@
+{
+  "checked": {
+    "reader": 315,
+    "extra": 5,
+    "redact_repeat": 12
+  },
+  "cases": 24,
+  "subsets": 192,
+  "full": 3164,
+  "drop": 2537,
+  "minimum": 2537,
+  "minimum_nonempty": 2652,
+  "maximum_saving": 0.198167,
+  "maximum_nonempty_saving": 0.16182,
+  "can_save_quarter": false
+}

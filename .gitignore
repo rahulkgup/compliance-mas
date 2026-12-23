@@ -56,3 +56,9 @@ paper/*.pdf
 paper/sections/*.aux
 
 .env
+
+# Private, returned ICML ballots and coordinator attestations
+private-review/
+C01-cases-*.xlsx
+C01-notes-*.xlsx
+D05-coded-review-*.xlsx

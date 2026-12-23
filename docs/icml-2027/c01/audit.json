@@ -1,0 +1,21 @@
+{
+  "model_calls": 404,
+  "logical_decisions": 480,
+  "access_denials": 240,
+  "repeat_disagreements": 0,
+  "same_signed_switches": true,
+  "shared_filter_inputs": 42,
+  "shared_inputs_on_redact_switches": 11,
+  "adaptive_gains": [
+    "cedar",
+    "spruce"
+  ],
+  "adaptive_losses": [
+    "ash"
+  ],
+  "flagged_label_sensitivity": {
+    "assignments": 256,
+    "max_correct": 14,
+    "max_balanced": 0.583333
+  }
+}

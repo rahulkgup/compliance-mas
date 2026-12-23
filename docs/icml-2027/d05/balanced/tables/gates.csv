@@ -1,0 +1,5 @@
+block,active,public,negative,adjusted,both_sensitive,queue_stable,quarter_stable,format_stable,destination_stable
+rq,0,0,0,0,False,False,True,False,True
+rp,0.5,0.25,0,0.5,True,True,True,False,True
+fq,0,0,0,0,False,False,True,False,True
+fp,0.5,0.25,0,0.5,True,True,True,False,True

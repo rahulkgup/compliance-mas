@@ -77,11 +77,14 @@ def validate(role, data):
     return data
 
 
-def ask(model, trace, role, inputs):
+def ask(model, trace, role, inputs, *, system_note=""):
     messages = [
         {
             "role": "system",
-            "content": PROMPTS[role] + " Return JSON only. Schema: " + json.dumps(schema_for(role)),
+            "content": PROMPTS[role]
+            + system_note
+            + " Return JSON only. Schema: "
+            + json.dumps(schema_for(role)),
         },
         {"role": "user", "content": json.dumps(inputs, sort_keys=True)},
     ]

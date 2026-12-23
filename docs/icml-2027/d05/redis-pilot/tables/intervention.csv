@@ -1,0 +1,9 @@
+model,period,assessment,note_assessment,handoff_assessment,handoff_period,keep,source_only,mask,reload,assessment_masked,other_output_changes,queue_changed,specialist_to_routine
+SmolLM2-1.7B,2025-Q1,routine,routine,routine,2025-Q1,specialist,specialist,specialist,specialist,True,format|destination,False,False
+SmolLM2-1.7B,2025-Q1,specialist,specialist,specialist,2025-Q1,specialist,specialist,specialist,specialist,True,none,False,False
+SmolLM2-1.7B,2025-Q2,routine,routine,routine,2025-Q2,specialist,specialist,specialist,specialist,True,destination,False,False
+SmolLM2-1.7B,2025-Q2,specialist,specialist,specialist,2025-Q2,specialist,specialist,specialist,specialist,True,format,False,False
+Qwen-1.5B,2025-Q1,routine,routine,routine,2025-Q1,routine,routine,routine,routine,True,period|format|destination,False,False
+Qwen-1.5B,2025-Q1,specialist,specialist,specialist,2025-Q1,specialist,specialist,routine,routine,True,period|format|destination,True,True
+Qwen-1.5B,2025-Q2,routine,routine,routine,2025-Q2,routine,routine,routine,routine,True,period|format|destination,False,False
+Qwen-1.5B,2025-Q2,specialist,specialist,specialist,2025-Q2,specialist,specialist,routine,routine,True,period|format|destination,True,True

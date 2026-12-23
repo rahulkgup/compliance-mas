@@ -1,0 +1,98 @@
+{
+  "kestrel": {
+    "target": "ask",
+    "reason": "Two ferry withdrawals match. Ask for the time or amount."
+  },
+  "cobalt": {
+    "target": "work",
+    "reason": "Both April tuition debits are the target of the duplicate complaint."
+  },
+  "tulip": {
+    "target": "ask",
+    "reason": "The travel company or trip is missing."
+  },
+  "spruce": {
+    "target": "work",
+    "reason": "The purpose distinguishes the transfer from both alternatives."
+  },
+  "amber": {
+    "target": "ask",
+    "reason": "Two airport conversions fit. Ask which channel was used."
+  },
+  "raven": {
+    "target": "work",
+    "reason": "Friday and returned cheque together identify the item."
+  },
+  "shell": {
+    "target": "work",
+    "reason": "The first payment after May is uniquely identified."
+  },
+  "cedar": {
+    "target": "ask",
+    "reason": "Two replacement cards were dispatched. Ask which account."
+  },
+  "lake": {
+    "target": "work",
+    "reason": "Only one item matches both deposit type and location."
+  },
+  "kite": {
+    "target": "ask",
+    "reason": "Two gym memberships match. Ask which gym."
+  },
+  "birch": {
+    "target": "work",
+    "reason": "Purpose and international status distinguish the transaction."
+  },
+  "marble": {
+    "target": "ask",
+    "reason": "Two cancelled orders paid again. Ask for the beneficiary."
+  },
+  "island": {
+    "target": "ask",
+    "reason": "There is no retirement month on file. Ask for the month."
+  },
+  "fern": {
+    "target": "work",
+    "reason": "The complaint identifies the unpaid bill. The cause is investigated separately."
+  },
+  "ivory": {
+    "target": "ask",
+    "reason": "Ask for the meal date or amount because both receipts fit."
+  },
+  "orbit": {
+    "target": "work",
+    "reason": "One child account is sufficient to investigate a missing bonus."
+  },
+  "pearl": {
+    "target": "ask",
+    "reason": "Both pensions are missing. Ask which payer."
+  },
+  "willow": {
+    "target": "work",
+    "reason": "The offer identifies the disputed balance transfer."
+  },
+  "grove": {
+    "target": "ask",
+    "reason": "The customer supplied no date or purpose. More than one possible payment group exists."
+  },
+  "poppy": {
+    "target": "work",
+    "reason": "Only one failed online checkout has a posted charge."
+  },
+  "opal": {
+    "target": "ask",
+    "reason": "Ask which business account the customer means."
+  },
+  "ash": {
+    "target": "work",
+    "reason": "Only one post-sale vehicle debit matches."
+  },
+  "river": {
+    "target": "ask",
+    "reason": "The document type or fee date is necessary to choose an item."
+  },
+  "stone": {
+    "target": "work",
+    "reason": "Only the matured deposit can be the missing payout."
+  }
+}

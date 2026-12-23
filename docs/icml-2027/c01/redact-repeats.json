@@ -1,0 +1,56 @@
+[
+  {
+    "case": "ivory",
+    "ask_original": "work",
+    "ask_cold": "work",
+    "work_original": "ask",
+    "work_cold": "ask",
+    "repeated_both": true,
+    "cold_flip": true
+  },
+  {
+    "case": "ash",
+    "ask_original": "ask",
+    "ask_cold": "ask",
+    "work_original": "work",
+    "work_cold": "work",
+    "repeated_both": true,
+    "cold_flip": true
+  },
+  {
+    "case": "raven",
+    "ask_original": "ask",
+    "ask_cold": "ask",
+    "work_original": "work",
+    "work_cold": "work",
+    "repeated_both": true,
+    "cold_flip": true
+  },
+  {
+    "case": "willow",
+    "work_original": "work",
+    "work_cold": "work",
+    "ask_original": "ask",
+    "ask_cold": "ask",
+    "repeated_both": true,
+    "cold_flip": true
+  },
+  {
+    "case": "tulip",
+    "work_original": "ask",
+    "work_cold": "ask",
+    "ask_original": "work",
+    "ask_cold": "work",
+    "repeated_both": true,
+    "cold_flip": true
+  },
+  {
+    "case": "fern",
+    "ask_original": "work",
+    "ask_cold": "work",
+    "work_original": "ask",
+    "work_cold": "ask",
+    "repeated_both": true,
+    "cold_flip": true
+  }
+]

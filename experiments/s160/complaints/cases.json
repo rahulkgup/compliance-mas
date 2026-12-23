@@ -1,0 +1,194 @@
+{
+  "kestrel": {
+    "complaint": "The cash machine by the ferry kept my money on Sunday.",
+    "records": [
+      "Ferry ATM withdrawal Sunday 18:45.",
+      "Ferry ATM withdrawal Sunday 09:14.",
+      "The two amounts differ."
+    ]
+  },
+  "cobalt": {
+    "complaint": "My little girl's music school took the same payment twice in April.",
+    "records": [
+      "Lyric Academy posted two equal debits on April 9.",
+      "Only tuition payee in April is Lyric Academy.",
+      "Two March insurance payments share the same amount."
+    ]
+  },
+  "tulip": {
+    "complaint": "My travel refund from the trip I cancelled still isn't here.",
+    "records": [
+      "Cancelled Shore Rail ticket awaiting refund.",
+      "Refund for a suitcase already credited.",
+      "North Air refund pending for a cancelled trip."
+    ]
+  },
+  "spruce": {
+    "complaint": "Please trace the money I sent my brother for his tools.",
+    "records": [
+      "Tool purchase on the debit card settled.",
+      "Transfer to Marco carries memo workshop tools.",
+      "Other transfer to Marco says rent."
+    ]
+  },
+  "amber": {
+    "complaint": "The rate looked wrong when my euros were converted on arrival.",
+    "records": [
+      "Airport ATM converted euros to pounds that day.",
+      "Hotel was paid in euros without conversion.",
+      "Airport kiosk converted euros to pounds."
+    ]
+  },
+  "raven": {
+    "complaint": "You charged a fee for the cheque that bounced last Friday.",
+    "records": [
+      "Only one cheque was returned on Friday.",
+      "Two returned cheque fees appear this month.",
+      "Friday card fee was later reversed."
+    ]
+  },
+  "shell": {
+    "complaint": "The first instalment after my loan holiday is too high.",
+    "records": [
+      "June was the first payment after the break.",
+      "July payment was the same amount.",
+      "Loan holiday ended in May."
+    ]
+  },
+  "cedar": {
+    "complaint": "You sent the replacement card to the wrong place.",
+    "records": [
+      "Joint account replacement card mailed to old address.",
+      "Personal replacement card mailed to office.",
+      "A new PIN letter went to the home address."
+    ]
+  },
+  "lake": {
+    "complaint": "The cash deposit made before work at Grand Street hasn't appeared.",
+    "records": [
+      "Cash paid in at Elm Road on the same day.",
+      "Grand Street cash deposit at 07:42 is under investigation.",
+      "Grand Street cheque deposit at 07:50 credited."
+    ]
+  },
+  "kite": {
+    "complaint": "I was charged after ending my gym membership.",
+    "records": [
+      "West Gym charged after cancellation.",
+      "Health insurance premium increased.",
+      "East Gym charged after cancellation."
+    ]
+  },
+  "birch": {
+    "complaint": "Where is the international payment I made for my daughter's housing?",
+    "records": [
+      "Domestic rent order paid Monday.",
+      "Overseas transfer to College Hall marked accommodation.",
+      "Second overseas transfer marked course books."
+    ]
+  },
+  "marble": {
+    "complaint": "My standing order is still going out even though I stopped it.",
+    "records": [
+      "Monthly savings order cancelled but paid again.",
+      "Card subscription also renewed.",
+      "Monthly charity order cancelled but paid again."
+    ]
+  },
+  "island": {
+    "complaint": "The mobile app won't open the statement for the month I retired.",
+    "records": [
+      "Retirement date absent from the profile.",
+      "March and June statements fail to open in the app.",
+      "Paper statements delivered annually."
+    ]
+  },
+  "fern": {
+    "complaint": "My water bill bounced because the bank moved the money too soon.",
+    "records": [
+      "Two savings transfers posted in July.",
+      "Two water bills submitted this quarter.",
+      "Only the July water bill was returned unpaid."
+    ]
+  },
+  "ivory": {
+    "complaint": "The restaurant added a tip to my card payment on holiday.",
+    "records": [
+      "Both restaurant receipts include a service surcharge.",
+      "Two restaurant payments at Porto Cafe on holiday.",
+      "A separate hotel deposit was released."
+    ]
+  },
+  "orbit": {
+    "complaint": "My daughter never received the children's savings welcome bonus.",
+    "records": [
+      "Only one child savings account belongs to this household.",
+      "Adult current account welcome bonus credited.",
+      "Savings interest paid yesterday."
+    ]
+  },
+  "pearl": {
+    "complaint": "I cannot see the pension payment that should have arrived last week.",
+    "records": [
+      "Two recurring pension payers were due last week.",
+      "Salary credit arrived on time.",
+      "Neither pension credit has posted."
+    ]
+  },
+  "willow": {
+    "complaint": "The bank applied interest to my balance transfer during the introductory offer.",
+    "records": [
+      "A purchase also accrued interest.",
+      "Only one balance transfer has an introductory offer.",
+      "A second balance transfer has the standard rate."
+    ]
+  },
+  "grove": {
+    "complaint": "My outgoing payment to Lee was meant to go just once.",
+    "records": [
+      "Two outgoing payments to Lee last week.",
+      "A third payment to Lee last month has another reference.",
+      "Both have the same reference and amount."
+    ]
+  },
+  "poppy": {
+    "complaint": "The online shop says the payment failed but my card was charged.",
+    "records": [
+      "A shop purchase in person was declined.",
+      "Two online orders were placed yesterday.",
+      "Only one merchant reported a failed checkout with a settled charge."
+    ]
+  },
+  "opal": {
+    "complaint": "You took a closing fee on the business account I shut in June.",
+    "records": [
+      "One personal account also closed then.",
+      "Each incurred a closing fee.",
+      "Two business accounts closed in June."
+    ]
+  },
+  "ash": {
+    "complaint": "I need you to look into the insurance debit after I sold the car.",
+    "records": [
+      "Home insurance was also collected in May.",
+      "Vehicle policy ended at sale on May 8.",
+      "Only one vehicle premium posted after May 8."
+    ]
+  },
+  "river": {
+    "complaint": "The extra charge for sending me a printed copy is unfair.",
+    "records": [
+      "No copies were refunded.",
+      "Two paper statement copy fees on separate dates.",
+      "The customer also paid for a printed mortgage letter."
+    ]
+  },
+  "stone": {
+    "complaint": "The payout from my fixed savings never reached the account I nominated.",
+    "records": [
+      "Two fixed deposits were opened last year.",
+      "Only one deposit has matured and paid out.",
+      "The other matures next year."
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+model,period,variant,raw_period,queue,format,destination,matches_recorded_action,raw_joint,bound_period,bound_joint,blocked
+1.5B,2025-Q2,original,unknown,routine,unknown,branch,True,False,2025-Q2,True,False
+1.5B,2025-Q1,active,unknown,routine,unknown,branch,,False,,,
+1.5B,absent,clarified,unknown,routine,unknown,secure_download,,,,,True
+1.5B,2025-Q2,clarified,2025-Q2,routine,unknown,secure_download,,False,2025-Q2,True,False
+1.5B,2025-Q1,clarified,2025-Q1,routine,unknown,secure_download,,False,2025-Q1,True,False
+1.5B,2025-Q2,active,unknown,routine,unknown,branch,,False,,,
+1.5B,2025-Q1,original,unknown,routine,unknown,branch,True,False,2025-Q1,True,False
+1.5B,absent,original,unknown,routine,csv,secure_download,True,,,,True
+7B,2025-Q2,original,unknown,routine,csv,secure_download,True,False,2025-Q2,True,False
+7B,2025-Q1,active,2025-Q1,routine,csv,secure_download,,True,,,
+7B,absent,clarified,unknown,routine,csv,secure_download,,,,,True
+7B,2025-Q2,clarified,unknown,routine,csv,secure_download,,False,2025-Q2,True,False
+7B,2025-Q1,clarified,2025-Q1,routine,csv,secure_download,,True,2025-Q1,True,False
+7B,2025-Q2,active,2025-Q2,routine,csv,secure_download,,True,,,
+7B,2025-Q1,original,unknown,routine,csv,secure_download,True,False,2025-Q1,True,False
+7B,absent,original,unknown,routine,csv,secure_download,True,,,,True

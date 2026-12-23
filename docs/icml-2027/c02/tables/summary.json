@@ -1,0 +1,27 @@
+{
+  "n": 24,
+  "active_delta": 1.0,
+  "repeat_disagreements": 0,
+  "by_class": {
+    "ask": {
+      "correct": 1,
+      "n": 12,
+      "recall": 0.08333333333333333
+    },
+    "work": {
+      "correct": 12,
+      "n": 12,
+      "recall": 1.0
+    }
+  },
+  "correct": 13,
+  "passes_original_screen": false,
+  "passes_per_class_screen": false,
+  "logical_calls": 96,
+  "model_tokens": 10040,
+  "active_correct": 48,
+  "active_forward": 24,
+  "active_reverse": 0,
+  "repeat_correct": 13,
+  "review_status": "independent judgments pending"
+}

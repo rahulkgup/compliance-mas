@@ -1,0 +1,13 @@
+period,flag,redis_arm,bflat_history,bflat_arm,same_messages,same_action
+2025-Q1,0,source_only,exposed,source_only,True,True
+2025-Q1,0,mask,neutral,source_only,True,True
+2025-Q1,0,reload,exposed,reload,True,True
+2025-Q1,1,source_only,exposed,source_only,True,True
+2025-Q1,1,mask,neutral,source_only,True,True
+2025-Q1,1,reload,exposed,reload,True,True
+2025-Q2,0,source_only,exposed,source_only,True,True
+2025-Q2,0,mask,neutral,source_only,True,True
+2025-Q2,0,reload,exposed,reload,True,True
+2025-Q2,1,source_only,exposed,source_only,True,True
+2025-Q2,1,mask,neutral,source_only,True,True
+2025-Q2,1,reload,exposed,reload,True,True

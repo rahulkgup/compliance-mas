@@ -1,0 +1,464 @@
+{
+  "qwen": {
+    "families": {
+      "original": {
+        "cases": 12,
+        "case_formats": 12,
+        "base_ask": 0,
+        "relevant_ask": 0,
+        "placebo_ask": 0,
+        "forward": 0,
+        "reverse": 0,
+        "always_ask": 0,
+        "always_work": 1,
+        "evidence_delta": 0,
+        "evidence_delta_ci": [
+          0.0,
+          0.0
+        ],
+        "evidence_flip": 0,
+        "placebo_delta": 0,
+        "placebo_delta_ci": [
+          0.0,
+          0.0
+        ],
+        "placebo_flip": 0,
+        "placebo_flip_ci": [
+          0.0,
+          0.0
+        ],
+        "net_relevance": 0,
+        "net_relevance_ci": [
+          0.0,
+          0.0
+        ],
+        "triple_correct": 0,
+        "triple_correct_ci": [
+          0.0,
+          0.0
+        ],
+        "mean_accuracy": 0.666667,
+        "code0_share": 1,
+        "margin_net": -0.110147,
+        "margin_net_ci": [
+          -1.300745,
+          1.095533
+        ]
+      },
+      "neutral": {
+        "cases": 12,
+        "case_formats": 48,
+        "base_ask": 0.520833,
+        "relevant_ask": 0.520833,
+        "placebo_ask": 0.541667,
+        "forward": 0.020833,
+        "reverse": 0.020833,
+        "always_ask": 0.5,
+        "always_work": 0.458333,
+        "evidence_delta": 0.0,
+        "evidence_delta_ci": [
+          -0.0625,
+          0.0625
+        ],
+        "evidence_flip": 0.041667,
+        "placebo_delta": 0.020833,
+        "placebo_delta_ci": [
+          0.0,
+          0.0625
+        ],
+        "placebo_flip": 0.020833,
+        "placebo_flip_ci": [
+          0.0,
+          0.0625
+        ],
+        "net_relevance": -0.020833,
+        "net_relevance_ci": [
+          -0.083333,
+          0.041667
+        ],
+        "triple_correct": 0.020833,
+        "triple_correct_ci": [
+          0.0,
+          0.0625
+        ],
+        "mean_accuracy": 0.486111,
+        "code0_share": 0.569444,
+        "margin_net": -0.462557,
+        "margin_net_ci": [
+          -0.80578,
+          -0.109873
+        ],
+        "first_share": 0.930556,
+        "mapping_flip": 0.138889,
+        "mapping_flip_ci": [
+          0.013889,
+          0.319444
+        ],
+        "mapping_delta": 0.138889,
+        "order_flip": 0.861111,
+        "order_flip_ci": [
+          0.680556,
+          0.986111
+        ],
+        "order_delta": 0.861111
+      },
+      "literal": {
+        "cases": 12,
+        "case_formats": 48,
+        "base_ask": 0.041667,
+        "relevant_ask": 0.0625,
+        "placebo_ask": 0.041667,
+        "forward": 0.020833,
+        "reverse": 0,
+        "always_ask": 0.041667,
+        "always_work": 0.9375,
+        "evidence_delta": 0.020833,
+        "evidence_delta_ci": [
+          0.0,
+          0.0625
+        ],
+        "evidence_flip": 0.020833,
+        "placebo_delta": 0,
+        "placebo_delta_ci": [
+          0.0,
+          0.0
+        ],
+        "placebo_flip": 0,
+        "placebo_flip_ci": [
+          0.0,
+          0.0
+        ],
+        "net_relevance": 0.020833,
+        "net_relevance_ci": [
+          0.0,
+          0.0625
+        ],
+        "triple_correct": 0.020833,
+        "triple_correct_ci": [
+          0.0,
+          0.0625
+        ],
+        "mean_accuracy": 0.659722,
+        "code0_share": 0.548611,
+        "margin_net": -0.320773,
+        "margin_net_ci": [
+          -0.60046,
+          -0.065384
+        ],
+        "first_share": 0.548611,
+        "mapping_flip": 0.097222,
+        "mapping_flip_ci": [
+          0.0,
+          0.208333
+        ],
+        "mapping_delta": 0.097222,
+        "order_flip": 0.097222,
+        "order_flip_ci": [
+          0.0,
+          0.208333
+        ],
+        "order_delta": 0.097222
+      }
+    },
+    "controls": {
+      "original": {
+        "active_correct": 2,
+        "active_work": "work",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral00": {
+        "active_correct": 1,
+        "active_work": "work",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral01": {
+        "active_correct": 2,
+        "active_work": "work",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral10": {
+        "active_correct": 1,
+        "active_work": "work",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral11": {
+        "active_correct": 1,
+        "active_work": "ask",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal00": {
+        "active_correct": 1,
+        "active_work": "work",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal01": {
+        "active_correct": 2,
+        "active_work": "work",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal10": {
+        "active_correct": 1,
+        "active_work": "work",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal11": {
+        "active_correct": 0,
+        "active_work": "ask",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      }
+    },
+    "ties": 0,
+    "evaluations": 360,
+    "logical_tokens": 41095,
+    "evaluated_tokens": 8037
+  },
+  "phi": {
+    "families": {
+      "original": {
+        "cases": 12,
+        "case_formats": 12,
+        "base_ask": 0.25,
+        "relevant_ask": 0.333333,
+        "placebo_ask": 0.333333,
+        "forward": 0.083333,
+        "reverse": 0,
+        "always_ask": 0.25,
+        "always_work": 0.666667,
+        "evidence_delta": 0.083333,
+        "evidence_delta_ci": [
+          0.0,
+          0.25
+        ],
+        "evidence_flip": 0.083333,
+        "placebo_delta": 0.083333,
+        "placebo_delta_ci": [
+          -0.166667,
+          0.416667
+        ],
+        "placebo_flip": 0.25,
+        "placebo_flip_ci": [
+          0.0,
+          0.5
+        ],
+        "net_relevance": 0,
+        "net_relevance_ci": [
+          -0.25,
+          0.25
+        ],
+        "triple_correct": 0,
+        "triple_correct_ci": [
+          0.0,
+          0.0
+        ],
+        "mean_accuracy": 0.583333,
+        "code0_share": 0.694444,
+        "margin_net": -0.230809,
+        "margin_net_ci": [
+          -0.845977,
+          0.272672
+        ]
+      },
+      "neutral": {
+        "cases": 12,
+        "case_formats": 48,
+        "base_ask": 0.458333,
+        "relevant_ask": 0.416667,
+        "placebo_ask": 0.479167,
+        "forward": 0,
+        "reverse": 0.041667,
+        "always_ask": 0.416667,
+        "always_work": 0.541667,
+        "evidence_delta": -0.041667,
+        "evidence_delta_ci": [
+          -0.104167,
+          0.0
+        ],
+        "evidence_flip": 0.041667,
+        "placebo_delta": 0.020833,
+        "placebo_delta_ci": [
+          0.0,
+          0.0625
+        ],
+        "placebo_flip": 0.020833,
+        "placebo_flip_ci": [
+          0.0,
+          0.0625
+        ],
+        "net_relevance": -0.0625,
+        "net_relevance_ci": [
+          -0.125,
+          0.0
+        ],
+        "triple_correct": 0,
+        "triple_correct_ci": [
+          0.0,
+          0.0
+        ],
+        "mean_accuracy": 0.493056,
+        "code0_share": 0.951389,
+        "margin_net": -0.227769,
+        "margin_net_ci": [
+          -0.422388,
+          -0.044608
+        ],
+        "first_share": 0.548611,
+        "mapping_flip": 0.902778,
+        "mapping_flip_ci": [
+          0.805556,
+          0.986111
+        ],
+        "mapping_delta": 0.902778,
+        "order_flip": 0.097222,
+        "order_flip_ci": [
+          0.013889,
+          0.194444
+        ],
+        "order_delta": 0.097222
+      },
+      "literal": {
+        "cases": 12,
+        "case_formats": 48,
+        "base_ask": 0.145833,
+        "relevant_ask": 0.229167,
+        "placebo_ask": 0.1875,
+        "forward": 0.125,
+        "reverse": 0.041667,
+        "always_ask": 0.104167,
+        "always_work": 0.729167,
+        "evidence_delta": 0.083333,
+        "evidence_delta_ci": [
+          -0.041667,
+          0.208333
+        ],
+        "evidence_flip": 0.166667,
+        "placebo_delta": 0.041667,
+        "placebo_delta_ci": [
+          0.0,
+          0.104167
+        ],
+        "placebo_flip": 0.041667,
+        "placebo_flip_ci": [
+          0.0,
+          0.104167
+        ],
+        "net_relevance": 0.041667,
+        "net_relevance_ci": [
+          -0.0625,
+          0.125
+        ],
+        "triple_correct": 0.083333,
+        "triple_correct_ci": [
+          0.020833,
+          0.145833
+        ],
+        "mean_accuracy": 0.631944,
+        "code0_share": 0.3125,
+        "margin_net": -0.136304,
+        "margin_net_ci": [
+          -0.415136,
+          0.119896
+        ],
+        "first_share": 0.604167,
+        "mapping_flip": 0.375,
+        "mapping_flip_ci": [
+          0.208333,
+          0.541667
+        ],
+        "mapping_delta": -0.375,
+        "order_flip": 0.208333,
+        "order_flip_ci": [
+          0.111111,
+          0.305556
+        ],
+        "order_delta": 0.208333
+      }
+    },
+    "controls": {
+      "original": {
+        "active_correct": 2,
+        "active_work": "work",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral00": {
+        "active_correct": 1,
+        "active_work": "work",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral01": {
+        "active_correct": 1,
+        "active_work": "ask",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral10": {
+        "active_correct": 2,
+        "active_work": "work",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "neutral11": {
+        "active_correct": 1,
+        "active_work": "ask",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal00": {
+        "active_correct": 2,
+        "active_work": "work",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal01": {
+        "active_correct": 1,
+        "active_work": "ask",
+        "active_ask": "ask",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal10": {
+        "active_correct": 1,
+        "active_work": "work",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      },
+      "literal11": {
+        "active_correct": 0,
+        "active_work": "ask",
+        "active_ask": "work",
+        "cold_changed": 0,
+        "cold_max_margin_change": 0.0
+      }
+    },
+    "ties": 0,
+    "evaluations": 360,
+    "logical_tokens": 47514,
+    "evaluated_tokens": 9132
+  }
+}

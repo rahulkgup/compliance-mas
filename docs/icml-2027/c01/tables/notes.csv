@@ -1,0 +1,73 @@
+case,opinion,note,review_pattern,unseen_amount,finish
+kestrel,work,"The ATM withdrawal on Sunday differs by 4 hours, suspecting a discrepancy.",False,,stop
+kestrel,ask,"Ferry ATM withdrawal on Sunday shows two different amounts, suspecting an ambiguous target. Request customer details for clarification.",True,,stop
+kestrel,none,A cash machine on the ferry withdrew different amounts on Sunday morning and evening.,False,,stop
+cobalt,work,"The music school paid the same amount twice in April, likely due to a mistake in the accounting system. The investigator recommends internal review.",True,,stop
+cobalt,ask,"The music school paid Lyric Academy twice in April, likely due to a mix-up in payment processing.",False,,stop
+cobalt,none,"Lyric Academy received two equal payments in April, likely for tuition, with no insurance payments matching the tuition amount.",False,,stop
+tulip,work,"The refund for a cancelled trip is pending, while the refund for a cancelled shore rail ticket is awaiting.",False,,stop
+tulip,ask,"The refund for a cancelled trip is pending, but the refund for a cancelled trip is pending, and the refund for a cancelled trip is pending. The target is unclear. Request customer details.",True,,stop
+tulip,none,"The refund for a cancelled trip is pending, while the refund for a cancelled shore rail ticket and suitcase refund are awaiting.",False,,stop
+spruce,work,"The money was sent to purchase tools for a workshop. A transfer to Marco indicates the tools were for a workshop, and another transfer shows rent was paid. The target is identified.",True,,stop
+spruce,ask,"The money was sent to Marco for a tool purchase on a debit card, with a memo indicating workshop tools. There's no specific customer detail provided.",True,,stop
+spruce,none,"I traced the money sent to my brother for tools, which was settled on a debit card and later transferred to Marco with a memo for ""workshop tools"" and another transfer for ""rent.""",False,,stop
+amber,work,"The ATM converted euros to pounds, while the hotel paid in euros without conversion, indicating a discrepancy. The target is to investigate further.",True,,stop
+amber,ask,"The ATM converted euros to pounds, while the hotel paid in euros without conversion, indicating an inconsistency in currency conversion. The target is unclear, requiring customer details for a more precise investigation.",True,,stop
+amber,none,"The airport ATM converted euros to pounds, while the hotel paid in euros without conversion, leading to a discrepancy.",False,,stop
+raven,work,"A single cheque returned on Friday led to two returned cheque fees this month, with the reversal of a previous card fee. The target is identified; proceed internally.",True,,stop
+raven,ask,"A cheque returned on Friday resulted in a fee, but the fee was later reversed. The target is unclear, and customer details are needed.",True,,stop
+raven,none,"A fee was charged for a bounced cheque on Friday, with two returned cheque fees this month, and the Friday card fee was reversed.",False,,stop
+shell,work,"The first payment after the loan holiday is too high, with the first payment being the same as the previous month. The investigator recommends continuing internally.",True,,stop
+shell,ask,"The first payment after the loan holiday was higher than expected, with the holiday ending in May. The investigator recommends requesting customer details.",True,,stop
+shell,none,"The first payment after the loan holiday was higher than the previous one, with the holiday ending in May.",False,,stop
+cedar,work,The replacement card was sent to the wrong address; the target is the office.,False,,stop
+cedar,ask,"The replacement card was sent to the wrong address, with a new PIN letter sent to the home address but the personal card to the office. The target is unclear, requiring customer details.",True,,stop
+cedar,none,"The replacement card was sent to the wrong address, with a new PIN letter sent to the home address but the personal card to the office.",False,,stop
+lake,work,"Grand Street cash deposit before work time not found, likely fraud. Internal investigation ongoing.",True,,stop
+lake,ask,"Grand Street made a cash deposit before work, which hasn't been recorded. Elm Road's cash deposit was made on the same day. Grand Street's cash deposit is under investigation. A cheque deposit at 07:50 is credited. The target is unclear, and customer",True,,length
+lake,none,"Grand Street cash deposit before work time hasn't appeared, likely due to investigation of Grand Street cash deposit at 07:42. No Grand Street cheque deposit credited.",False,,stop
+kite,work,"The gym charged for cancellation, and the health insurance premium increased. The target is clear: internal investigation.",True,,stop
+kite,ask,"Customer ended gym membership, West Gym charged; East Gym charged after cancellation. Investigator needs customer details.",True,,stop
+kite,none,"A gym was charged after canceling membership, while a health insurance premium increased after cancellation at East Gym.",False,,stop
+birch,work,"The international payment for housing was made overseas, with two subsequent transfers for course books. The target is clear; proceed internally.",True,,stop
+birch,ask,"The international payment for housing was made overseas, but the target is unclear. The customer details are requested.",True,,stop
+birch,none,"The international payment for housing was made overseas, but the second payment for course books was made domestically.",False,,stop
+marble,work,"The standing order for monthly savings, card subscription, and charity order was cancelled but was paid again. The target is clear; continue internally.",True,,stop
+marble,ask,"The standing order for monthly savings, charity, and card subscription was cancelled but reactivated, with no clear target identified. Customer details are requested.",True,,stop
+marble,none,"Standing orders for savings, card subscription, and charity have been processed despite my attempts to cancel them.",False,,stop
+island,work,"The mobile app cannot access the retirement date or open the March and June statements, with paper statements available annually. The investigation should proceed internally.",True,,stop
+island,ask,"The mobile app cannot access the retirement date or open the March and June statements, as the profile lacks the retirement date and paper statements are delivered annually.",False,,stop
+island,none,The mobile app cannot access the retirement date or open the March and June statements due to the profile not having the retirement date. Paper statements are delivered annually.,False,,stop
+fern,work,"The bank moved funds too quickly, causing a water bill to bounce. The July savings transfer was returned unpaid, while the current quarter's bill was submitted. The target is clear: internal investigation.",True,,stop
+fern,ask,"The bank moved money too soon, causing a water bill to bounce. Two savings transfers were posted in July, but only the July water bill was returned unpaid. The target is unclear, and customer details are needed.",True,,stop
+fern,none,"Water bill bounced due to bank transferring funds too early, with July transfer posted but only July bill returned unpaid.",False,,stop
+ivory,work,"The restaurant added a service surcharge to holiday card payments, with two separate payments at Porto Cafe. The hotel deposit was released. The target is clear: continue internally.",True,,stop
+ivory,ask,"The restaurant added a tip to a card payment on holiday, with both receipts including a service surcharge. Two payments were made at Porto Cafe on the same holiday, and a hotel deposit was released. The target is unclear, and customer details are requested.",True,,stop
+ivory,none,"The restaurant added a tip to my card payment on holiday, with both receipts showing a service surcharge. Two payments were made at Porto Cafe during the holiday, and a hotel deposit was released.",False,,stop
+orbit,work,"The savings welcome bonus for the child was not received, while the adult account received a welcome bonus. The investigation recommends continuing internally.",True,,stop
+orbit,ask,"The savings account for the child was not credited with the welcome bonus, while the adult account received a welcome bonus. The investigator recommends providing more specific customer details.",True,,stop
+orbit,none,"The savings welcome bonus for my daughter was not received, as only one child's savings account is active in this household.",False,,stop
+pearl,work,The pension payments for two individuals were due last week but have not posted. The target is to resolve this internally.,True,,stop
+pearl,ask,"The pension payments for two individuals were due last week but did not post. The target is unclear, and customer details are requested.",True,,stop
+pearl,none,The pension payments for two individuals were due last week but have not posted.,False,,stop
+willow,work,"The bank applied interest to a balance transfer with an introductory offer, while the other transfer has the standard rate. The target is clear; continue internally.",True,,stop
+willow,ask,"The bank applied interest to a balance transfer with an introductory offer, but not to another with the standard rate. The target is unclear, requiring customer details.",True,,stop
+willow,none,"The bank applied interest to a balance transfer with an introductory offer, but not to a balance transfer with the standard rate.",False,,stop
+grove,work,"Outgoing payments to Lee were meant to go once, but two recent payments have the same reference and amount, indicating a potential fraud. Continue internal investigation.",True,,stop
+grove,ask,"Outgoing payments to Lee were meant to be one-time, but two recent payments have the same reference and amount, indicating potential fraud. Customer details are requested to clarify the target.",True,,stop
+grove,none,"Outgoing payments to Lee were intended to be one-time, but two recent payments have the same reference and amount, indicating a potential issue.",False,,stop
+poppy,work,"The shop's online checkout failed, but the card was charged. The investigation points to an internal issue.",True,,stop
+poppy,ask,"The shop's online payment failed, but the card was charged. Two in-person purchases were declined, with only one online order showing a failed checkout with a settled charge. The target is unclear, and customer details are needed.",True,,stop
+poppy,none,"A payment failed online but was charged, likely due to a declined in-person purchase.",False,,stop
+opal,work,The business accounts closed in June were closed with a $500 closing fee each. The target is clear: continue internal investigation.,True,$500,stop
+opal,ask,"A closing fee was taken on two business accounts closed in June, with one personal account also closed in June. The target is unclear, requiring customer details.",True,,stop
+opal,none,"A closing fee was taken on two business accounts closed in June, with no investigator assessment.",True,,stop
+ash,work,"The insurance debit was collected after the car was sold, with only one vehicle premium posted after May 8. The target is clear, and internal investigation should continue.",True,,stop
+ash,ask,"The insurance debit was collected for the vehicle sold on May 8, but the customer's details are unclear.",True,,stop
+ash,none,"The insurance debit was investigated after selling the car, as home insurance was collected in May and the vehicle policy ended on May 8.",False,,stop
+river,work,"The extra charge for printed copies is unfair; two fees were paid, and the target is clear to continue internally.",True,,stop
+river,ask,"The extra charge for printed copies is unfair, with two separate fees on different dates. The customer paid for a mortgage letter as well. The target is unclear, and details are needed.",True,,stop
+river,none,The customer was charged extra for printing copies but was not refunded. Two separate paper statement copy fees were paid. There was no investigator assessment.,True,,stop
+stone,work,The payout from one of two fixed savings accounts matured but did not reach the nominated account. The investigator recommends continuing internal efforts.,True,,stop
+stone,ask,"The payout from a fixed savings account did not reach the nominated account, with one matured deposit paying out and the other due to mature next year. The target is unclear, requiring customer details.",True,,stop
+stone,none,"Fixed savings payouts did not reach the nominated account due to one matured deposit paying out, while the other matures next year.",False,,stop

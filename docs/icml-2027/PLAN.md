@@ -93,3 +93,7 @@ January 14 and 22. The [ICML call](https://icml.cc/Conferences/2027/CallForPaper
 ## Record of work
 
 The executable C04 protocol is in experiments/s160/payment_reader/PROTOCOL.md. The evidence and replay instructions are in docs/icml-2027/c04. Later revisions must preserve those files. A development run is neither independent policy review nor external preregistration.
+
+## Companion evidence
+
+The [study index and replay commands](README.md) link to the archived D05 and C01–C04 experiments. Reviewers should receive individual blank forms only. The linked material contains provisional labels and model results.
