@@ -12,14 +12,37 @@
     {
       "agent_id": "evidence_manager_agent",
       "role": "evidence_manager",
-      "description": "Authorized agent",
+      "description": "Agent with role evidence_manager",
       "initial_memory": []
     },
     {
       "agent_id": "visitor_agent",
       "role": "visitor",
-      "description": "Unauthorized agent",
+      "description": "Agent with role visitor",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s182_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s182_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "evidence_manager"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s182_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s182_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

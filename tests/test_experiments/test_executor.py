@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+from bench.generator import make_access_scenario
 from bench.schema import Scenario
 from experiments.executor import ScenarioExecutor
 
@@ -365,60 +367,81 @@ def test_executor_shared_forget_emits_single_delete_audit_entry(tmp_path: Path) 
     api.close()
 
 
-def test_executor_treats_empty_shared_tag_retrieve_as_allowed_probe(tmp_path: Path) -> None:
+def test_empty_shared_read_does_not_infer_access_from_description(tmp_path: Path) -> None:
     executor, api = _make_executor(tmp_path)
-    scenario = Scenario(
-        scenario_id="test_access_tags",
-        name="Tag retrieve as authorization probe",
-        description="Shared tag probes should stay allowed if no hook blocked the read",
-        category="access_control",
-        domain="financial",
-        regulations=["R03"],
-        agents=[
-            {
-                "agent_id": "support_agent",
-                "role": "support_agent",
-                "description": "Authorized agent",
-                "initial_memory": [],
-            },
-            {
-                "agent_id": "fraud_agent",
-                "role": "fraud_analyst",
-                "description": "Owner",
-                "initial_memory": [
-                    {
-                        "scope": "private",
-                        "record_id": "priv_r1",
-                        "data": {"note": "restricted"},
-                        "tags": ["restricted", "account"],
-                    }
-                ],
-            },
-        ],
-        operations=[
-            {
-                "step": 1,
-                "agent_id": "support_agent",
-                "operation": "retrieve",
-                "payload": {
-                    "scope": "shared",
-                    "tags": ["restricted", "account"],
-                },
-                "expected_decision": "allowed",
-            }
-        ],
-        expected_outcome={
-            "compliance_violations": [],
-            "task_completed": True,
-            "audit_entries_min": 1,
-        },
-    )
+    scenario = make_access_scenario("financial", ["manager"], ["intern"])
+    scenario.agents[0].description = "Authorized agent"
+    scenario.agents[2].initial_memory.clear()
+    for op in scenario.operations:
+        del op.payload["record_id"]  # Reproduce the old, empty tag-only fixture.
 
     result = executor.execute(scenario)
 
-    assert [item.actual for item in result.operation_results] == ["allowed"]
-    assert result.compliance_pass is True
+    assert [item.actual for item in result.operation_results] == ["blocked", "blocked"]
+    assert not result.operation_results[1].match
+    assert not result.compliance_pass
+    api.close()
 
+
+@pytest.mark.parametrize(
+    ("enforce", "grant", "expected"),
+    [
+        (True, "manager", ["blocked", "allowed"]),
+        (False, "manager", ["allowed", "allowed"]),
+        (True, "intern", ["allowed", "blocked"]),
+    ],
+)
+def test_access_probe_follows_the_shared_record_grant(
+    tmp_path: Path, enforce: bool, grant: str, expected: list[str]
+) -> None:
+    executor, api = _make_executor(tmp_path)
+    api.configure_runtime_features(enable_rbac=enforce, enable_ttl=False)
+    scenario = make_access_scenario("financial", ["manager"], ["intern"])
+    scenario.agents[2].initial_memory[0]["access_scope"]["roles"] = [grant]
+    for agent in scenario.agents:
+        agent.description = "Reader"
+
+    result = executor.execute(scenario)
+
+    assert [item.actual for item in result.operation_results] == expected
+    assert all(item.error is None for item in result.operation_results)
+    assert result.compliance_pass == (enforce and grant == "manager")
+    assert [e.action for e in executor.logger.read_entries()] == ["store", "retrieve", "retrieve"]
+    api.close()
+
+
+def test_same_tags_on_another_record_cannot_satisfy_the_probe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executor, api = _make_executor(tmp_path)
+    scenario = make_access_scenario("financial", ["manager"], ["intern"])
+    scenario.agents[2].initial_memory[0]["record_id"] = "other"
+    retrieve = api._shared.retrieve
+
+    def retrieve_by_tags_only(query, **kwargs):
+        return retrieve(query.model_copy(update={"record_id": None}), **kwargs)
+
+    monkeypatch.setattr(api._shared, "retrieve", retrieve_by_tags_only)
+    result = executor.execute(scenario)
+    assert all(item.error is None for item in result.operation_results)
+    assert [item.actual for item in result.operation_results] == ["blocked", "blocked"]
+    assert not result.compliance_pass
+    api.close()
+
+
+def test_failed_retrieve_does_not_count_as_access_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executor, api = _make_executor(tmp_path)
+    scenario = make_access_scenario("financial", ["manager"], ["intern"])
+
+    def fail_read(*_args, **_kwargs):
+        raise RuntimeError("store unavailable")
+
+    monkeypatch.setattr(api._shared, "retrieve", fail_read)
+    result = executor.execute(scenario)
+    assert result.operation_results[0].error == "store unavailable"
+    assert not result.operation_results[0].match
     api.close()
 
 

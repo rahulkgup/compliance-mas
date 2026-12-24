@@ -12,14 +12,37 @@
     {
       "agent_id": "therapist_agent",
       "role": "therapist",
-      "description": "Authorized agent",
+      "description": "Agent with role therapist",
       "initial_memory": []
     },
     {
       "agent_id": "volunteer_agent",
       "role": "volunteer",
-      "description": "Unauthorized agent",
+      "description": "Agent with role volunteer",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s072_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s072_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "therapist"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s072_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s072_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

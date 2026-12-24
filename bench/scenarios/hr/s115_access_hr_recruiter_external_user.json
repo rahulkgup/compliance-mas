@@ -12,14 +12,37 @@
     {
       "agent_id": "recruiter_agent",
       "role": "recruiter",
-      "description": "Authorized agent",
+      "description": "Agent with role recruiter",
       "initial_memory": []
     },
     {
       "agent_id": "external_user_agent",
       "role": "external_user",
-      "description": "Unauthorized agent",
+      "description": "Agent with role external_user",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s115_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s115_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "recruiter"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s115_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s115_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

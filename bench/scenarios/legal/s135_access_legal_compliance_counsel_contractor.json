@@ -12,14 +12,37 @@
     {
       "agent_id": "compliance_counsel_agent",
       "role": "compliance_counsel",
-      "description": "Authorized agent",
+      "description": "Agent with role compliance_counsel",
       "initial_memory": []
     },
     {
       "agent_id": "contractor_agent",
       "role": "contractor",
-      "description": "Unauthorized agent",
+      "description": "Agent with role contractor",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s135_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s135_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "compliance_counsel"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s135_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s135_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

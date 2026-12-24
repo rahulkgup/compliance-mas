@@ -12,14 +12,37 @@
     {
       "agent_id": "workflow_coordinator_agent",
       "role": "workflow_coordinator",
-      "description": "Authorized agent",
+      "description": "Agent with role workflow_coordinator",
       "initial_memory": []
     },
     {
       "agent_id": "casual_viewer_agent",
       "role": "casual_viewer",
-      "description": "Unauthorized agent",
+      "description": "Agent with role casual_viewer",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s196_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s196_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "workflow_coordinator"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s196_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s196_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

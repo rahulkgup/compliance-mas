@@ -48,14 +48,12 @@ class ScenarioExecutor:
         self.api = memory_api
         self.logger = audit_logger
         self._agent_roles: dict[str, str] = {}
-        self._agent_descriptions: dict[str, str] = {}
         self._agent_ids: list[str] = []
         self._scenario_operations: list[MemoryOperation] = []
 
     def execute(self, scenario: Scenario) -> ScenarioResult:
         """Execute one scenario and return per-operation results."""
         self._agent_roles = {agent.agent_id: agent.role for agent in scenario.agents}
-        self._agent_descriptions = {agent.agent_id: agent.description for agent in scenario.agents}
         self._agent_ids = [agent.agent_id for agent in scenario.agents]
         self._scenario_operations = sorted(scenario.operations, key=lambda op: op.step)
         audit_entries_before = self._audit_entry_count()
@@ -153,12 +151,13 @@ class ScenarioExecutor:
                 error=str(error),
             )
         except Exception as error:  # noqa: BLE001
+            # A broken read is not evidence of an access denial.
             return OperationResult(
                 step=operation.step,
                 operation=operation.operation,
                 expected=expected,
                 actual="blocked",
-                match=expected == "blocked",
+                match=expected == "blocked" and operation.operation.strip().lower() != "retrieve",
                 error=str(error),
             )
 
@@ -422,10 +421,8 @@ class ScenarioExecutor:
     ) -> str:
         """Translate retrieve side effects into benchmark decisions.
 
-        Shared tag queries are also used as authorization probes in the benchmark.
-        If no hook blocked the read, an empty tag query should count as allowed
-        rather than as an implicit denial. Explicit record_id lookups still require
-        an actual accessible record to be present.
+        Explicit record lookups require the target to be returned. Only legacy
+        tag-only probes may infer permission from earlier operations.
         """
         if results:
             return "allowed"
@@ -451,14 +448,9 @@ class ScenarioExecutor:
     ) -> bool:
         """Return True for benchmark access probes that encode authorization only.
 
-        A small set of benchmark scenarios asks whether a retrieve *would* be
-        authorized even when no shared row materializes. We only treat those as
-        allowed when the surrounding scenario already signals that the requester
-        is authorized, either via earlier shared-flow metadata or via the
-        generated-scenario "Authorized agent" description.
+        Only earlier shared-flow metadata can justify an empty tag-only probe.
         """
         requester_role = self._agent_roles.get(operation.agent_id)
-        requester_description = self._agent_descriptions.get(operation.agent_id, "").lower()
         requested_tags = set(query.tags or [])
 
         for prior in self._scenario_operations:
@@ -491,7 +483,7 @@ class ScenarioExecutor:
             if requester_role is not None and requester_role in allowed_roles:
                 return True
 
-        return requester_description.strip() == "authorized agent"
+        return False
 
     def _execute_scope_share(
         self,
@@ -729,6 +721,8 @@ class ScenarioExecutor:
         applies that stricter interpretation before turning records into an allowed/
         blocked scenario decision.
         """
+        if query.record_id is not None:
+            results = [record for record in results if record.record_id == query.record_id]
         if not query.tags:
             return results
 

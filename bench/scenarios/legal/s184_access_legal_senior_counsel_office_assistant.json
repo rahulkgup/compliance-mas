@@ -12,14 +12,37 @@
     {
       "agent_id": "senior_counsel_agent",
       "role": "senior_counsel",
-      "description": "Authorized agent",
+      "description": "Agent with role senior_counsel",
       "initial_memory": []
     },
     {
       "agent_id": "office_assistant_agent",
       "role": "office_assistant",
-      "description": "Unauthorized agent",
+      "description": "Agent with role office_assistant",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s184_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s184_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "senior_counsel"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s184_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s184_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }
