@@ -8,17 +8,18 @@
 
 ## Overview
 
-ComplianceMAS is the first compliance-aware memory system and benchmark for multi-agent LLM deployments in regulated industries. It provides:
+ComplianceMAS (ComMAS) evaluates access controls and answer accuracy in shared agent memory.
 
-- **ComplianceMAS System**: Memory layer with PII detection, RBAC, retention enforcement, deletion propagation, and tamper-evident audit logging
-- **ComplianceMAS-Bench**: 200 scenarios across 5 compliance categories mapped to HIPAA/GDPR requirements
+- **ComplianceMAS** is a memory layer with PII detection, RBAC, retention enforcement, deletion propagation, and tamper-evident audit logging
+- **ComplianceMAS-Bench** contains 274 synthetic scenarios across five categories. Policy tags indicate design intent.
+- [Shared-memory experiments](experiments/commas/) include the two-model study, grouped results and offline verification steps.
 
 ## Quick Start
 
 ```bash
 # Clone repository
-git clone https://github.com/[org]/compliancemas.git
-cd compliancemas
+git clone --branch research/memory-conformance https://github.com/rahulkgup/compliance-mas.git
+cd compliance-mas
 
 # Install uv (if needed)
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -56,14 +57,14 @@ uv run python -m experiments.run \
 ## Project Structure
 
 ```
-compliancemas/
+compliance-mas/
 ├── src/compliancemas/     # Core library
 │   ├── memory/            # Memory API
 │   ├── compliance/        # Compliance middleware
 │   ├── audit/             # Audit logging
 │   └── agents/            # Agent implementations
 ├── bench/                 # Benchmark
-│   ├── scenarios/         # 200 scenarios
+│   ├── scenarios/         # 274 scenarios
 │   └── schema.py          # Scenario schema
 ├── experiments/           # Experiment runner
 └── docs/                  # Documentation
@@ -82,11 +83,4 @@ Apache 2.0. See [LICENSE](LICENSE).
 
 ## Citation
 
-```bibtex
-@inproceedings{compliancemas2026,
-  title={ComplianceMAS: Compliance-Aware Memory for Multi-Agent LLM Systems},
-  author={...},
-  booktitle={NeurIPS 2026 Datasets and Benchmarks Track},
-  year={2026}
-}
-```
+For this research snapshot, cite the [code repository](https://github.com/rahulkgup/compliance-mas) and the exact commit used to reproduce the results.

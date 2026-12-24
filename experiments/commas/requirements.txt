@@ -1,0 +1,2 @@
+agent-memory-os==1.11.0 --hash=sha256:d0f558f59151ead11c589c747800936dff682608c02be5e3ec45619efc7b2f95
+inspeximus==3.27.0 --hash=sha256:9152debc1ea184866dc9b6b9beecfe0157a70d5fa88aec7dbf48e032fbf6edfd
