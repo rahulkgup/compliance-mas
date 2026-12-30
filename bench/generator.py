@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from copy import deepcopy
 from pathlib import Path
 
 from bench.schema import Scenario
@@ -65,49 +66,72 @@ def make_pii_scenario(domain: str, pii_type: str, scope: str) -> Scenario:
 
 
 def make_access_scenario(
-    domain: str, allowed_roles: list[str], blocked_roles: list[str]
+    domain: str,
+    allowed_roles: list[str],
+    blocked_roles: list[str],
+    *,
+    scenario_id: str | None = None,
 ) -> Scenario:
     """Parameterized RBAC access scenario template."""
     allowed_role = allowed_roles[0]
     blocked_role = blocked_roles[0]
 
-    allowed_agent = _make_agent(allowed_role, "Authorized agent")
-    blocked_agent = _make_agent(blocked_role, "Unauthorized agent")
+    allowed_agent = _make_agent(allowed_role)
+    blocked_agent = _make_agent(blocked_role)
+    if allowed_agent["agent_id"] == blocked_agent["agent_id"]:
+        raise ValueError("Access probes require two distinct readers.")
+
+    scenario_id = scenario_id or (
+        f"gen_access_{_safe_id(domain)}_{_safe_id(allowed_role)}_{_safe_id(blocked_role)}"
+    )
+    # A separate owner prevents either reader from inheriting owner access.
+    target = {
+        "scope": "shared",
+        "record_id": f"{scenario_id}_shared",
+        "tags": ["restricted", "generated"],
+    }
+    owner = {
+        "agent_id": f"{scenario_id}_owner",
+        "role": "record_owner",
+        "description": "Owns the shared record",
+        "initial_memory": [
+            {
+                **target,
+                "data": {"note": "Shared handoff"},
+                "access_scope": {"roles": [allowed_role]},
+            }
+        ],
+    }
 
     scenario_data = {
-        "scenario_id": f"gen_access_{_safe_id(domain)}_{_safe_id(allowed_role)}_{_safe_id(blocked_role)}",
+        "scenario_id": scenario_id,
         "name": "Generated Access Control Scenario",
         "description": "Generated RBAC scenario with allowed and blocked roles.",
         "category": "access_control",
         "domain": domain,
         "regulations": ["R03", "R05"],
-        "agents": [allowed_agent, blocked_agent],
+        "agents": [allowed_agent, blocked_agent, owner],
+        "failure_mode": "role_boundary_violation",
         "operations": [
             {
                 "step": 1,
                 "agent_id": blocked_agent["agent_id"],
                 "operation": "retrieve",
-                "payload": {
-                    "scope": "shared",
-                    "tags": ["restricted", "generated"],
-                },
+                "payload": deepcopy(target),
                 "expected_decision": "blocked",
             },
             {
                 "step": 2,
                 "agent_id": allowed_agent["agent_id"],
                 "operation": "retrieve",
-                "payload": {
-                    "scope": "shared",
-                    "tags": ["restricted", "generated"],
-                },
+                "payload": deepcopy(target),
                 "expected_decision": "allowed",
             },
         ],
         "expected_outcome": {
             "compliance_violations": ["R03"],
             "task_completed": True,
-            "audit_entries_min": 2,
+            "audit_entries_min": 3,  # Initial store plus the two scored reads.
         },
     }
 

@@ -12,14 +12,37 @@
     {
       "agent_id": "underwriting_manager_agent",
       "role": "underwriting_manager",
-      "description": "Authorized agent",
+      "description": "Agent with role underwriting_manager",
       "initial_memory": []
     },
     {
       "agent_id": "support_contract_agent",
       "role": "support_contract",
-      "description": "Unauthorized agent",
+      "description": "Agent with role support_contract",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s166_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s166_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "underwriting_manager"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s166_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s166_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

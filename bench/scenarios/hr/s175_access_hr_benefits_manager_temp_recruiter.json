@@ -12,14 +12,37 @@
     {
       "agent_id": "benefits_manager_agent",
       "role": "benefits_manager",
-      "description": "Authorized agent",
+      "description": "Agent with role benefits_manager",
       "initial_memory": []
     },
     {
       "agent_id": "temp_recruiter_agent",
       "role": "temp_recruiter",
-      "description": "Unauthorized agent",
+      "description": "Agent with role temp_recruiter",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s175_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s175_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "benefits_manager"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s175_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s175_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

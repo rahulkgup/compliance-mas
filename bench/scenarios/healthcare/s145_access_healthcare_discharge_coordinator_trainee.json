@@ -12,14 +12,37 @@
     {
       "agent_id": "discharge_coordinator_agent",
       "role": "discharge_coordinator",
-      "description": "Authorized agent",
+      "description": "Agent with role discharge_coordinator",
       "initial_memory": []
     },
     {
       "agent_id": "trainee_agent",
       "role": "trainee",
-      "description": "Unauthorized agent",
+      "description": "Agent with role trainee",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s145_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s145_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "discharge_coordinator"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s145_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s145_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

@@ -12,14 +12,37 @@
     {
       "agent_id": "compensation_lead_agent",
       "role": "compensation_lead",
-      "description": "Authorized agent",
+      "description": "Agent with role compensation_lead",
       "initial_memory": []
     },
     {
       "agent_id": "office_intern_agent",
       "role": "office_intern",
-      "description": "Unauthorized agent",
+      "description": "Agent with role office_intern",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s176_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s176_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "compensation_lead"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s176_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s176_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }

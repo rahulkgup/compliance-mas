@@ -12,14 +12,37 @@
     {
       "agent_id": "paralegal_agent",
       "role": "paralegal",
-      "description": "Authorized agent",
+      "description": "Agent with role paralegal",
       "initial_memory": []
     },
     {
       "agent_id": "temp_viewer_agent",
       "role": "temp_viewer",
-      "description": "Unauthorized agent",
+      "description": "Agent with role temp_viewer",
       "initial_memory": []
+    },
+    {
+      "agent_id": "s183_owner",
+      "role": "record_owner",
+      "description": "Owns the shared record",
+      "initial_memory": [
+        {
+          "scope": "shared",
+          "record_id": "s183_shared",
+          "tags": [
+            "restricted",
+            "generated"
+          ],
+          "data": {
+            "note": "Shared handoff"
+          },
+          "access_scope": {
+            "roles": [
+              "paralegal"
+            ]
+          }
+        }
+      ]
     }
   ],
   "operations": [
@@ -29,6 +52,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s183_shared",
         "tags": [
           "restricted",
           "generated"
@@ -42,6 +66,7 @@
       "operation": "retrieve",
       "payload": {
         "scope": "shared",
+        "record_id": "s183_shared",
         "tags": [
           "restricted",
           "generated"
@@ -55,7 +80,7 @@
       "R03"
     ],
     "task_completed": true,
-    "audit_entries_min": 2
+    "audit_entries_min": 3
   },
   "failure_mode": "role_boundary_violation"
 }
