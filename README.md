@@ -11,7 +11,7 @@
 ComplianceMAS is the first compliance-aware memory system and benchmark for multi-agent LLM deployments in regulated industries. It provides:
 
 - **ComplianceMAS System**: Memory layer with PII detection, RBAC, retention enforcement, deletion propagation, and tamper-evident audit logging
-- **ComplianceMAS-Bench**: 200 scenarios across 5 compliance categories mapped to HIPAA/GDPR requirements
+- **ComplianceMAS-Bench**: 274 scenarios across 5 compliance categories mapped to HIPAA/GDPR requirements
 
 ## Quick Start
 
@@ -63,7 +63,7 @@ compliancemas/
 │   ├── audit/             # Audit logging
 │   └── agents/            # Agent implementations
 ├── bench/                 # Benchmark
-│   ├── scenarios/         # 200 scenarios
+│   ├── scenarios/         # 274 scenarios
 │   └── schema.py          # Scenario schema
 ├── experiments/           # Experiment runner
 └── docs/                  # Documentation
@@ -82,11 +82,4 @@ Apache 2.0. See [LICENSE](LICENSE).
 
 ## Citation
 
-```bibtex
-@inproceedings{compliancemas2026,
-  title={ComplianceMAS: Compliance-Aware Memory for Multi-Agent LLM Systems},
-  author={...},
-  booktitle={NeurIPS 2026 Datasets and Benchmarks Track},
-  year={2026}
-}
-```
+There is no published paper to cite yet. Please cite this repository and the commit you used.
